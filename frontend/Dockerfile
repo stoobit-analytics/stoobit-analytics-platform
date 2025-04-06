@@ -12,7 +12,7 @@ RUN npm install --legacy-peer-deps
 COPY . .
 
 # Build the application
-RUN npm run dev
+RUN npm run build
 
 # Expose the port for the frontend
 EXPOSE 4173
