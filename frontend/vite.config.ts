@@ -9,4 +9,7 @@ export default defineConfig({
     port: 4173,   
     allowedHosts: ['all'], // Allow all hosts
   },
+  preview: {
+    allowedHosts: ['all'], 
+  },
 });
