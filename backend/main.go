@@ -9,6 +9,5 @@ import (
 
 func main() {
 	router := mux.NewRouter()
-
 	log.Fatal(http.ListenAndServe(":3456", router))
 }
