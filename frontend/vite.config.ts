@@ -10,6 +10,8 @@ export default defineConfig({
     allowedHosts: ['all'], // Allow all hosts
   },
   preview: {
-    allowedHosts: ['all'], 
+    host: '0.0.0.0', // Allow external access
+    port: 4173,   
+    allowedHosts: ['all'],
   },
 });
