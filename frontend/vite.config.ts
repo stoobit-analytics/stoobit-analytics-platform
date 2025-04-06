@@ -6,6 +6,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     host: '0.0.0.0', // Allow external access
-    port: 4173,      // Match the exposed port
+    port: 4173,   
+    allowedHosts: ['all'], // Allow all hosts
   },
 });
