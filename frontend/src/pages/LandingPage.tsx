@@ -1,10 +1,16 @@
-import { Box } from "@mui/material"
+import { NavLink } from "react-router";
+
 
 const LandingPage: React.FC = () => {
   return (
-    <Box>
-      <h1>Landing Page</h1>
-    </Box>
+    <nav>
+      <NavLink to="/signin" end>
+        Sign In
+      </NavLink>
+      <NavLink to="/register" end>
+        Register
+      </NavLink>
+    </nav>
   );
 }
 
