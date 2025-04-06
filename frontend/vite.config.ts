@@ -7,11 +7,11 @@ export default defineConfig({
   server: {
     host: '0.0.0.0', // Allow external access
     port: 4173,   
-    allowedHosts: ['all'], // Allow all hosts
+    allowedHosts: ['analytics.stoobit.com', 'stoobit.com'],
   },
   preview: {
     host: '0.0.0.0', // Allow external access
     port: 4173,   
-    allowedHosts: ['analytics.stoobit.com'],
+    allowedHosts: ['analytics.stoobit.com', 'stoobit.com'],
   },
 });
