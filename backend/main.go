@@ -10,6 +10,9 @@ import (
 // TODO: Need to be replaced.
 const key = "SecretKey"
 
+// "http://localhost:4173" or "https://analytics.stoobit.com/"
+const clientURL = "http://localhost:4173"
+
 func main() {
 	router := mux.NewRouter()
 	router.HandleFunc("/register", withCORS(register))

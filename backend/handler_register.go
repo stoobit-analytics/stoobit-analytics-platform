@@ -12,7 +12,7 @@ type RegistrationData struct {
 
 func register(w http.ResponseWriter, r *http.Request) {
 	//curl -X POST http://localhost:3456/register -u "username:password"
-	w.Header().Set("Access-Control-Allow-Origin", "*")
+	w.Header().Set("Access-Control-Allow-Origin", clientURL)
 	w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
 	w.Header().Set("Access-Control-Allow-Methods", "POST, OPTIONS")
 
