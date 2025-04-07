@@ -6,7 +6,7 @@ import FloatingCard from "../components/FloatingCard";
 import AbsoluteCenter from "../components/AbsoluteCenter";
 import { useState } from "react";
 
-import { backendURL } from "../utils/Constants";
+import { backendURL } from "../defaults";
 
 const RegisterPage: React.FC = () => {
     let navigate = useNavigate();
@@ -22,10 +22,9 @@ const RegisterPage: React.FC = () => {
 
         const basicAuth = "Basic " + btoa(`${email}:${password}`);
 
-        fetch(backendURL, {
+        fetch(backendURL + "/register", {
             method: "POST",
             headers: {
-                "Origin": "http://localhost:4173",
                 "Content-Type": "application/json",
                 "Authorization": basicAuth
             },
