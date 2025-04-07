@@ -18,7 +18,7 @@ type CustomClaims struct {
 	jwt.RegisteredClaims
 }
 
-func CreateJWTToken(user, hash string) string {
+func createJWTToken(user, hash string) string {
 	t := jwt.NewWithClaims(
 		jwt.SigningMethodHS256,
 		CustomClaims{
@@ -36,7 +36,7 @@ func CreateJWTToken(user, hash string) string {
 	return s
 }
 
-func IsJWTTokenValid(token string) bool {
+func isJWTTokenValid(token string) bool {
 	parsedToken, err := jwt.Parse(token, func(token *jwt.Token) (interface{}, error) {
 
 		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {

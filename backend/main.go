@@ -12,9 +12,9 @@ const key = "SecretKey"
 
 func main() {
 	router := mux.NewRouter()
-	router.HandleFunc("/register", Register)
-	router.HandleFunc("/signin", SignIn)
-	router.HandleFunc("/signout", SignOut)
+	router.HandleFunc("/register", withCORS(register))
+	router.HandleFunc("/signin", withCORS(signIn))
+	router.HandleFunc("/signout", withCORS(signOut))
 
 	log.Fatal(http.ListenAndServe(":3456", router))
 }

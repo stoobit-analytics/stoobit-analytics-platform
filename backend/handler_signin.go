@@ -6,18 +6,18 @@ import (
 	"time"
 )
 
-func SignIn(w http.ResponseWriter, r *http.Request) {
+func signIn(w http.ResponseWriter, r *http.Request) {
 	user, password, _ := r.BasicAuth()
 	fmt.Println("login")
 
-	hash, _ := HashPassword(password)
+	hash, _ := hashPassword(password)
 
-	hashed := GetPasswordFromDB(user)
+	hashed := getPasswordFromDB(user)
 	fmt.Print(hashed)
-	if !VerifyPassword(password, hash) {
+	if !verifyPassword(password, hash) {
 		w.WriteHeader(401)
 	} else {
-		jwtToken := CreateJWTToken(user, hash)
+		jwtToken := createJWTToken(user, hash)
 		cookie := http.Cookie{
 			Name:     "token",
 			Value:    jwtToken,
