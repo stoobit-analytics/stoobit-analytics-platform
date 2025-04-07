@@ -1,0 +1,13 @@
+interface AbsoluteCenterProps {
+    children: React.ReactNode;
+}
+
+export default function AbsoluteCenter({ children }: AbsoluteCenterProps) {
+    return <div
+    style={{
+        position: 'absolute', left: '50%', top: '50%',
+        transform: 'translate(-50%, -50%)',
+        width: '100dvw',
+    }}
+> {children}</div>
+}
