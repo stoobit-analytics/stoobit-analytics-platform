@@ -13,8 +13,31 @@ const RegisterPage: React.FC = () => {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
 
+    const url = "http://localhost:3456/register";
     const handleSubmit = () => {
-        // TODO: API CALL
+        const payload = {
+            name: name,
+        };
+
+        const basicAuth = "Basic " + btoa(`${email}:${password}`);
+
+        fetch(url, {
+            method: "POST",
+            headers: {
+                "Origin": "http://localhost:4173",
+                "Content-Type": "application/json",
+                "Authorization": basicAuth
+            },
+            body: JSON.stringify(payload)
+        })
+            .then(async (response) => {
+                const text = await response.text();
+                console.log(`Status: ${response.status}`);
+                console.log(`Response: ${text}`);
+            })
+            .catch((error) => {
+                console.error("Error:", error);
+            });
     }
 
     const isButtonDisabled = !name || !password || !email;
@@ -39,7 +62,7 @@ const RegisterPage: React.FC = () => {
                                 sx={{
                                     textTransform: "none",
                                     ml: 1,
-                                    p: 0, 
+                                    p: 0,
                                     minWidth: 0,
                                     height: "auto",
                                     '&:hover': {
