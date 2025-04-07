@@ -5,9 +5,13 @@ const FloatingCard = styled(MuiCard)(({ theme }) => ({
   display: 'flex',
   flexDirection: 'column',
   alignSelf: 'center',
+  justifyContent: 'block',
   padding: theme.spacing(4),
-  gap: theme.spacing(2),
+  gap: theme.spacing(3),
   margin: 'auto',
+  [theme.breakpoints.up('xs')]: {
+    maxWidth: '100%',
+  },
   [theme.breakpoints.up('sm')]: {
     maxWidth: '450px',
   },

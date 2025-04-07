@@ -1,14 +1,110 @@
-import { Box } from "@mui/material"
-import { NavLink } from "react-router";
+import { Box, Button, OutlinedInput, Stack, Typography } from "@mui/material"
+import SATextField from "../components/TextField";
+import { useNavigate } from "react-router";
+
+import FloatingCard from "../components/FloatingCard";
+import AbsoluteCenter from "../components/AbsoluteCenter";
+import { useState } from "react";
 
 const RegisterPage: React.FC = () => {
-  return (
-        <Box>
-            <h1>Register Page</h1>
-            <NavLink to="/signin" end>
-                Already have an account? Sign In here...
-            </NavLink>
-        </Box>
+    let navigate = useNavigate();
+
+    const [name, setName] = useState("");
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+
+    const handleSubmit = () => {
+        // TODO: API CALL
+    }
+
+    const isButtonDisabled = !name || !password || !email;
+
+    return (
+        <AbsoluteCenter>
+            <FloatingCard>
+
+                <Stack direction="row" alignItems="center">
+                    <Box flexGrow={1} />
+                    <Stack direction="column" alignItems="center">
+                        <Typography align="center" variant="h4" component="h1" fontWeight={500}>
+                            Create Account
+                        </Typography>
+
+                        <Typography align="center" color="text.secondary" variant="body2" component="p">
+                            Already have an account?
+                            <Button
+                                variant="text"
+                                disableRipple
+                                onClick={() => navigate("/signin")}
+                                sx={{
+                                    textTransform: "none",
+                                    ml: 1,
+                                    p: 0, 
+                                    minWidth: 0,
+                                    height: "auto",
+                                    '&:hover': {
+                                        backgroundColor: "transparent",
+                                    },
+                                }}
+                            >
+                                Sign In...
+                            </Button>
+                        </Typography>
+                    </Stack>
+                    <Box flexGrow={1} />
+                </Stack>
+
+
+                <SATextField
+                    id="name"
+                    label="Name"
+                    variant="outlined"
+                    value={name}
+                    autoComplete="name"
+                    onChange={(e) => setName(e.target.value)}
+                />
+                <SATextField
+                    id="email"
+                    label="Email"
+                    variant="outlined"
+                    value={email}
+                    autoComplete="email"
+                    type="email"
+                    onChange={(e) => setEmail(e.target.value)}
+                />
+                <SATextField
+                    id="password"
+                    label="Password"
+                    variant="outlined"
+                    autoComplete="new-password"
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                />
+
+                <div style={{ padding: "1px" }}></div>
+
+                <Stack direction="row" alignItems="center">
+                    <Box flexGrow={1} />
+
+                    <Button
+                        variant="contained"
+                        disableElevation
+                        disabled={isButtonDisabled}
+                        onClick={handleSubmit}
+                        sx={{
+                            height: 45,
+                            borderRadius: 2.4,
+                            px: 10,
+                        }}
+                    >
+                        Register
+                    </Button>
+
+                    <Box flexGrow={1} />
+                </Stack>
+            </FloatingCard>
+        </AbsoluteCenter >
     );
 }
 
