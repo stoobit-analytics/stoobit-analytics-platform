@@ -15,11 +15,12 @@ import (
 const clientURL = "http://localhost:4173"
 const key = "a81bc81b-dead-4e5d-abff-90865d1e13b1"
 
-// Database
-// CREATE TABLE users (id text, name text, email text, password text);
+// DATABASE
+// database: analytics
 // username: postgres
 // password: xCL-sTo-4Lx
-// database: analytics
+
+// TABLE users (id text, name text, email text, password text)
 
 func main() {
 	// Connect to Database
