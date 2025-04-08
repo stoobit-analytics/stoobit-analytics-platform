@@ -1,3 +1,4 @@
+## Support
 Restart Docker to apply changes:
 ```shell
 docker compose stop
