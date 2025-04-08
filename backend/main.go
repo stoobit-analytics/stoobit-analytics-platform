@@ -14,7 +14,8 @@ const key = "SecretKey"
 const clientURL = "http://localhost:4173"
 
 // Database
-// username: admin
+// CREATE TABLE users (id text, name text, email text, password text);
+// username: postgres
 // password: xCL-sTo-4Lx
 // database: analytics
 
