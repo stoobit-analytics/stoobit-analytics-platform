@@ -10,7 +10,8 @@ RUN go mod download
 COPY . .
 
 # Build the Go application
-RUN go build -o backend .
+ENV CGO_ENABLED=0
+RUN go clean -cache -modcache && go build -o backend .
 
 # Expose the port for the backend
 EXPOSE 3456
