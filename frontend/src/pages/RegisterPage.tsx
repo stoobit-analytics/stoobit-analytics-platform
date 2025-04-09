@@ -30,24 +30,29 @@ const RegisterPage: React.FC = () => {
             },
             body: JSON.stringify(payload)
         })
-            .then(async (response) => {
-                const data = await response.json();
-
-                storeToken(data.token);
-                navigate("/home")
-            })
-            .catch((error) => {
-                console.error("Error:", error);
-            });
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP Error. Status: ${response.status}`);
+            }
+            return response.json(); 
+        })
+        .then(data => {
+            storeToken(data.token);
+            navigate("/home");
+        })
+        .catch((error) => {
+            console.error("Error:", error);
+        });
     }
 
     useEffect(() => {
         authenticatedFetch(backendURL + "/verify-token")
-            .then(response => response.json())
-            .then(data => {
-                
-            });
-    });
+        .then(response => {
+            if (response.ok) {
+                navigate("/home"); 
+            } 
+        })
+    }, []);
 
     const isButtonDisabled = !name || !password || !email;
 
