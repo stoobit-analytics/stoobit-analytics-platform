@@ -1,8 +1,8 @@
 ## Support
 Restart Docker to apply changes:
 ```shell
-docker compose stop
-docker compose up --build
+sudo docker compose stop
+sudo docker compose up --build
 ```
 
 If automatic deployment on Raspberry Pi fails, run:
