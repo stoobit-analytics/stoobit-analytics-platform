@@ -39,9 +39,9 @@ func main() {
 
 	// Create Router
 	router := mux.NewRouter()
-	router.HandleFunc("/register", withCORS(register))
-	router.HandleFunc("/signin", withCORS(signIn))
-	router.HandleFunc("/signout", withCORS(signOut))
+	router.HandleFunc("/register", withCORS(register, database))
+	router.HandleFunc("/signin", withCORS(signIn, database))
+	router.HandleFunc("/signout", withCORS(signOut, database))
 
 	log.Fatal(http.ListenAndServe(":3456", router))
 }

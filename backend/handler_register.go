@@ -1,8 +1,8 @@
 package main
 
 import (
+	"database/sql"
 	"encoding/json"
-	"fmt"
 	"net/http"
 )
 
@@ -10,7 +10,7 @@ type RegistrationData struct {
 	Name string `json:"name"`
 }
 
-func register(w http.ResponseWriter, r *http.Request) {
+func register(db *sql.DB, w http.ResponseWriter, r *http.Request) {
 	email, password, _ := r.BasicAuth()
 
 	var data RegistrationData
@@ -19,14 +19,8 @@ func register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	fmt.Println(email)
-	fmt.Println(password)
-	fmt.Println(data.Name)
-
-	//hashedPassword, _ := hashPassword(password)
-	// writePasswordToDB(hashedPassword)
-
-	// fmt.Print(hashedPassword)
+	hashedPassword, _ := hashPassword(password)
+	createUser(db, data.Name, email, hashedPassword)
 
 	w.WriteHeader(200)
 	w.Write([]byte(`{ "result": "success" }`))
