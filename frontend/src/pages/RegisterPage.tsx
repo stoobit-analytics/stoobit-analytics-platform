@@ -6,7 +6,8 @@ import FloatingCard from "../components/FloatingCard";
 import AbsoluteCenter from "../components/AbsoluteCenter";
 import { useState } from "react";
 
-import { backendURL } from "../defaults";
+import { backendURL } from "../utils/defaults";
+import { storeToken } from "../utils/authentication";
 
 const RegisterPage: React.FC = () => {
     let navigate = useNavigate();
@@ -31,9 +32,12 @@ const RegisterPage: React.FC = () => {
             body: JSON.stringify(payload)
         })
             .then(async (response) => {
-                const text = await response.text();
-                console.log(`Status: ${response.status}`);
-                console.log(`Response: ${text}`);
+                const data = await response.json();
+                //console.log(`Status: ${response.status}`);
+                //console.log(`Response: ${data.token}`);
+
+                storeToken(data.token);
+                navigate("/")
             })
             .catch((error) => {
                 console.error("Error:", error);
@@ -70,7 +74,7 @@ const RegisterPage: React.FC = () => {
                                     },
                                 }}
                             >
-                                Sign In...
+                                Sign in...
                             </Button>
                         </Typography>
                     </Stack>

@@ -30,5 +30,5 @@ func register(db *sql.DB, w http.ResponseWriter, r *http.Request) {
 	token := createJWTToken(email)
 
 	w.WriteHeader(200)
-	w.Write([]byte(`{ "result":` + token + `}`))
+	w.Write([]byte(`{ "token": "` + token + `" }`))
 }
