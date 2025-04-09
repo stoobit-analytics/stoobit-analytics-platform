@@ -1,7 +1,10 @@
 package main
 
-import "net/http"
+import (
+	"database/sql"
+	"net/http"
+)
 
-func signOut(w http.ResponseWriter, r *http.Request) {
+func signOut(db *sql.DB, w http.ResponseWriter, r *http.Request) {
 	w.Write([]byte("logout"))
 }

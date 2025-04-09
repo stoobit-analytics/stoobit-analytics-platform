@@ -1,12 +1,13 @@
 package main
 
 import (
+	"database/sql"
 	"fmt"
 	"net/http"
 	"time"
 )
 
-func signIn(w http.ResponseWriter, r *http.Request) {
+func signIn(db *sql.DB, w http.ResponseWriter, r *http.Request) {
 	user, password, _ := r.BasicAuth()
 	fmt.Println("login")
 
@@ -17,7 +18,7 @@ func signIn(w http.ResponseWriter, r *http.Request) {
 	if !verifyPassword(password, hash) {
 		w.WriteHeader(401)
 	} else {
-		jwtToken := createJWTToken(user, hash)
+		jwtToken := createJWTToken(user)
 		cookie := http.Cookie{
 			Name:     "token",
 			Value:    jwtToken,

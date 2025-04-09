@@ -1,8 +1,11 @@
 package main
 
-import "net/http"
+import (
+	"database/sql"
+	"net/http"
+)
 
-func withCORS(handler http.HandlerFunc) http.HandlerFunc {
+func withCORS(handler func(db *sql.DB, w http.ResponseWriter, r *http.Request), db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Access-Control-Allow-Origin", clientURL)
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
@@ -13,6 +16,6 @@ func withCORS(handler http.HandlerFunc) http.HandlerFunc {
 			return
 		}
 
-		handler(w, r)
+		handler(db, w, r)
 	}
 }

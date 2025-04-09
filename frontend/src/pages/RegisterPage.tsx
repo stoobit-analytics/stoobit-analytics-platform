@@ -4,9 +4,10 @@ import { useNavigate } from "react-router";
 
 import FloatingCard from "../components/FloatingCard";
 import AbsoluteCenter from "../components/AbsoluteCenter";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-import { backendURL } from "../defaults";
+import { backendURL } from "../utils/defaults";
+import { authenticatedFetch, storeToken } from "../utils/authentication";
 
 const RegisterPage: React.FC = () => {
     let navigate = useNavigate();
@@ -16,11 +17,10 @@ const RegisterPage: React.FC = () => {
     const [password, setPassword] = useState("");
 
     const handleSubmit = () => {
+        const basicAuth = "Basic " + btoa(`${email}:${password}`);
         const payload = {
             name: name,
         };
-
-        const basicAuth = "Basic " + btoa(`${email}:${password}`);
 
         fetch(backendURL + "/register", {
             method: "POST",
@@ -30,15 +30,29 @@ const RegisterPage: React.FC = () => {
             },
             body: JSON.stringify(payload)
         })
-            .then(async (response) => {
-                const text = await response.text();
-                console.log(`Status: ${response.status}`);
-                console.log(`Response: ${text}`);
-            })
-            .catch((error) => {
-                console.error("Error:", error);
-            });
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP Error. Status: ${response.status}`);
+            }
+            return response.json(); 
+        })
+        .then(data => {
+            storeToken(data.token);
+            navigate("/home");
+        })
+        .catch((error) => {
+            console.error("Error:", error);
+        });
     }
+
+    useEffect(() => {
+        authenticatedFetch(backendURL + "/verify-token")
+        .then(response => {
+            if (response.ok) {
+                navigate("/home"); 
+            } 
+        })
+    }, []);
 
     const isButtonDisabled = !name || !password || !email;
 
@@ -70,7 +84,7 @@ const RegisterPage: React.FC = () => {
                                     },
                                 }}
                             >
-                                Sign In...
+                                Sign in...
                             </Button>
                         </Typography>
                     </Stack>

@@ -23,8 +23,8 @@ const key = "a81bc81b-dead-4e5d-abff-90865d1e13b1"
 // TABLE users (id text, name text, email text, password text)
 
 func main() {
-	// Connect to Database
-	connStr := "postgresql://postgres:xCL-sTo-4Lx@192.168.2.178/analytics?sslmode=disable"
+	// DATABASE
+	connStr := "postgresql://postgres:xCL-sTo-4Lx@localhost/analytics?sslmode=disable"
 	database, err := sql.Open("postgres", connStr)
 	if err != nil {
 		log.Fatal(err)
@@ -37,11 +37,16 @@ func main() {
 	}
 	fmt.Println("Successfully connected to PostgreSQL.")
 
-	// Create Router
+	// ROUTER
 	router := mux.NewRouter()
-	router.HandleFunc("/register", withCORS(register))
-	router.HandleFunc("/signin", withCORS(signIn))
-	router.HandleFunc("/signout", withCORS(signOut))
+
+	// No Authentication Required
+	router.HandleFunc("/register", withCORS(register, database))
+	router.HandleFunc("/signin", withCORS(signIn, database))
+	router.HandleFunc("/signout", withCORS(signOut, database))
+
+	// Authentication Required
+	router.HandleFunc("/verify-token", withAuthenticatedCORS(verifySignIn, database))
 
 	log.Fatal(http.ListenAndServe(":3456", router))
 }

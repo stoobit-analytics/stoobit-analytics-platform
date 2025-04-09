@@ -1,0 +1,31 @@
+package main
+
+import (
+	"database/sql"
+
+	"github.com/google/uuid"
+	_ "github.com/lib/pq"
+)
+
+func createUser(db *sql.DB, name string, email string, password string) (string, error) {
+	id := uuid.New().String()
+	query := "INSERT INTO users(id, name, email, password) VALUES($1, $2, $3, $4)"
+
+	err := db.QueryRow(query, id, name, email, password).Err()
+	if err != nil {
+		return "", err
+	}
+	return id, nil
+}
+
+func userExists(db *sql.DB, email string) (bool, error) {
+	var exists bool
+	query := "SELECT EXISTS (SELECT 1 FROM users WHERE email = $1)"
+
+	err := db.QueryRow(query, email).Scan(&exists)
+	if err != nil {
+		return false, err
+	}
+
+	return exists, nil
+}
