@@ -24,7 +24,7 @@ const key = "a81bc81b-dead-4e5d-abff-90865d1e13b1"
 
 func main() {
 	// Connect to Database
-	connStr := "postgresql://postgres:xCL-sTo-4Lx@192.168.2.178/analytics?sslmode=disable"
+	connStr := "postgresql://postgres:xCL-sTo-4Lx@localhost/analytics?sslmode=disable"
 	database, err := sql.Open("postgres", connStr)
 	if err != nil {
 		log.Fatal(err)
