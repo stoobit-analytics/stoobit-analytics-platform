@@ -19,6 +19,11 @@ func register(db *sql.DB, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if exists, err := userExists(db, email); err != nil || exists {
+		w.WriteHeader(http.StatusConflict)
+		return
+	}
+
 	hashedPassword, _ := hashPassword(password)
 	createUser(db, data.Name, email, hashedPassword)
 
