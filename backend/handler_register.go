@@ -27,6 +27,8 @@ func register(db *sql.DB, w http.ResponseWriter, r *http.Request) {
 	hashedPassword, _ := hashPassword(password)
 	createUser(db, data.Name, email, hashedPassword)
 
+	token := createJWTToken(email)
+
 	w.WriteHeader(200)
-	w.Write([]byte(`{ "result": "success" }`))
+	w.Write([]byte(`{ "result":` + token + `}`))
 }

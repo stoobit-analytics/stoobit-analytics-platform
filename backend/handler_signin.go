@@ -18,7 +18,7 @@ func signIn(db *sql.DB, w http.ResponseWriter, r *http.Request) {
 	if !verifyPassword(password, hash) {
 		w.WriteHeader(401)
 	} else {
-		jwtToken := createJWTToken(user, hash)
+		jwtToken := createJWTToken(user)
 		cookie := http.Cookie{
 			Name:     "token",
 			Value:    jwtToken,

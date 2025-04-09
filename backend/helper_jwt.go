@@ -18,13 +18,13 @@ type CustomClaims struct {
 	jwt.RegisteredClaims
 }
 
-func createJWTToken(user, hash string) string {
+func createJWTToken(user string) string {
 	t := jwt.NewWithClaims(
 		jwt.SigningMethodHS256,
 		CustomClaims{
 			ExpiresAt: time.Now().Add(time.Hour).Unix(),
 			IssuedAt:  time.Now().Unix(),
-			Issuer:    "Stoobit-Analytics",
+			Issuer:    "stoobit-analytics",
 			Audience:  user,
 		},
 	)
