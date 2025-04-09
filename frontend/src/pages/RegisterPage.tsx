@@ -4,10 +4,10 @@ import { useNavigate } from "react-router";
 
 import FloatingCard from "../components/FloatingCard";
 import AbsoluteCenter from "../components/AbsoluteCenter";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { backendURL } from "../utils/defaults";
-import { storeToken } from "../utils/authentication";
+import { authenticatedFetch, storeToken } from "../utils/authentication";
 
 const RegisterPage: React.FC = () => {
     let navigate = useNavigate();
@@ -17,11 +17,10 @@ const RegisterPage: React.FC = () => {
     const [password, setPassword] = useState("");
 
     const handleSubmit = () => {
+        const basicAuth = "Basic " + btoa(`${email}:${password}`);
         const payload = {
             name: name,
         };
-
-        const basicAuth = "Basic " + btoa(`${email}:${password}`);
 
         fetch(backendURL + "/register", {
             method: "POST",
@@ -33,16 +32,22 @@ const RegisterPage: React.FC = () => {
         })
             .then(async (response) => {
                 const data = await response.json();
-                //console.log(`Status: ${response.status}`);
-                //console.log(`Response: ${data.token}`);
 
                 storeToken(data.token);
-                navigate("/")
+                navigate("/home")
             })
             .catch((error) => {
                 console.error("Error:", error);
             });
     }
+
+    useEffect(() => {
+        authenticatedFetch(backendURL + "/verify-token")
+            .then(response => response.json())
+            .then(data => {
+                
+            });
+    });
 
     const isButtonDisabled = !name || !password || !email;
 

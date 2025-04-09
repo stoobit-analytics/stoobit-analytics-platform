@@ -42,6 +42,7 @@ func main() {
 	router.HandleFunc("/register", withCORS(register, database))
 	router.HandleFunc("/signin", withCORS(signIn, database))
 	router.HandleFunc("/signout", withCORS(signOut, database))
+	router.HandleFunc("/verify-token", withCORS(verifySignIn, database))
 
 	log.Fatal(http.ListenAndServe(":3456", router))
 }
