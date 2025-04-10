@@ -2,30 +2,24 @@ package main
 
 import (
 	"database/sql"
-	"fmt"
 	"net/http"
-	"time"
 )
 
 func signIn(db *sql.DB, w http.ResponseWriter, r *http.Request) {
-	user, password, _ := r.BasicAuth()
-	fmt.Println("login")
+	email, password, _ := r.BasicAuth()
 
-	hash, _ := hashPassword(password)
+	hashedPassword, err := getUserPassword(db, email)
+	if err != nil {
+		w.WriteHeader(http.StatusUnauthorized)
+		return
+	}
 
-	hashed := getPasswordFromDB(user)
-	fmt.Print(hashed)
-	if !verifyPassword(password, hash) {
-		w.WriteHeader(401)
+	if verifyPassword(password, hashedPassword) {
+		token := createJWTToken(email)
+
+		w.WriteHeader(http.StatusOK)
+		w.Write([]byte(`{ "token": "` + token + `" }`))
 	} else {
-		jwtToken := createJWTToken(user)
-		cookie := http.Cookie{
-			Name:     "token",
-			Value:    jwtToken,
-			Expires:  time.Now().Add(60 * 1000 * 1000),
-			HttpOnly: true,
-		}
-		http.SetCookie(w, &cookie)
-		w.Write([]byte(jwtToken))
+		w.WriteHeader(http.StatusUnauthorized)
 	}
 }
