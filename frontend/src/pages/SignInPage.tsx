@@ -4,7 +4,9 @@ import { useNavigate } from "react-router";
 
 import FloatingCard from "../components/FloatingCard";
 import AbsoluteCenter from "../components/AbsoluteCenter";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { authenticatedFetch, storeToken } from "../utils/authentication";
+import { backendURL } from "../utils/defaults";
 
 const SigninPage: React.FC = () => {
   let navigate = useNavigate();
@@ -13,8 +15,38 @@ const SigninPage: React.FC = () => {
   const [password, setPassword] = useState("");
 
   const handleSubmit = () => {
-    // TODO: API CALL
+    const basicAuth = "Basic " + btoa(`${email}:${password}`);
+
+    fetch(backendURL + "/signin", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": basicAuth
+      }
+    })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error(`HTTP Error. Status: ${response.status}`);
+        }
+        return response.json();
+      })
+      .then(data => {
+        storeToken(data.token);
+        navigate("/home");
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+      });
   }
+
+  useEffect(() => {
+    authenticatedFetch(backendURL + "/verify-token")
+      .then(response => {
+        if (response.ok) {
+          navigate("/home");
+        }
+      })
+  }, []);
 
   const isButtonDisabled = !password || !email;
 
@@ -38,7 +70,7 @@ const SigninPage: React.FC = () => {
                 sx={{
                   textTransform: "none",
                   ml: 1,
-                  p: 0, 
+                  p: 0,
                   minWidth: 0,
                   height: "auto",
                   '&:hover': {

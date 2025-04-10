@@ -29,3 +29,18 @@ func userExists(db *sql.DB, email string) (bool, error) {
 
 	return exists, nil
 }
+
+func getUserPassword(db *sql.DB, email string) (string, error) {
+	var password string
+	query := "SELECT password FROM users WHERE email = $1"
+
+	err := db.QueryRow(query, email).Scan(&password)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return "", nil
+		}
+		return "", err
+	}
+
+	return password, nil
+}
