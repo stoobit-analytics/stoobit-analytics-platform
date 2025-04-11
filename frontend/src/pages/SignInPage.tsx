@@ -11,6 +11,8 @@ import { backendURL } from "../utils/defaults";
 const SigninPage: React.FC = () => {
   let navigate = useNavigate();
 
+  const [error, setError] = useState(false);
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
@@ -34,8 +36,8 @@ const SigninPage: React.FC = () => {
         storeToken(data.token);
         navigate("/home");
       })
-      .catch((error) => {
-        console.error("Error:", error);
+      .catch(_ => {
+        setError(true);
       });
   }
 
@@ -85,24 +87,32 @@ const SigninPage: React.FC = () => {
           <Box flexGrow={1} />
         </Stack>
 
-
         <SATextField
+          error={error}
           id="email"
           label="Email"
           variant="outlined"
           value={email}
           autoComplete="email"
           type="email"
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(e) => {
+            setEmail(e.target.value)
+            setError(false);
+          }}
         />
         <SATextField
+          error={error}
           id="password"
           label="Password"
           variant="outlined"
           autoComplete="current-password"
           type="password"
+          helperText={error ? "Email or password is incorrect." : ""}
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          onChange={(e) => {
+            setPassword(e.target.value)
+            setError(false);
+          }}
         />
 
         <Stack direction="row" alignItems="center" paddingTop="15px">
