@@ -105,9 +105,7 @@ const SigninPage: React.FC = () => {
           onChange={(e) => setPassword(e.target.value)}
         />
 
-        <div style={{ padding: "1px" }}></div>
-
-        <Stack direction="row" alignItems="center">
+        <Stack direction="row" alignItems="center" paddingTop="15px">
           <Box flexGrow={1} />
 
           <Button
