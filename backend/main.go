@@ -47,6 +47,7 @@ func main() {
 
 	// Authentication Required
 	router.HandleFunc("/verify-token", withAuthenticatedCORS(verifySignIn, database))
+	router.HandleFunc("/profile", withAuthenticatedCORS(profile, database))
 
 	log.Fatal(http.ListenAndServe(":3456", router))
 }

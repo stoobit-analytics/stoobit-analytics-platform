@@ -6,7 +6,7 @@ import (
 	"net/http"
 )
 
-func withAuthenticatedCORS(handler func(db *sql.DB, w http.ResponseWriter, r *http.Request), db *sql.DB) http.HandlerFunc {
+func withAuthenticatedCORS(handler func(db *sql.DB, w http.ResponseWriter, r *http.Request, user string), db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Access-Control-Allow-Origin", clientURL)
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
@@ -29,6 +29,6 @@ func withAuthenticatedCORS(handler func(db *sql.DB, w http.ResponseWriter, r *ht
 			w.WriteHeader(http.StatusUnauthorized)
 			return
 		}
-		handler(db, w, r)
+		handler(db, w, r, getUserFromJWT(token))
 	}
 }
