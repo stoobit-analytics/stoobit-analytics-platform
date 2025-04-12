@@ -1,17 +1,75 @@
-import { NavLink } from "react-router";
-
+import { Box, Typography } from "@mui/material";
+import { NavLink } from "react-router"; 
 
 const LandingPage: React.FC = () => {
   return (
-    <nav>
-      <NavLink to="/signin" end>
-        Sign In
-      </NavLink>
-      <NavLink to="/register" end>
-        Register
-      </NavLink>
-    </nav>
+    <Box sx={{ height: "80vh", display: "flex", flexDirection: "column", p:3 }}>
+      {/* Logo section */}
+       <Box
+        sx={{
+          position: "absolute",
+          top: 16, 
+          left: 16, 
+          display: "flex",
+          alignItems: "center",
+          width: "40px", height: "auto",
+          p:3
+        }}
+      >
+        <img
+          src="src\assets\images\Logo_V1.svg"
+          alt="Logo"
+          style={{ width: "50px", height: "auto" }} // Adjust size as needed
+        />
+      </Box>
+      {/* Navigation links */}
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "flex-end",
+          p: 3, 
+          gap: 3, 
+          alignItems: "center",
+        }}
+      >
+        <NavLink to="/signin" style={{ textDecoration: "none" }}>
+          <Typography sx={{ color: "text.primary", fontWeight: 600, fontSize: "16px" }}>
+            Login
+          </Typography>
+        </NavLink>
+        <NavLink to="/register" style={{ textDecoration: "none" }}>
+          <Typography sx={{ color: "text.primary", fontWeight: 600, fontSize: "16px" }}>
+            Register
+          </Typography>
+        </NavLink>
+      </Box>
+
+      {/* Hero section */}
+      <Box
+        sx={{
+          flex: 1,
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          alignItems: "center",
+          textAlign: "center", 
+          p: 2, 
+        }}
+      >
+        <Typography
+          sx={{
+            fontSize: { xs: "48px", sm: "60px", md: "80px" }, 
+            fontWeight: 800, 
+            lineHeight: 1.2, 
+            mb: 2, 
+          }}
+        >
+          Build better apps with data.
+        </Typography>
+        
+      </Box>
+    </Box>
   );
-}
+};
 
 export default LandingPage;
