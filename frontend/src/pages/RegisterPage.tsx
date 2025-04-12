@@ -7,7 +7,7 @@ import AbsoluteCenter from "../components/AbsoluteCenter";
 import { useEffect, useState } from "react";
 
 import { backendURL } from "../utils/defaults";
-import { authenticatedFetch, storeToken } from "../utils/authentication";
+import { authenticatedFetch } from "../utils/authentication";
 
 const RegisterPage: React.FC = () => {
     let navigate = useNavigate();
@@ -39,7 +39,6 @@ const RegisterPage: React.FC = () => {
                 return response.json();
             })
             .then(data => {
-                storeToken(data.token);
                 navigate("/home");
             })
             .catch(_ => {

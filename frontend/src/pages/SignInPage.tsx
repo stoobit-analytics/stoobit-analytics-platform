@@ -5,7 +5,7 @@ import { useNavigate } from "react-router";
 import FloatingCard from "../components/FloatingCard";
 import AbsoluteCenter from "../components/AbsoluteCenter";
 import { useEffect, useState } from "react";
-import { authenticatedFetch, storeToken } from "../utils/authentication";
+import { authenticatedFetch } from "../utils/authentication";
 import { backendURL } from "../utils/defaults";
 
 const SigninPage: React.FC = () => {
@@ -24,7 +24,8 @@ const SigninPage: React.FC = () => {
       headers: {
         "Content-Type": "application/json",
         "Authorization": basicAuth
-      }
+      },
+      credentials: 'include'
     })
       .then(response => {
         if (!response.ok) {
@@ -33,7 +34,6 @@ const SigninPage: React.FC = () => {
         return response.json();
       })
       .then(data => {
-        storeToken(data.token);
         navigate("/home");
       })
       .catch(_ => {
