@@ -2,8 +2,8 @@ package main
 
 import (
 	"database/sql"
+	"fmt"
 	"net/http"
-	"strings"
 )
 
 func withAuthenticatedCORS(handler func(db *sql.DB, w http.ResponseWriter, r *http.Request), db *sql.DB) http.HandlerFunc {
@@ -11,29 +11,24 @@ func withAuthenticatedCORS(handler func(db *sql.DB, w http.ResponseWriter, r *ht
 		w.Header().Set("Access-Control-Allow-Origin", clientURL)
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
 		w.Header().Set("Access-Control-Allow-Methods", "POST, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Credentials", "true")
 
 		if r.Method == http.MethodOptions {
 			w.WriteHeader(http.StatusOK)
 			return
 		}
 
-		authHeader := r.Header.Get("Authorization")
-		if authHeader == "" {
+		cookie, err := r.Cookie("token")
+		if err != nil {
 			w.WriteHeader(http.StatusUnauthorized)
+			fmt.Println("missing token cookie")
 			return
 		}
-
-		if !strings.HasPrefix(authHeader, "Bearer ") {
-			w.WriteHeader(http.StatusUnauthorized)
-			return
-		}
-
-		token := strings.TrimPrefix(authHeader, "Bearer ")
+		token := cookie.Value
 		if !isJWTTokenValid(token) {
 			w.WriteHeader(http.StatusUnauthorized)
 			return
 		}
-
 		handler(db, w, r)
 	}
 }
