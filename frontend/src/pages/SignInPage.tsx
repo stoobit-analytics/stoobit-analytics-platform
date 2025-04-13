@@ -59,23 +59,30 @@ const SigninPage: React.FC = () => {
         <Stack direction="row" alignItems="center">
           <Box flexGrow={1} />
           <Stack direction="column" alignItems="center">
-            <Typography align="center" 
-                        variant="h4" 
-                        component="h1" 
-                        fontWeight={600} 
-                        sx={{ margin: 1 }}>
+            <Typography align="center" variant="h4" component="h1" fontWeight={500}>
               Sign In
             </Typography>
 
-            <Typography align="center" color="text.secondary" variant="body2" component="p" sx={{ mt: 1 }}>
-              Already have an account?
-            </Typography>
-            <Box display="flex" justifyContent="center" alignItems="center" mt={1}>
-              <Button variant="text" disableRipple onClick={() => navigate("/signin")} 
-              sx={{ textTransform: "none", p: 0, minWidth: 0, fontWeight: 600, fontSize: "0.9rem", color: "primary.main", '&:hover': { backgroundColor: "transparent", textDecoration: "underline", }, }} >
-               Register
+            <Typography align="center" color="text.secondary" variant="body2" component="p">
+              Don't have an account yet?
+              <Button
+                variant="text"
+                disableRipple
+                onClick={() => navigate("/register")}
+                sx={{
+                  textTransform: "none",
+                  ml: 1,
+                  p: 0,
+                  minWidth: 0,
+                  height: "auto",
+                  '&:hover': {
+                    backgroundColor: "transparent",
+                  },
+                }}
+              >
+                Register here...
               </Button>
-            </Box>
+            </Typography>
           </Stack>
           <Box flexGrow={1} />
         </Stack>
