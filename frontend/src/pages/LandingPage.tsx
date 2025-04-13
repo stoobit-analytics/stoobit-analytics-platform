@@ -66,6 +66,9 @@ const LandingPage: React.FC = () => {
         >
           Build better apps with data.
         </Typography>
+        <Typography>
+          a stooooooooooobit product
+        </Typography>
         
       </Box>
     </Box>
