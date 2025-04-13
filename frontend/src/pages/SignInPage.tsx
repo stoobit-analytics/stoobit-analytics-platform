@@ -4,17 +4,51 @@ import { useNavigate } from "react-router";
 
 import FloatingCard from "../components/FloatingCard";
 import AbsoluteCenter from "../components/AbsoluteCenter";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { authenticatedFetch } from "../utils/authentication";
+import { backendURL } from "../utils/defaults";
 
 const SigninPage: React.FC = () => {
   let navigate = useNavigate();
+
+  const [error, setError] = useState(false);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
   const handleSubmit = () => {
-    // TODO: API CALL
+    const basicAuth = "Basic " + btoa(`${email}:${password}`);
+
+    fetch(backendURL + "/signin", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": basicAuth
+      },
+      credentials: 'include'
+    })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error(`HTTP Error. Status: ${response.status}`);
+        }
+        return response.json();
+      })
+      .then(data => {
+        navigate("/home");
+      })
+      .catch(_ => {
+        setError(true);
+      });
   }
+
+  useEffect(() => {
+    authenticatedFetch(backendURL + "/verify-token")
+      .then(response => {
+        if (response.ok) {
+          navigate("/home");
+        }
+      })
+  }, []);
 
   const isButtonDisabled = !password || !email;
 
@@ -25,67 +59,63 @@ const SigninPage: React.FC = () => {
         <Stack direction="row" alignItems="center">
           <Box flexGrow={1} />
           <Stack direction="column" alignItems="center">
-            <Typography 
-              align="center" 
-              variant="h4" 
-              component="h1" 
-              fontWeight={600} 
-              sx={{ margin: 1 }}
-            >
+            <Typography align="center" variant="h4" component="h1" fontWeight={500}>
               Sign In
             </Typography>
 
-            <Typography align="center" color="text.secondary" variant="body2" component="p" sx={{ mt: 2 }}>
+            <Typography align="center" color="text.secondary" variant="body2" component="p">
               Don't have an account yet?
-            </Typography>
-            <Box display="flex" justifyContent="center" alignItems="center" mt={1}>
               <Button
-              variant="text"
-              disableRipple
-              onClick={() => navigate("/register")}
-              sx={{
-                textTransform: "none",
-                p: 0,
-                minWidth: 0,
-                fontWeight: 600,
-                fontSize: "0.9rem",
-                color: "primary.main",
-                '&:hover': {
-                backgroundColor: "transparent",
-                textDecoration: "underline",
-                },
-              }}
+                variant="text"
+                disableRipple
+                onClick={() => navigate("/register")}
+                sx={{
+                  textTransform: "none",
+                  ml: 1,
+                  p: 0,
+                  minWidth: 0,
+                  height: "auto",
+                  '&:hover': {
+                    backgroundColor: "transparent",
+                  },
+                }}
               >
-              Register here
+                Register here...
               </Button>
-            </Box>
+            </Typography>
           </Stack>
           <Box flexGrow={1} />
         </Stack>
 
-
         <SATextField
+          error={error}
           id="email"
           label="Email"
           variant="outlined"
           value={email}
           autoComplete="email"
           type="email"
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(e) => {
+            setEmail(e.target.value)
+            setError(false);
+          }}
         />
         <SATextField
+          error={error}
           id="password"
           label="Password"
           variant="outlined"
           autoComplete="current-password"
           type="password"
+          helperText={error ? "Email or password is incorrect." : ""}
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          onChange={(e) => {
+            setPassword(e.target.value)
+            setError(false);
+          }}
         />
 
-        <div style={{ padding: "1px" }}></div>
-
-        <Stack direction="row" alignItems="center">
+        <Stack direction="row" alignItems="center" paddingTop="15px">
           <Box flexGrow={1} />
 
           <Button

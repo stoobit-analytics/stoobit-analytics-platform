@@ -7,10 +7,12 @@ import AbsoluteCenter from "../components/AbsoluteCenter";
 import { useEffect, useState } from "react";
 
 import { backendURL } from "../utils/defaults";
-import { authenticatedFetch, storeToken } from "../utils/authentication";
+import { authenticatedFetch } from "../utils/authentication";
 
 const RegisterPage: React.FC = () => {
     let navigate = useNavigate();
+
+    const [error, setError] = useState(false);
 
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
@@ -30,28 +32,27 @@ const RegisterPage: React.FC = () => {
             },
             body: JSON.stringify(payload)
         })
-        .then(response => {
-            if (!response.ok) {
-                throw new Error(`HTTP Error. Status: ${response.status}`);
-            }
-            return response.json(); 
-        })
-        .then(data => {
-            storeToken(data.token);
-            navigate("/home");
-        })
-        .catch((error) => {
-            console.error("Error:", error);
-        });
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP Error. Status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                navigate("/home");
+            })
+            .catch(_ => {
+                setError(true);
+            });
     }
 
     useEffect(() => {
         authenticatedFetch(backendURL + "/verify-token")
-        .then(response => {
-            if (response.ok) {
-                navigate("/home"); 
-            } 
-        })
+            .then(response => {
+                if (response.ok) {
+                    navigate("/home");
+                }
+            })
     }, []);
 
     const isButtonDisabled = !name || !password || !email;
@@ -101,7 +102,6 @@ const RegisterPage: React.FC = () => {
                     <Box flexGrow={1} />
                 </Stack>
 
-
                 <SATextField
                     id="name"
                     label="Name"
@@ -111,13 +111,18 @@ const RegisterPage: React.FC = () => {
                     onChange={(e) => setName(e.target.value)}
                 />
                 <SATextField
+                    error = {error}
                     id="email"
                     label="Email"
                     variant="outlined"
                     value={email}
                     autoComplete="email"
                     type="email"
-                    onChange={(e) => setEmail(e.target.value)}
+                    helperText={error ? "An account with this email already exists." : ""}
+                    onChange={(e) => {
+                        setEmail(e.target.value)
+                        setError(false)
+                    }}
                 />
                 <SATextField
                     id="password"
@@ -129,9 +134,7 @@ const RegisterPage: React.FC = () => {
                     onChange={(e) => setPassword(e.target.value)}
                 />
 
-                <div style={{ padding: "1px" }}></div>
-
-                <Stack direction="row" alignItems="center">
+                <Stack direction="row" alignItems="center" paddingTop="15px">
                     <Box flexGrow={1} />
 
                     <Button
