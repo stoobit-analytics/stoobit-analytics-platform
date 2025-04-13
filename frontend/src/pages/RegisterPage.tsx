@@ -74,7 +74,7 @@ const RegisterPage: React.FC = () => {
                         Create Account
                     </Typography>
 
-                        <Typography align="center" color="text.secondary" variant="body2" component="p" sx={{ mt: 2 }}>
+                        <Typography align="center" color="text.secondary" variant="body2" component="p" sx={{ mt: 1 }}>
                              Already have an account?
                         </Typography>
                             <Box display="flex" justifyContent="center" alignItems="center" mt={1}>

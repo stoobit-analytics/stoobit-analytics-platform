@@ -3,7 +3,8 @@ import { NavLink } from "react-router";
 
 const LandingPage: React.FC = () => {
   return (
-    <Box sx={{ height: "80vh", display: "flex", flexDirection: "column", p:3 }}>
+  
+      <Box sx={{ height: "80vh", display: "flex", flexDirection: "column", p:3 }}>
       {/* Logo section */}
        <Box
         sx={{
@@ -17,7 +18,7 @@ const LandingPage: React.FC = () => {
         }}
       >
         <img
-          src="src\assets\images\Logo_V1.svg"
+          src="public\Logo_V1.svg"
           alt="Logo"
           style={{ width: "50px", height: "auto" }} // Adjust size as needed
         />
@@ -70,6 +71,7 @@ const LandingPage: React.FC = () => {
         
       </Box>
     </Box>
+    
   );
 };
 
