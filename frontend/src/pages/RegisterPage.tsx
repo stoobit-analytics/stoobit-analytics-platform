@@ -64,30 +64,40 @@ const RegisterPage: React.FC = () => {
                 <Stack direction="row" alignItems="center">
                     <Box flexGrow={1} />
                     <Stack direction="column" alignItems="center">
-                        <Typography align="center" variant="h4" component="h1" fontWeight={500}>
-                            Create Account
-                        </Typography>
+                    <Typography 
+                        align="center" 
+                        variant="h4" 
+                        component="h1" 
+                        fontWeight={600} 
+                        sx={{ margin: 1 }}
+                        >
+                        Create Account
+                    </Typography>
 
-                        <Typography align="center" color="text.secondary" variant="body2" component="p">
-                            Already have an account?
-                            <Button
-                                variant="text"
-                                disableRipple
-                                onClick={() => navigate("/signin")}
-                                sx={{
-                                    textTransform: "none",
-                                    ml: 1,
-                                    p: 0,
-                                    minWidth: 0,
-                                    height: "auto",
-                                    '&:hover': {
-                                        backgroundColor: "transparent",
-                                    },
-                                }}
-                            >
-                                Sign in...
-                            </Button>
+                        <Typography align="center" color="text.secondary" variant="body2" component="p" sx={{ mt: 2 }}>
+                             Already have an account?
                         </Typography>
+                            <Box display="flex" justifyContent="center" alignItems="center" mt={1}>
+                                <Button
+                                    variant="text"
+                                    disableRipple
+                                    onClick={() => navigate("/signin")}
+                                    sx={{
+                                        textTransform: "none",
+                                        p: 0,
+                                        minWidth: 0,
+                                        fontWeight: 600,
+                                        fontSize: "0.9rem",
+                                        color: "primary.main",
+                                        '&:hover': {
+                                        backgroundColor: "transparent",
+                                        textDecoration: "underline",
+                                        },
+                                    }}
+                                    >
+                                    Login
+                                </Button>
+                            </Box>
                     </Stack>
                     <Box flexGrow={1} />
                 </Stack>
