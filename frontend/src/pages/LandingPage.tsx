@@ -18,7 +18,7 @@ const LandingPage: React.FC = () => {
         }}
       >
         <img
-          src="src\assets\images\Logo_V1.svg"
+          src="public\Logo_V1.svg"
           alt="Logo"
           style={{ width: "50px", height: "auto" }} // Adjust size as needed
         />
