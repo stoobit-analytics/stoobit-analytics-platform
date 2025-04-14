@@ -12,7 +12,7 @@ import (
 )
 
 // "http://localhost:4173" or "https://analytics.stoobit.com"
-const clientURL = "*"
+const clientURL = "https://analytics.stoobit.com"
 const key = "a81bc81b-dead-4e5d-abff-90865d1e13b1"
 
 // DATABASE
