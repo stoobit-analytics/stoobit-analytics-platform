@@ -17,6 +17,42 @@ const RegisterPage: React.FC = () => {
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [registered, setRegistered] = useState(false);
+
+        useEffect(() => {
+            const basicAuth = "Basic " + btoa(`${email}:${password}`);
+            const fetchLogin = async () => {
+                fetch(backendURL + "/signin", {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "Authorization": basicAuth
+                },
+                credentials: 'include'
+              })
+                .then(response => {
+                  if (!response.ok) {
+                    throw new Error(`HTTP Error. Status: ${response.status}`);
+                  }
+                  return response.json();
+                })
+                .then(data => {
+                  navigate("/home");
+                })
+                .catch(_ => {
+                });        
+            };
+            
+            fetchLogin();
+
+            var intervalId = -1;
+            if (registered) {
+                intervalId = setInterval(fetchLogin, 3000);
+            }
+            if(intervalId != -1) {
+                return () => clearInterval(intervalId);
+            }
+        }, [registered]);
 
     const handleSubmit = () => {
         const basicAuth = "Basic " + btoa(`${email}:${password}`);
@@ -39,26 +75,7 @@ const RegisterPage: React.FC = () => {
                 return response.json();
             })
             .then(data => {
-                fetch(backendURL + "/signin", {
-                    method: "POST",
-                    headers: {
-                      "Content-Type": "application/json",
-                      "Authorization": basicAuth
-                    },
-                    credentials: 'include'
-                  })
-                    .then(response => {
-                      if (!response.ok) {
-                        throw new Error(`HTTP Error. Status: ${response.status}`);
-                      }
-                      return response.json();
-                    })
-                    .then(data => {
-                      navigate("/home");
-                    })
-                    .catch(_ => {
-                      setError(true);
-                    });
+            setRegistered(true);
             })
             .catch(_ => {
                 setError(true);
