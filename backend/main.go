@@ -23,19 +23,30 @@ const key = "a81bc81b-dead-4e5d-abff-90865d1e13b1"
 // TABLE users (id text, name text, email text, password text)
 
 func main() {
-	// DATABASE
-	connStr := "postgresql://postgres:xCL-sTo-4Lx@localhost/analytics?sslmode=disable"
-	database, err := sql.Open("postgres", connStr)
+	var database *sql.DB
+	var err error
+
+	localhostStr := "postgresql://postgres:xCL-sTo-4Lx@localhost/analytics?sslmode=disable"
+	ipStr := "postgresql://postgres:xCL-sTo-4Lx@192.168.2.178/analytics?sslmode=disable"
+
+	database, err = sql.Open("postgres", localhostStr)
 	if err != nil {
-		log.Fatal(err)
+		log.Println("Failed to open connection to localhost:", err)
+	} else if err = database.Ping(); err == nil {
+		fmt.Println("Successfully connected to PostgreSQL via localhost.")
+	} else {
+		log.Println("Ping to localhost failed:", err)
+		database.Close()
+		database, err = sql.Open("postgres", ipStr)
+		if err != nil {
+			log.Fatal("Failed to open connection to IP:", err)
+		}
+		if err = database.Ping(); err != nil {
+			log.Fatal("Error pinging the database at IP:", err)
+		}
+		fmt.Println("Successfully connected to PostgreSQL via IP.")
 	}
 	defer database.Close()
-
-	err = database.Ping()
-	if err != nil {
-		log.Fatal("Error pinging the database: ", err)
-	}
-	fmt.Println("Successfully connected to PostgreSQL.")
 
 	// ROUTER
 	router := mux.NewRouter()
