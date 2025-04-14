@@ -16,7 +16,8 @@ const SigninPage: React.FC = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const handleSubmit = () => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
     const basicAuth = "Basic " + btoa(`${email}:${password}`);
 
     fetch(backendURL + "/signin", {
@@ -53,23 +54,26 @@ const SigninPage: React.FC = () => {
   const isButtonDisabled = !password || !email;
 
   return (
-    <AbsoluteCenter>
-      <FloatingCard>
+    <form onSubmit={(e) => {
+      handleSubmit(e);
+    }}>
+      <AbsoluteCenter>
+        <FloatingCard>
 
-        <Stack direction="row" alignItems="center">
-          <Box flexGrow={1} />
-          <Stack direction="column" alignItems="center">
-            <Typography align="center" 
-                        variant="h4" 
-                        component="h1" 
-                        fontWeight={600} 
-                        sx={{ margin: 1 }}>
-              Sign In
-            </Typography>
+          <Stack direction="row" alignItems="center">
+            <Box flexGrow={1} />
+            <Stack direction="column" alignItems="center">
+              <Typography align="center"
+                variant="h4"
+                component="h1"
+                fontWeight={600}
+                sx={{ margin: 1 }}>
+                Sign In
+              </Typography>
 
-            <Typography align="center" color="text.secondary" variant="body2" component="p" sx={{ mt: 1 }}>
-              Don't have an account yet?
-            </Typography>
+              <Typography align="center" color="text.secondary" variant="body2" component="p" sx={{ mt: 1 }}>
+                Don't have an account yet?
+              </Typography>
               <Box display="flex" justifyContent="center" alignItems="center" mt={1}>
                 <Button
                   variant="text"
@@ -90,59 +94,60 @@ const SigninPage: React.FC = () => {
                   Register here...
                 </Button>
               </Box>
+            </Stack>
+            <Box flexGrow={1} />
           </Stack>
-          <Box flexGrow={1} />
-        </Stack>
 
-        <SATextField
-          error={error}
-          id="email"
-          label="Email"
-          variant="outlined"
-          value={email}
-          autoComplete="email"
-          type="email"
-          onChange={(e) => {
-            setEmail(e.target.value)
-            setError(false);
-          }}
-        />
-        <SATextField
-          error={error}
-          id="password"
-          label="Password"
-          variant="outlined"
-          autoComplete="current-password"
-          type="password"
-          helperText={error ? "Email or password is incorrect." : ""}
-          value={password}
-          onChange={(e) => {
-            setPassword(e.target.value)
-            setError(false);
-          }}
-        />
-
-        <Stack direction="row" alignItems="center" paddingTop="15px">
-          <Box flexGrow={1} />
-
-          <Button
-            variant="contained"
-            disableElevation
-            disabled={isButtonDisabled}
-            onClick={handleSubmit}
-            sx={{
-              height: 45,
-              borderRadius: 2.4,
-              px: 10,
+          <SATextField
+            error={error}
+            id="email"
+            label="Email"
+            variant="outlined"
+            value={email}
+            autoComplete="email"
+            type="email"
+            onChange={(e) => {
+              setEmail(e.target.value)
+              setError(false);
             }}
-          >
-            Sign In
-          </Button>
+          />
+          <SATextField
+            error={error}
+            id="password"
+            label="Password"
+            variant="outlined"
+            autoComplete="current-password"
+            type="password"
+            helperText={error ? "Email or password is incorrect." : ""}
+            value={password}
+            onChange={(e) => {
+              setPassword(e.target.value)
+              setError(false);
+            }}
+          />
 
-          <Box flexGrow={1} />
-        </Stack>
-      </FloatingCard>
-    </AbsoluteCenter >
+          <Stack direction="row" alignItems="center" paddingTop="15px">
+            <Box flexGrow={1} />
+
+            <Button
+              variant="contained"
+              disableElevation
+              disabled={isButtonDisabled}
+              type="submit"
+              sx={{
+                height: 45,
+                borderRadius: 2.4,
+                px: 10,
+              }}
+            >
+              Sign In
+            </Button>
+
+            <Box flexGrow={1} />
+          </Stack>
+        </FloatingCard>
+      </AbsoluteCenter >
+    </form>
   );
 }
 
