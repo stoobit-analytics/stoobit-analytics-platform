@@ -39,7 +39,26 @@ const RegisterPage: React.FC = () => {
                 return response.json();
             })
             .then(data => {
-                navigate("/home");
+                fetch(backendURL + "/signin", {
+                    method: "POST",
+                    headers: {
+                      "Content-Type": "application/json",
+                      "Authorization": basicAuth
+                    },
+                    credentials: 'include'
+                  })
+                    .then(response => {
+                      if (!response.ok) {
+                        throw new Error(`HTTP Error. Status: ${response.status}`);
+                      }
+                      return response.json();
+                    })
+                    .then(data => {
+                      navigate("/home");
+                    })
+                    .catch(_ => {
+                      setError(true);
+                    });
             })
             .catch(_ => {
                 setError(true);
