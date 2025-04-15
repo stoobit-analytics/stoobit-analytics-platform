@@ -2,7 +2,6 @@ package main
 
 import (
 	"database/sql"
-	"fmt"
 
 	"time"
 
@@ -11,13 +10,13 @@ import (
 )
 
 type Project struct {
-	id         string
-	user       string
-	image      string
-	platforms  []string
-	created_at time.Time
-	name       string
-	apikey     string
+	Id         string    `json:"id"`
+	User       string    `json:"user"`
+	Image      string    `json:"image"`
+	Platforms  []string  `json:"platforms"`
+	Created_at time.Time `json:"created_at"`
+	Name       string    `json:"name"`
+	Apikey     string    `json:"apikey"`
 }
 
 func createProject(db *sql.DB, name string, userid string, image string, platforms []string) (string, error) {
@@ -51,16 +50,12 @@ func getProjects(db *sql.DB, useremail string) ([]Project, error) {
 	defer rows.Close()
 
 	var projects []Project
-	if !rows.Next() {
-		return nil, fmt.Errorf("no projects found for user with email %s", useremail)
-	}
 
 	for rows.Next() {
 		var project Project
-		if err := rows.Scan(&project.id, &project.user, &project.name, &project.image, pq.Array(&project.platforms), &project.apikey, &project.created_at); err != nil {
+		if err := rows.Scan(&project.Id, &project.User, &project.Name, &project.Image, pq.Array(&project.Platforms), &project.Apikey, &project.Created_at); err != nil {
 			return projects, err
 		}
-		fmt.Print(project)
 		projects = append(projects, project)
 	}
 	if err = rows.Err(); err != nil {
