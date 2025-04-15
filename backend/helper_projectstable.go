@@ -3,20 +3,32 @@ package main
 import (
 	"database/sql"
 
+	"time"
+
 	"github.com/google/uuid"
+	"github.com/lib/pq"
 )
 
-func createProject(db *sql.DB, name string) (string, string, error) {
+type Project struct {
+	Id         string    `json:"id"`
+	User       string    `json:"user"`
+	Image      string    `json:"image"`
+	Platforms  []string  `json:"platforms"`
+	Created_at time.Time `json:"created_at"`
+	Name       string    `json:"name"`
+	Apikey     string    `json:"apikey"`
+}
+
+func createProject(db *sql.DB, name string, userid string, image string, platforms []string) (string, error) {
+	query := "INSERT INTO projects(id, user_id, name, image, platforms, apikey) VALUES($1, $2, $3, $4, $5, $6)"
+
 	id := uuid.New().String()
-	query := "INSERT INTO projects(id, name, apikey) VALUES($1, $2, $3)"
-
 	apikey := uuid.New().String()
-	err := db.QueryRow(query, id, name, apikey).Err()
+	_, err := db.Exec(query, id, userid, name, image, pq.Array(platforms), apikey)
 	if err != nil {
-		return "", "", err
+		return "", err
 	}
-
-	return id, apikey, nil
+	return apikey, nil
 }
 
 func deleteProject(db *sql.DB, id string) (bool, error) {
@@ -28,13 +40,37 @@ func deleteProject(db *sql.DB, id string) (bool, error) {
 	return true, nil
 }
 
-func getProjectID(fromKey string, db *sql.DB) (string, error) {
+func getProjects(db *sql.DB, useremail string) ([]Project, error) {
+	query := "Select id, user_id, name, image, platforms, apikey, created_at from projects where user_id = (Select id from users where email = $1)"
+
+	rows, err := db.Query(query, useremail)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var projects []Project
+
+	for rows.Next() {
+		var project Project
+		if err := rows.Scan(&project.Id, &project.User, &project.Name, &project.Image, pq.Array(&project.Platforms), &project.Apikey, &project.Created_at); err != nil {
+			return projects, err
+		}
+		projects = append(projects, project)
+	}
+	if err = rows.Err(); err != nil {
+		return projects, err
+	}
+	return projects, nil
+}
+
+func getProjectID(fromKey string, db *sql.DB) (uuid.UUID, error) {
 	query := "SELECT id FROM projects WHERE apikey = $1"
 
-	var id string
+	var id uuid.UUID
 	err := db.QueryRow(query, fromKey).Scan(&id)
 	if err != nil {
-		return "", err
+		return uuid.Nil, err
 	}
 
 	return id, nil
