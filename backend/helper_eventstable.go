@@ -6,8 +6,8 @@ import (
 	"github.com/google/uuid"
 )
 
-func createEvent(db *sql.DB, projectID string, event Event) error {
-	id := uuid.New().String()
+func createEvent(db *sql.DB, projectID uuid.UUID, event Event) error {
+	id := uuid.New()
 	query := "INSERT INTO events(id, name, project_id, defaultprops, customprops, time) VALUES($1, $2, $3, $4, $5, $6)"
 
 	_, err := db.Exec(
