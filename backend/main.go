@@ -20,7 +20,6 @@ const key = "a81bc81b-dead-4e5d-abff-90865d1e13b1"
 // password: xCL-sTo-4Lx
 
 // TABLE users (id text, name text, email text, password text)
-// create table projects (id TEXT references users(id), apikey TEXT primary key not null, name TEXT)
 
 func main() {
 	var database *sql.DB
