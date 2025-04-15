@@ -63,3 +63,18 @@ func isJWTTokenValid(token string) bool {
 	}
 	return false
 }
+
+func getUserFromJWT(token string) string {
+	parsedToken, _ := jwt.Parse(token, func(token *jwt.Token) (interface{}, error) {
+
+		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
+			return nil, fmt.Errorf("unexpected signing method: %v", token.Header["alg"])
+		}
+		return []byte(key), nil
+	})
+	if claims, ok := parsedToken.Claims.(jwt.MapClaims); ok && parsedToken.Valid {
+		// Überprüfen, ob das Token abgelaufen ist
+		return claims["aud"].(string)
+	}
+	return ""
+}

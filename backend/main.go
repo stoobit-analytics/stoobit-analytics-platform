@@ -16,7 +16,6 @@ const clientURL = "https://analytics.stoobit.com"
 const key = "a81bc81b-dead-4e5d-abff-90865d1e13b1"
 
 // DATABASE
-// database: analytics
 // username: postgres
 // password: xCL-sTo-4Lx
 
@@ -56,6 +55,7 @@ func main() {
 
 	// Authentication Required
 	router.HandleFunc("/verify-token", withAuthenticatedCORS(verifySignIn, database))
+	router.HandleFunc("/projects", withAuthenticatedCORS(projects, database))
 
 	log.Fatal(http.ListenAndServe(":3456", router))
 }
