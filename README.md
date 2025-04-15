@@ -1,9 +1,6 @@
-## Support
-Get quickly to project directory `/home/stoobit-analytics/stoobit-analytics-platform`:
-```
-sap
-```
-
+### Support
+- [Database Schemes](https://github.com/stoobit-analytics/stoobit-analytics-platform/blob/main/DATABASE%20SCHEMES.md)
+---
 Restart Docker to apply changes:
 ```shell
 sudo docker compose stop
