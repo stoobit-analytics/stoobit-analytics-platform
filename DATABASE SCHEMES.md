@@ -12,7 +12,7 @@ Projects:
 ```sql
 TABLE projects (
     id UUID PRIMARY KEY,
-    user TEXT REFERENCES users(id),
+    user UUID REFERENCES users(id),
     name TEXT,
     image TEXT,
     platforms TEXT[],
