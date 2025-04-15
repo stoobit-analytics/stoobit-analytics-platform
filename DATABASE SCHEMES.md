@@ -20,3 +20,19 @@ TABLE projects (
     created_at TIMESTAMPTZ DEFAULT now()
 )
 ```
+
+Dashboards:
+```sql
+```
+
+Events:
+```sql
+TABLE events (
+    id UUID PRIMARY KEY,
+    name TEXT,
+    project UUID REFERENCES projects(id),
+    defaultprops JSONB,
+    customprops JSONB,
+    time TIMESTAMPTZ
+)
+```
