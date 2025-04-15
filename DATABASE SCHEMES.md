@@ -16,7 +16,7 @@ TABLE projects (
     name TEXT,
     image TEXT,
     platforms TEXT[],
-    apikey TEXT UNIQUE,
+    apikey TEXT UNIQUE NOT NULL,
     created_at TIMESTAMPTZ DEFAULT now()
 )
 ```
