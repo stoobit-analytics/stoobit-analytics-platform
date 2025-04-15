@@ -12,15 +12,15 @@ import (
 )
 
 // "http://localhost:4173" or "https://analytics.stoobit.com"
-const clientURL = "https://analytics.stoobit.com"
+const clientURL = "http://localhost:4173"
 const key = "a81bc81b-dead-4e5d-abff-90865d1e13b1"
 
 // DATABASE
-// database: analytics
 // username: postgres
 // password: xCL-sTo-4Lx
 
 // TABLE users (id text, name text, email text, password text)
+// create table projects (id TEXT references users(id), apikey TEXT primary key not null, name TEXT)
 
 func main() {
 	var database *sql.DB
@@ -47,6 +47,7 @@ func main() {
 		fmt.Println("Successfully connected to PostgreSQL via IP.")
 	}
 	defer database.Close()
+	deleteProject(database, "dcac0833-86a6-4702-808b-c41d01e872a5")
 
 	// ROUTER
 	router := mux.NewRouter()
@@ -58,6 +59,10 @@ func main() {
 
 	// Authentication Required
 	router.HandleFunc("/verify-token", withAuthenticatedCORS(verifySignIn, database))
-
+	router.HandleFunc("/projects", withAuthenticatedCORS(projects, database))
+	// for i := 0; i < 10; i++ {
+	// 	fmt.Println(createProject(database, "test", "668f6e4d-660f-4087-b869-3f04f16ea547"))
+	// }
+	fmt.Print(getProjects(database, "test@t"))
 	log.Fatal(http.ListenAndServe(":3456", router))
 }

@@ -5,6 +5,6 @@ import (
 	"net/http"
 )
 
-func verifySignIn(db *sql.DB, w http.ResponseWriter, r *http.Request) {
+func verifySignIn(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
 	w.WriteHeader(200)
 }
