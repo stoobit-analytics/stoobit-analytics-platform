@@ -13,7 +13,7 @@ Projects:
 TABLE projects (
     id UUID PRIMARY KEY,
     user TEXT REFERENCES users(id),
-    name TEXT UNIQUE,
+    name TEXT,
     image TEXT,
     platforms TEXT[],
     apikey TEXT UNIQUE,
