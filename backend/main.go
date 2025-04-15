@@ -48,14 +48,18 @@ func main() {
 	// ROUTER
 	router := mux.NewRouter()
 
-	// No Authentication Required
+	// CLIENT: No Authentication Required
 	router.HandleFunc("/register", withCORS(register, database))
 	router.HandleFunc("/signin", withCORS(signIn, database))
 	router.HandleFunc("/signout", withCORS(signOut, database))
 
-	// Authentication Required
+	// CLIENT: Authentication Required
 	router.HandleFunc("/verify-token", withAuthenticatedCORS(verifySignIn, database))
-	router.HandleFunc("/projects", withAuthenticatedCORS(projects, database))
+  router.HandleFunc("/projects", withAuthenticatedCORS(projects, database))
+	router.HandleFunc("/events", withAuthenticatedCORS(events, database))
+
+	// SDK
+	router.HandleFunc("/track", withEventCORS(track, database))
 
 	log.Fatal(http.ListenAndServe(":3456", router))
 }

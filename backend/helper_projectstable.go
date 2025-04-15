@@ -63,3 +63,15 @@ func getProjects(db *sql.DB, useremail string) ([]Project, error) {
 	}
 	return projects, nil
 }
+
+func getProjectID(fromKey string, db *sql.DB) (uuid.UUID, error) {
+	query := "SELECT id FROM projects WHERE apikey = $1"
+
+	var id uuid.UUID
+	err := db.QueryRow(query, fromKey).Scan(&id)
+	if err != nil {
+		return uuid.Nil, err
+	}
+
+	return id, nil
+}
