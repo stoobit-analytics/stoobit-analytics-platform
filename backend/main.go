@@ -56,7 +56,7 @@ func main() {
 
 	// CLIENT: Authentication Required
 	router.HandleFunc("/verify-token", withAuthenticatedCORS(verifySignIn, database))
-	router.HandleFunc("/events", withAuthenticatedCORS(track, database))
+	router.HandleFunc("/events", withAuthenticatedCORS(events, database))
 
 	// SDK
 	router.HandleFunc("/track", withEventCORS(track, database))
