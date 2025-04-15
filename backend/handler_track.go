@@ -26,4 +26,6 @@ func track(db *sql.DB, w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+
+	w.WriteHeader(http.StatusOK)
 }
