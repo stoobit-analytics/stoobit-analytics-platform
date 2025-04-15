@@ -1,4 +1,9 @@
 ## Support
+Get quickly to project directory `/home/stoobit-analytics/stoobit-analytics-platform`:
+```
+sap
+```
+
 Restart Docker to apply changes:
 ```shell
 sudo docker compose stop
