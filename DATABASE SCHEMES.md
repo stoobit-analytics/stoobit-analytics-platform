@@ -23,6 +23,12 @@ TABLE projects (
 
 Dashboards:
 ```sql
+TABLE dashboards (
+    id UUID PRIMARY KEY,
+    name TEXT,
+    project_id UUID REFERENCES projects(id),
+    widgets JSONB
+)
 ```
 
 Events:
