@@ -15,6 +15,7 @@ func createProject(db *sql.DB, name string) (string, string, error) {
 	if err != nil {
 		return "", "", err
 	}
+
 	return id, apikey, nil
 }
 
@@ -25,4 +26,16 @@ func deleteProject(db *sql.DB, id string) (bool, error) {
 		return false, err
 	}
 	return true, nil
+}
+
+func getProjectID(fromKey string, db *sql.DB) (string, error) {
+	query := "SELECT id FROM projects WHERE apikey = $1"
+
+	var id string
+	err := db.QueryRow(query, fromKey).Scan(&id)
+	if err != nil {
+		return "", err
+	}
+
+	return id, nil
 }
