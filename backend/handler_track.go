@@ -12,7 +12,6 @@ import (
 
 func track(db *sql.DB, w http.ResponseWriter, r *http.Request) {
 	apiKey := r.Header.Get("Authorization")
-	ipData := loadIPData(r)
 
 	projectID, err := getProjectID(apiKey, db)
 	if err != nil {
@@ -26,6 +25,7 @@ func track(db *sql.DB, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	ipData := loadIPData(r)
 	for _, event := range events {
 		if err := createEvent(db, projectID, event, ipData); err != nil {
 			w.WriteHeader(http.StatusInternalServerError)
@@ -38,7 +38,7 @@ func track(db *sql.DB, w http.ResponseWriter, r *http.Request) {
 
 func loadIPData(r *http.Request) map[string]any {
 	clientIP := getClientIP(r)
-	fmt.Println("Client IP:", clientIP)
+	// fmt.Println("Client IP:", clientIP)
 
 	resp, err := http.Get(fmt.Sprintf("http://ip-api.com/json/%s?fields=continent,country,regionName,city,zip,lat,lon", clientIP))
 	if err != nil {
@@ -61,7 +61,7 @@ func loadIPData(r *http.Request) map[string]any {
 		delete(data, "regionName")
 	}
 
-	fmt.Println("IP Data:", data)
+	// fmt.Println("IP Data:", data)
 	return data
 }
 
