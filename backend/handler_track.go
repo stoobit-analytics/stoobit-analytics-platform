@@ -36,7 +36,7 @@ func track(db *sql.DB, w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 }
 
-func loadIPData(r *http.Request) map[string]interface{} {
+func loadIPData(r *http.Request) map[string]any {
 	clientIP := getClientIP(r)
 
 	resp, err := http.Get(fmt.Sprintf("http://ip-api.com/json/%s?fields=continent,country,regionName,city,zip,lat,lon", clientIP))
@@ -50,7 +50,7 @@ func loadIPData(r *http.Request) map[string]interface{} {
 		return nil
 	}
 
-	var data map[string]interface{}
+	var data map[string]any
 	if err := json.Unmarshal(body, &data); err != nil {
 		return nil
 	}
@@ -60,7 +60,7 @@ func loadIPData(r *http.Request) map[string]interface{} {
 }
 
 func getClientIP(r *http.Request) string {
-	// Cloudflare sets this header
+	// Cloudflare
 	if ip := r.Header.Get("CF-Connecting-IP"); ip != "" {
 		return ip
 	}

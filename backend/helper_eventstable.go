@@ -10,7 +10,7 @@ import (
 	"github.com/google/uuid"
 )
 
-func createEvent(db *sql.DB, projectID uuid.UUID, event Event, ipData map[string]interface{}) error {
+func createEvent(db *sql.DB, projectID uuid.UUID, event Event, ipData map[string]any) error {
 	id := uuid.New()
 	query := "INSERT INTO events(id, name, project_id, defaultprops, customprops, time) VALUES($1, $2, $3, $4, $5, $6)"
 
@@ -63,8 +63,8 @@ func convertJSONB(input json.RawMessage) (json.RawMessage, error) {
 	return decoded, nil
 }
 
-func addValuesToJSON(decodedJSON json.RawMessage, keyValues map[string]interface{}) (json.RawMessage, error) {
-	var jsonObj map[string]interface{}
+func addValuesToJSON(decodedJSON json.RawMessage, keyValues map[string]any) (json.RawMessage, error) {
+	var jsonObj map[string]any
 
 	if err := json.Unmarshal(decodedJSON, &jsonObj); err != nil {
 		return nil, errors.New("decoded JSON is not a valid object")
