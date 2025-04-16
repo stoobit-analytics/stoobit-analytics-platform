@@ -3,6 +3,7 @@ package main
 import (
 	"database/sql"
 	"encoding/json"
+	"fmt"
 	"net/http"
 )
 
@@ -23,6 +24,7 @@ func track(db *sql.DB, w http.ResponseWriter, r *http.Request) {
 	for _, event := range events {
 		if err := createEvent(db, projectID, event); err != nil {
 			w.WriteHeader(http.StatusInternalServerError)
+			fmt.Println(err)
 			return
 		}
 	}
