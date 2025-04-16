@@ -56,6 +56,11 @@ func loadIPData(r *http.Request) map[string]any {
 		return nil
 	}
 
+	if val, ok := data["regionName"]; ok {
+		data["region"] = val
+		delete(data, "regionName")
+	}
+
 	fmt.Println("IP Data:", data)
 	return data
 }
