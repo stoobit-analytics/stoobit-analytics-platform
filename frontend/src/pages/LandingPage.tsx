@@ -1,7 +1,9 @@
 import { Box, Typography } from "@mui/material";
 import { NavLink } from "react-router"; 
+import { useNavigate } from "react-router";
 
 const LandingPage: React.FC = () => {
+      let navigate = useNavigate();
   return (
   
       <Box sx={{ height: "80vh", display: "flex", flexDirection: "column", p:3 }}>
@@ -21,6 +23,9 @@ const LandingPage: React.FC = () => {
           src="Logo_V1.svg"
           alt="Logo"
           style={{ width: "50px", height: "auto" }} // Adjust size as needed
+          onClick={() => {
+            navigate("/home")
+          }}
         />
       </Box>
       {/* Navigation links */}
