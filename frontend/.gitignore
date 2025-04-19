@@ -24,4 +24,4 @@ dist-ssr
 *.sw?
 
 #serverURL
-frontend/src/utils/defaults.ts
+src/utils/defaults.ts
