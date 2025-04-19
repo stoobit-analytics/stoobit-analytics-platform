@@ -3,6 +3,8 @@ package main
 import (
 	"database/sql"
 	"encoding/json"
+	"fmt"
+	"io"
 	"net/http"
 )
 
@@ -14,29 +16,59 @@ func projects(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
 		return
 	}
 	w.WriteHeader(200)
-
 	json, _ := json.Marshal(projects)
 	w.Write([]byte(json))
 }
 
-Id         string    `json:"id"`
-	User       string    `json:"user"`
-	Image      string    `json:"image"`
-	Platforms  []string  `json:"platforms"`
-	Created_at time.Time `json:"created_at"`
-	Name       string    `json:"name"`
-	Apikey     string    `json:"apikey"`
-}
+/*
+Creates a new project in the database. Params are being parsed as json from request body.
+*/
 func newProject(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
-w.Header().Get("platforms")
-w.Header().Get("platforms")
-
+	if r.Method != http.MethodPost {
+		w.WriteHeader(http.StatusMethodNotAllowed)
+		return
+	}
+	p := Project{}
+	res, _ := io.ReadAll(r.Body)
+	json.Unmarshal(res, &p)
+	id, _ := getUserId(db, user)
+	apikey, err := createProject(db, p.Name, id, p.Image, p.Platforms)
+	if err == nil {
+		w.WriteHeader(http.StatusOK)
+		w.Write([]byte(apikey))
+		return
+	}
+	w.WriteHeader(http.StatusInternalServerError)
 }
 
+/*
+Deletes a project in the database with the id being parsed from the url.
+*/
 func removeProject(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
-	
-id := w.Header().Get("id")
-deleted, _ := deledeleteProject(db, id)
-w.WriteHeader(deleted ? http.StatusOK : http.StatusInternalServerError)
+	if r.Method != http.MethodDelete {
+		http.Error(w, "Invalid request method", http.StatusMethodNotAllowed)
+		return
+	}
 
+	id := r.URL.Query().Get("id")
+	if id == "" {
+		http.Error(w, "Missing project ID", http.StatusBadRequest)
+		return
+	}
+
+	fmt.Println("Deleting project with ID:", id)
+
+	deleted, err := deleteProject(db, id)
+	if err != nil {
+		http.Error(w, fmt.Sprintf("Error deleting project: %v", err), http.StatusInternalServerError)
+		return
+	}
+
+	if deleted {
+		w.WriteHeader(http.StatusOK)
+		fmt.Fprintf(w, "Project with ID %s has been deleted\n", id)
+	} else {
+		w.WriteHeader(http.StatusConflict)
+		fmt.Fprintf(w, "Project with ID %s could not be deleted\n", id)
+	}
 }

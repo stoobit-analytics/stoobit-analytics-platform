@@ -55,8 +55,10 @@ func main() {
 
 	// CLIENT: Authentication Required
 	router.HandleFunc("/verify-token", withAuthenticatedCORS(verifySignIn, database))
-	router.HandleFunc("/projects", withAuthenticatedCORS(projects, database))
+	router.HandleFunc("/projects", withAuthenticatedCORSTest(projects, database, "test"))
 	router.HandleFunc("/events", withAuthenticatedCORS(events, database))
+	router.HandleFunc("/newproject", withAuthenticatedCORS(newProject, database))
+	router.HandleFunc("/deleteproject", withAuthenticatedCORS(removeProject, database))
 
 	// SDK
 	router.HandleFunc("/track", withEventCORS(track, database))
