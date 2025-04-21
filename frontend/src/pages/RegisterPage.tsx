@@ -37,7 +37,7 @@ const RegisterPage: React.FC = () => {
                     return response.json();
                 })
                 .then(data => {
-                    navigate("/home");
+                    navigate("/projects");
                 })
                 .catch(_ => {
                 });
@@ -87,7 +87,7 @@ const RegisterPage: React.FC = () => {
         authenticatedFetch(backendURL + "/verify-token")
             .then(response => {
                 if (response.ok) {
-                    navigate("/home");
+                    navigate("/projects");
                 }
             })
     }, []);

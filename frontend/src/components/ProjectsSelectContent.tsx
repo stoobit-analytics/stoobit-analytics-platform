@@ -28,14 +28,14 @@ const ListItemAvatar = styled(MuiListItemAvatar)({
 
 export default function SelectContent() {
   let navigate = useNavigate();
-  
+
   const { projectid } = useParams();
   const [porjectid, setProjectID] = React.useState(projectid);
 
   const handleChange = (event: SelectChangeEvent) => {
     setProjectID(event.target.value);
-    if (event.target.value === 'home') {
-      navigate('/home');
+    if (event.target.value === 'projects') {
+      navigate('/projects');
     } else {
       navigate(`/projects/${event.target.value}`);
     }
@@ -82,7 +82,7 @@ export default function SelectContent() {
         <ListItemText primary="Vitality Pro" secondary="iOS, Android" />
       </MenuItem>
       <Divider sx={{ mx: -1 }} />
-      <MenuItem value="home">
+      <MenuItem value="projects">
         <ListItemIcon>
           <HomeRounded />
         </ListItemIcon>

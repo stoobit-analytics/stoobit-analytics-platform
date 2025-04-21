@@ -24,7 +24,7 @@ const LandingPage: React.FC = () => {
           alt="Logo"
           style={{ width: "50px", height: "auto" }} // Adjust size as needed
           onClick={() => {
-            navigate("/home")
+            navigate("/projects")
           }}
         />
       </Box>
