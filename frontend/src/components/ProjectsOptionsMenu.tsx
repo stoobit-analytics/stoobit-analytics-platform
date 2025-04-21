@@ -83,7 +83,7 @@ export default function OptionsMenu() {
             margin: '4px -4px',
           },
           '& .MuiPaper-root': {
-            elevation: 3,
+            boxShadow: '0 2px 6px rgba(0, 0, 0, 0.1)', 
             borderRadius: 2,
             mt: 0.5,
           },
