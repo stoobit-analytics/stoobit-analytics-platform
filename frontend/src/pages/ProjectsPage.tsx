@@ -2,7 +2,7 @@ import { Grid, Typography, Paper, styled, Container, Box } from "@mui/material";
 import { Global } from '@emotion/react';
 import { NavLink, useParams, useNavigate } from "react-router";
 
-// Enhanced styling for existing components
+
 const Item = styled(Paper)(({ theme }) => ({
     padding: theme.spacing(3),
     textAlign: 'center',
@@ -115,7 +115,7 @@ const ProjectsPage: React.FC = () => {
         </NavLink>
       </NavWrapper>
       
-      <Container>
+      <Container maxWidth="lg" sx={{ pt: 8 }}>
         {projectid && (
           <Typography 
             variant="h5" 
@@ -152,15 +152,21 @@ const ProjectsPage: React.FC = () => {
                 <Item>
                   <Box 
                     sx={{ 
-                      aspectRatio: '1/1',
+                      width: '100%',
+                      height: '200px', // Fixed height
                       overflow: 'hidden',
                       borderRadius: '12px',
                       mb: 2
                     }}
                   >
                     <ProjectImage
-                      src={`https://source.unsplash.com/random/400x400?sig=${index}`}
+                      src="/Mock_App.PNG"
                       alt={`Project ${index + 1}`}
+                      sx={{
+                        width: '100%',
+                        height: '200px', // Match container height
+                        objectFit: 'cover'
+                      }}
                     />
                   </Box>
                   <Typography 
@@ -179,6 +185,30 @@ const ProjectsPage: React.FC = () => {
           </Grid>
         </Box>
       </Container>
+    <Box
+        sx={{
+            position: 'fixed',
+            bottom: 32,
+            right: 32,
+            background: 'primary.main',
+            borderRadius: '50%',
+            width: 56,
+            height: 56,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+            boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)',
+            transition: 'transform 0.2s ease, background-color 0.2s ease',
+            '&:hover': {
+                transform: 'scale(1.1)',
+                background: 'primary.dark',
+            }
+        }}
+       
+    >
+        <Typography variant="h4" sx={{ color: 'black', mb: 0.5 }}>+</Typography>
+    </Box>
       <Global
         styles={`
           @keyframes fadeIn {
