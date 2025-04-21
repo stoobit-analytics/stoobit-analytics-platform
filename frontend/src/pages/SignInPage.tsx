@@ -1,4 +1,4 @@
-import { Box, Button, OutlinedInput, Stack, Typography } from "@mui/material"
+import { Box, Button, CircularProgress, OutlinedInput, Stack, Typography } from "@mui/material"
 import SATextField from "../components/TextField";
 import { useNavigate } from "react-router";
 
@@ -12,6 +12,7 @@ const SigninPage: React.FC = () => {
   let navigate = useNavigate();
 
   const [error, setError] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -20,6 +21,7 @@ const SigninPage: React.FC = () => {
     e.preventDefault();
     const basicAuth = "Basic " + btoa(`${email}:${password}`);
 
+    setLoading(true);
     fetch(backendURL + "/signin", {
       method: "POST",
       headers: {
@@ -29,15 +31,18 @@ const SigninPage: React.FC = () => {
       credentials: 'include'
     })
       .then(response => {
+        setLoading(false);
+
         if (!response.ok) {
           throw new Error(`HTTP Error. Status: ${response.status}`);
         }
         return response.json();
       })
-      .then(data => {
+      .then(_ => {
         navigate("/projects");
       })
       .catch(_ => {
+        setLoading(false);
         setError(true);
       });
   }
@@ -126,22 +131,26 @@ const SigninPage: React.FC = () => {
             }}
           />
 
-          <Stack direction="row" alignItems="center" paddingTop="15px">
+          <Stack direction="row" alignItems="center" paddingTop="15px" height="45px">
             <Box flexGrow={1} />
 
-            <Button
-              variant="contained"
-              disableElevation
-              disabled={isButtonDisabled}
-              type="submit"
-              sx={{
-                height: 45,
-                borderRadius: 2.4,
-                px: 10,
-              }}
-            >
-              Sign In
-            </Button>
+            {loading ? (
+              <CircularProgress sx={{ height: 45 }} />
+            ) : (
+              <Button
+                variant="contained"
+                disableElevation
+                disabled={isButtonDisabled}
+                type="submit"
+                sx={{
+                  height: 45,
+                  borderRadius: 2.4,
+                  px: 10,
+                }}
+              >
+                Sign In
+              </Button>
+            )}
 
             <Box flexGrow={1} />
           </Stack>

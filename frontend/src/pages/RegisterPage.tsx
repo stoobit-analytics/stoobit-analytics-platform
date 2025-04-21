@@ -1,4 +1,4 @@
-import { Box, Button, OutlinedInput, Stack, Typography } from "@mui/material"
+import { Box, Button, CircularProgress, OutlinedInput, Stack, Typography } from "@mui/material"
 import SATextField from "../components/TextField";
 import { useNavigate } from "react-router";
 
@@ -13,6 +13,7 @@ const RegisterPage: React.FC = () => {
     let navigate = useNavigate();
 
     const [error, setError] = useState(false);
+    const [loading, setLoading] = useState(false);
 
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
@@ -61,6 +62,7 @@ const RegisterPage: React.FC = () => {
             name: name,
         };
 
+        setLoading(true);
         fetch(backendURL + "/register", {
             method: "POST",
             headers: {
@@ -70,6 +72,7 @@ const RegisterPage: React.FC = () => {
             body: JSON.stringify(payload)
         })
             .then(response => {
+                setLoading(false);
                 if (!response.ok) {
                     throw new Error(`HTTP Error. Status: ${response.status}`);
                 }
@@ -80,6 +83,7 @@ const RegisterPage: React.FC = () => {
             })
             .catch(_ => {
                 setError(true);
+                setLoading(false);
             });
     }
 
@@ -174,22 +178,26 @@ const RegisterPage: React.FC = () => {
                         onChange={(e) => setPassword(e.target.value)}
                     />
 
-                    <Stack direction="row" alignItems="center" paddingTop="15px">
+                    <Stack direction="row" alignItems="center" paddingTop="15px" height="45px">
                         <Box flexGrow={1} />
 
-                        <Button
-                            variant="contained"
-                            disableElevation
-                            disabled={isButtonDisabled}
-                            type="submit"
-                            sx={{
-                                height: 45,
-                                borderRadius: 2.4,
-                                px: 10,
-                            }}
-                        >
-                            Register
-                        </Button>
+                        {loading ? (
+                            <CircularProgress sx={{ height: 45 }} />
+                        ) : (
+                            <Button
+                                variant="contained"
+                                disableElevation
+                                disabled={isButtonDisabled}
+                                type="submit"
+                                sx={{
+                                    height: 45,
+                                    borderRadius: 2.4,
+                                    px: 10,
+                                }}
+                            >
+                                Register
+                            </Button>
+                        )}
 
                         <Box flexGrow={1} />
                     </Stack>
