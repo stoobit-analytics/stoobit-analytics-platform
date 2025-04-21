@@ -33,7 +33,7 @@ export default function MenuContent() {
                 <ListItem key={"settings"} disablePadding sx={{ display: 'block' }}>
                     <ListItemButton selected={false}
                         onClick={() => {
-                            navigate(`/settings/${projectid}`);
+                            navigate(`/projects/${projectid}/settings`);
                         }}
                         sx={listItem}
                     >

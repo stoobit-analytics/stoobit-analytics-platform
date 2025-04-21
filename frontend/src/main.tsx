@@ -25,9 +25,8 @@ ReactDOM.createRoot(root).render(
         <Route path="/projects" element={<LandingPage />} />
         <Route path="/projects/:projectid" element={<ProjectPage />} />
         <Route path="/projects/:projectid/events" element={<ProjectEventsPage />} />
+        <Route path="/projects/:projectid/settings" element={<ProjectSettingsPage />} />
         <Route path="/projects/:projectid/:dashboardid" element={<ProjectPage />} />
-
-        <Route path="/settings/:projectid" element={<ProjectSettingsPage />} />
       </Routes>
     </BrowserRouter>
   </ThemeProvider>
