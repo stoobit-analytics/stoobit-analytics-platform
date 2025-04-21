@@ -7,16 +7,19 @@ import (
 )
 
 func createDashboardApi(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
-
-	r.ParseForm()
 	var dashboard Dashboard
-	dashboard.Name = r.Form.Get("name")
-	dashboard.ProjectId = r.Form.Get("project_id")
-	dashboard.Widgets = r.FormValue("widgets")
+
+	err := json.NewDecoder(r.Body).Decode(&dashboard)
+	if err != nil {
+		http.Error(w, "Invalid JSON", http.StatusBadRequest)
+		return
+	}
+
 	if dashboard.Name == "" || dashboard.ProjectId == "" || dashboard.Widgets == "" {
 		w.WriteHeader(http.StatusConflict)
 		return
 	}
+
 	valid, _ := validProjectId(db, dashboard.ProjectId, user)
 	if !valid {
 		w.WriteHeader(http.StatusUnauthorized)
