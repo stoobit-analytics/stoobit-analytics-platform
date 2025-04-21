@@ -77,3 +77,15 @@ func getProjectID(fromKey string, db *sql.DB) (uuid.UUID, error) {
 
 	return id, nil
 }
+
+func validProjectId(db *sql.DB, project_id string, user string) (bool, error) {
+	var exists bool
+	query := "SELECT EXISTS (SELECT 1 FROM users WHERE email = $1 and $2 in (select id from projects where user_id = (select id from users where email = $1)))"
+
+	err := db.QueryRow(query, user, project_id).Scan(&exists)
+	if err != nil {
+		return false, err
+	}
+
+	return exists, nil
+}
