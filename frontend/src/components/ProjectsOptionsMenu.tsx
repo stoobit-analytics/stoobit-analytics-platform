@@ -69,9 +69,21 @@ export default function OptionsMenu() {
           [`& .${dividerClasses.root}`]: {
             margin: '4px -4px',
           },
+          '& .MuiPaper-root': {
+            elevation: 3,
+            borderRadius: 2,
+            mt: 0.5,
+          },
         }}
       >
-        <MenuItem onClick={handleSettings}>Settings</MenuItem>
+        <MenuItem
+          onClick={handleSettings}
+          sx={{
+            '&:hover': {
+              borderRadius: 1,
+            },
+          }}
+        >Settings</MenuItem>
         <Divider />
         <MenuItem
           onClick={handleLogout}
@@ -79,6 +91,9 @@ export default function OptionsMenu() {
             [`& .${listItemIconClasses.root}`]: {
               ml: 'auto',
               minWidth: 0,
+            },
+            '&:hover': {
+              borderRadius: 1,
             },
           }}
         >

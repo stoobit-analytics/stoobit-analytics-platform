@@ -12,6 +12,7 @@ import DevicesRoundedIcon from '@mui/icons-material/DevicesRounded';
 import SmartphoneRoundedIcon from '@mui/icons-material/SmartphoneRounded';
 import { HomeRounded } from '@mui/icons-material';
 import { useNavigate, useParams } from 'react-router';
+import { useRef } from 'react';
 
 const Avatar = styled(MuiAvatar)(({ theme }) => ({
   width: 28,
@@ -50,9 +51,19 @@ export default function SelectContent() {
       displayEmpty
       inputProps={{ 'aria-label': 'Select Project' }}
       fullWidth
+      MenuProps={{
+        PaperProps: {
+          elevation: 4,
+          sx: {
+            borderRadius: 2,
+            mt: 0.5,
+          },
+        },
+      }}
       sx={{
         maxHeight: 56,
         width: 260,
+        borderRadius: 2.4,
         '&.MuiList-root': {
           p: '8px',
         },
@@ -86,7 +97,7 @@ export default function SelectContent() {
         <ListItemIcon>
           <HomeRounded />
         </ListItemIcon>
-        <ListItemText primary="Projects Overview" />
+        <ListItemText primary="Projects" />
       </MenuItem>
     </Select>
   );
