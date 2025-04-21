@@ -94,7 +94,7 @@ const ProjectsPage: React.FC = () => {
           </Typography>
         </NavLink>
       </Box>
-      
+      {/* Hero section */}
       <Container maxWidth="lg" sx={{ pt: 4 }}>
         {projectid && (
           <Typography 
@@ -171,7 +171,7 @@ const ProjectsPage: React.FC = () => {
             gap: 3,
             position: 'fixed',
             bottom: 32,
-            right: 32,
+            right: 56,  
             background: 'primary.main',
             borderRadius: '50%',
             width: 56,
@@ -189,7 +189,7 @@ const ProjectsPage: React.FC = () => {
         }}
        
     >
-        <Typography variant="h4" sx={{ color: 'black', mb: 0.5 }}>+</Typography>
+        <Typography variant="h4" fontWeight='600' sx={{ color: 'black', mb: 0.5 }}>+</Typography>
     </Box>
       <Global
         styles={`
