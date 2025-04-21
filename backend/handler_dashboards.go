@@ -3,7 +3,6 @@ package main
 import (
 	"database/sql"
 	"encoding/json"
-	"fmt"
 	"net/http"
 )
 
@@ -58,7 +57,6 @@ func getDashboardsApi(db *sql.DB, w http.ResponseWriter, r *http.Request, user s
 func deleteDashboardApi(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
 	r.ParseForm()
 	valid, _ := validDashboardId(db, r.Form.Get("dashboard_id"), user)
-	fmt.Println(valid)
 	if !valid {
 		w.WriteHeader(http.StatusUnauthorized)
 		return
