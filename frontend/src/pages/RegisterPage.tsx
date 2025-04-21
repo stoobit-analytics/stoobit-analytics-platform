@@ -38,6 +38,7 @@ const RegisterPage: React.FC = () => {
                     return response.json();
                 })
                 .then(data => {
+                    setLoading(false);
                     navigate("/projects");
                 })
                 .catch(_ => {
@@ -72,7 +73,6 @@ const RegisterPage: React.FC = () => {
             body: JSON.stringify(payload)
         })
             .then(response => {
-                setLoading(false);
                 if (!response.ok) {
                     throw new Error(`HTTP Error. Status: ${response.status}`);
                 }
