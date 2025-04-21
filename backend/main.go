@@ -57,11 +57,10 @@ func main() {
 	router.HandleFunc("/verify-token", withAuthenticatedCORS(verifySignIn, database))
 	router.HandleFunc("/projects", withAuthenticatedCORS(projects, database))
 	router.HandleFunc("/events", withAuthenticatedCORS(events, database))
+	router.HandleFunc("/createdashboard", withAuthenticatedCORSTest(createDashboardApi, database, "test@t"))
 
 	// SDK
 	router.HandleFunc("/track", withEventCORS(track, database))
-	//fmt.Print(createDashboard(database, "47f36015-db1c-44f2-a231-9d93c32f3ec7", Dashboard{Name: "eins", Widgets: `{"widgets" : {"test1":"test1", "test2":"test2"}}`}))
-	//fmt.Print(deleteDashboard(database, "e44560e4-f8f2-4bd3-94d4-8a17ef377b6d"))
-	//fmt.Print(getDashboards(database, "47f36015-db1c-44f2-a231-9d93c32f3ec7"))
+
 	log.Fatal(http.ListenAndServe(":3456", router))
 }
