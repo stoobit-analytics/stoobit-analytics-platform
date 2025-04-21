@@ -11,6 +11,7 @@ import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded';
 import MoreVertRoundedIcon from '@mui/icons-material/MoreVertRounded';
 import MenuButton from './ProjectsMenuButton';
 import { useNavigate } from 'react-router';
+import { backendURL } from '../utils/defaults';
 
 
 const MenuItem = styled(MuiMenuItem)({
@@ -35,12 +36,24 @@ export default function OptionsMenu() {
   }
 
   const handleLogout = () => {
-    // TODO: Implement logout functionality
+    fetch(backendURL + "/signout", {
+      method: "POST",
+      credentials: "include", 
+    })
+      .then(response => {
+        if (response.ok) {
+          navigate('/');
+        } else {
+          console.error("Logout failed");
+        }
+      })
+      .catch(error => {
+        console.error("Error during logout:", error);
+      });
 
-    //
-    navigate('/')
-    setAnchorEl(null);
-  }
+      setAnchorEl(null);
+  };
+  
 
   return (
     <React.Fragment>

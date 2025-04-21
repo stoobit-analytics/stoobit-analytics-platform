@@ -10,22 +10,41 @@ import SelectContent from './ProjectsSelectContent';
 import MenuContent from './ProjectsMenuContent';
 import OptionsMenu from './ProjectsOptionsMenu';
 import theme from '../theme';
+import { useEffect, useState } from 'react';
+import { authenticatedFetch } from '../utils/authentication';
+import { useNavigate } from 'react-router';
+import { backendURL } from '../utils/defaults';
 
-
-const drawerWidth = 260;
-
-const Drawer = styled(MuiDrawer)({
-    width: drawerWidth,
-    flexShrink: 0,
-    boxSizing: 'border-box',
-    mt: 10,
-    [`& .${drawerClasses.paper}`]: {
-        width: drawerWidth,
-        boxSizing: 'border-box',
-    },
-});
+type UserFields = "name" | "email";
 
 export default function Sidebar() {
+    let navigate = useNavigate();
+    const [user, setUser] = useState<Record<UserFields, string>>({
+        name: "",
+        email: "",
+    });
+
+    useEffect(() => {
+        authenticatedFetch(backendURL + "/userdata")
+            .then(response => {
+                if (response.status === 401) {
+                    throw new Error("unauthorized");
+                }
+                return response.json();
+            })
+            .then(data => {
+                setUser({
+                    name: data.name,
+                    email: data.email,
+                });
+            })
+            .catch(error => {
+                if (error.message === "unauthorized") {
+                    navigate("/signin");
+                }
+            });
+    }, []);
+
     return (
         <Drawer
             variant="permanent"
@@ -68,16 +87,16 @@ export default function Sidebar() {
             >
                 <Avatar
                     sizes="small"
-                    alt="Till Brügmann"
+                    alt={user.name}
                     src="/static/images/avatar/7.jpg"
                     sx={{ width: 36, height: 36, backgroundColor: theme.palette.primary.main }}
                 />
                 <Box sx={{ mr: 'auto' }}>
                     <Typography variant="body2" sx={{ fontWeight: 500, lineHeight: '16px' }}>
-                        Till Brügmann
+                        {user.name}
                     </Typography>
                     <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                        till.bruegmann@icloud.com
+                        {user.email}
                     </Typography>
                 </Box>
                 <OptionsMenu />
@@ -85,3 +104,15 @@ export default function Sidebar() {
         </Drawer>
     );
 }
+
+const drawerWidth = 260;
+const Drawer = styled(MuiDrawer)({
+    width: drawerWidth,
+    flexShrink: 0,
+    boxSizing: 'border-box',
+    mt: 10,
+    [`& .${drawerClasses.paper}`]: {
+        width: drawerWidth,
+        boxSizing: 'border-box',
+    },
+});

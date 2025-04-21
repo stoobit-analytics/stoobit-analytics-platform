@@ -12,7 +12,6 @@ import DevicesRoundedIcon from '@mui/icons-material/DevicesRounded';
 import SmartphoneRoundedIcon from '@mui/icons-material/SmartphoneRounded';
 import { HomeRounded } from '@mui/icons-material';
 import { useNavigate, useParams } from 'react-router';
-import { useRef } from 'react';
 
 const Avatar = styled(MuiAvatar)(({ theme }) => ({
   width: 28,
