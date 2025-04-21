@@ -1,6 +1,23 @@
-import { Box, Typography } from "@mui/material";
+import { Box, Typography, styled } from "@mui/material";
 import { NavLink } from "react-router";
 import { useNavigate } from "react-router";
+
+const LogoWrapper = styled(Box)(({ theme }) => ({
+  position: "absolute",
+  top: 16,
+  left: 16,
+  display: "flex",
+  alignItems: "center",
+  padding: theme.spacing(3),
+  zIndex: 10,
+  '& img': {
+    transition: 'transform 0.2s ease',
+    cursor: 'pointer',
+    '&:hover': {
+      transform: 'scale(1.1)',
+    }
+  }
+}));
 
 const LandingPage: React.FC = () => {
   let navigate = useNavigate();
@@ -8,26 +25,23 @@ const LandingPage: React.FC = () => {
 
     <Box sx={{ height: "80vh", display: "flex", flexDirection: "column", p: 3 }}>
       {/* Logo section */}
-      <Box
-        sx={{
-          position: "absolute",
+      <LogoWrapper sx={{
+        position: "absolute",
           top: 16,
           left: 16,
           display: "flex",
           alignItems: "center",
           width: "40px", height: "auto",
-          p: 3
-        }}
-      >
+          p: 3}}>
         <img
           src="Logo_V1.svg"
           alt="Logo"
-          style={{ width: "50px", height: "auto" }} // Adjust size as needed
+          style={{ width: "40px", height: "auto" }}
           onClick={() => {
             navigate("/projects")
           }}
         />
-      </Box>
+      </LogoWrapper>
       {/* Navigation links */}
       <Box
         sx={{

@@ -35,29 +35,7 @@ const LogoWrapper = styled(Box)(({ theme }) => ({
   }
 }));
 
-const NavWrapper = styled(Box)(({ theme }) => ({
-  display: "flex",
-  justifyContent: "flex-end",
-  padding: theme.spacing(3),
-  gap: theme.spacing(3),
-  alignItems: "center",
-  '& a': {
-    position: 'relative',
-    '&:after': {
-      content: '""',
-      position: 'absolute',
-      bottom: -4,
-      left: 0,
-      width: '0%',
-      height: '2px',
-      backgroundColor: theme.palette.primary.main,
-      transition: 'width 0.3s ease',
-    },
-    '&:hover:after': {
-      width: '100%',
-    }
-  }
-}));
+
 
 const ProjectImage = styled('img')({
   width: '100%',
@@ -96,26 +74,28 @@ const ProjectsPage: React.FC = () => {
       </LogoWrapper>
       
         {/* Navigation links */}
-      <NavWrapper>
-        <NavLink to="/signin" style={{ textDecoration: "none" }}>
+      <Box sx={{
+          display: "flex",
+          justifyContent: "flex-end",
+          p: 3,
+          gap: 3,
+          alignItems: "center",
+        }}>
+        <NavLink to="/" style={{ textDecoration: "none" }}>
           <Typography 
             sx={{ 
               color: "text.primary", 
               fontWeight: 600, 
               fontSize: "16px", 
               pr: 3,
-              transition: 'color 0.2s ease',
-              '&:hover': {
-                color: 'primary.main'
-              }
             }}
           >
             Profile
           </Typography>
         </NavLink>
-      </NavWrapper>
+      </Box>
       
-      <Container maxWidth="lg" sx={{ pt: 8 }}>
+      <Container maxWidth="lg" sx={{ pt: 4 }}>
         {projectid && (
           <Typography 
             variant="h5" 
@@ -129,7 +109,7 @@ const ProjectsPage: React.FC = () => {
           </Typography>
         )}
         
-        <Box sx={{ py: 6 }}>
+        <Box sx={{ py: 2 }}>
           <Grid 
             container 
             spacing={{ xs: 3, md: 4 }} 
@@ -153,7 +133,7 @@ const ProjectsPage: React.FC = () => {
                   <Box 
                     sx={{ 
                       width: '100%',
-                      height: '200px', // Fixed height
+                      height: '200px', 
                       overflow: 'hidden',
                       borderRadius: '12px',
                       mb: 2
@@ -164,7 +144,7 @@ const ProjectsPage: React.FC = () => {
                       alt={`Project ${index + 1}`}
                       sx={{
                         width: '100%',
-                        height: '200px', // Match container height
+                        height: '200px', 
                         objectFit: 'cover'
                       }}
                     />
@@ -187,6 +167,8 @@ const ProjectsPage: React.FC = () => {
       </Container>
     <Box
         sx={{
+            p: 3,
+            gap: 3,
             position: 'fixed',
             bottom: 32,
             right: 32,
