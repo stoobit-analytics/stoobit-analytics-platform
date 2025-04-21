@@ -10,6 +10,7 @@ import RegisterPage from "./pages/RegisterPage";
 import ProjectPage from "./pages/ProjectPage";
 import ProjectSettingsPage from "./pages/ProjectSettingsPage";
 import ProjectEventsPage from "./pages/ProjectEventsPage";
+import ProjectsPage from "./pages/ProjectsPage";
 
 const root = document.getElementById("root")!;
 
@@ -22,7 +23,7 @@ ReactDOM.createRoot(root).render(
         <Route path="/signin" element={<SignInPage />} />
         <Route path="/register" element={<RegisterPage />} />
 
-        <Route path="/projects" element={<LandingPage />} />
+        <Route path="/projects" element={<ProjectsPage />} />
         <Route path="/projects/:projectid" element={<ProjectPage />} />
         <Route path="/projects/:projectid/events" element={<ProjectEventsPage />} />
         <Route path="/projects/:projectid/settings" element={<ProjectSettingsPage />} />
