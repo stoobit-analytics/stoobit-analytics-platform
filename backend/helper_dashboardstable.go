@@ -38,9 +38,21 @@ func deleteDashboard(db *sql.DB, id string) (bool, error) {
 	return true, nil
 }
 
-func getDashboards(db *sql.DB, projectid string) ([]Dashboard, error) {
-	query := "Select id, name, project_id, widgets from dashboards where project_id = $1"
-	rows, err := db.Query(query, projectid)
+func validDashboardId(db *sql.DB, dashboard_id string, user string) (bool, error) {
+	var exists bool
+	query := "SELECT EXISTS (SELECT 1 FROM users WHERE email = $1 and $2 in (select id from dashboards where project_id in (select id from projects where user_id = (select id from users where email = $1))))"
+
+	err := db.QueryRow(query, user, dashboard_id).Scan(&exists)
+	if err != nil {
+		return false, err
+	}
+
+	return exists, nil
+}
+
+func getDashboards(db *sql.DB, projectid string, user string) ([]Dashboard, error) {
+	query := "Select id, name, project_id, widgets from dashboards where project_id = $1 and $2 in (select id from projects where user_id = (select id from users where email = $3))"
+	rows, err := db.Query(query, projectid, projectid, user)
 	if err != nil {
 		return nil, err
 	}
