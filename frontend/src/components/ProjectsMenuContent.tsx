@@ -91,6 +91,7 @@ export default function MenuContent() {
 }
 
 const listItem = {
+    my: 0.5,
     borderRadius: 2,
     '&.Mui-selected': {
         borderRadius: 2,
