@@ -129,7 +129,7 @@ const ProjectsPage: React.FC = () => {
                   opacity: 0
                 }}
               >
-                <Item>
+                <Item onClick={() => navigate('/dashboard')} sx={{ cursor: 'pointer' }}>
                   <Box 
                     sx={{ 
                       width: '100%',
@@ -187,7 +187,7 @@ const ProjectsPage: React.FC = () => {
                 background: 'primary.dark',
             }
         }}
-       
+        
     >
         <Typography variant="h4" fontWeight='600' sx={{ color: 'black', mb: 0.5 }}>+</Typography>
     </Box>
