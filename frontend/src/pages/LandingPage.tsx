@@ -1,22 +1,22 @@
 import { Box, Typography } from "@mui/material";
-import { NavLink } from "react-router"; 
+import { NavLink } from "react-router";
 import { useNavigate } from "react-router";
 
 const LandingPage: React.FC = () => {
-      let navigate = useNavigate();
+  let navigate = useNavigate();
   return (
-  
-      <Box sx={{ height: "80vh", display: "flex", flexDirection: "column", p:3 }}>
+
+    <Box sx={{ height: "80vh", display: "flex", flexDirection: "column", p: 3 }}>
       {/* Logo section */}
-       <Box
+      <Box
         sx={{
           position: "absolute",
-          top: 16, 
-          left: 16, 
+          top: 16,
+          left: 16,
           display: "flex",
           alignItems: "center",
           width: "40px", height: "auto",
-          p:3
+          p: 3
         }}
       >
         <img
@@ -33,8 +33,8 @@ const LandingPage: React.FC = () => {
         sx={{
           display: "flex",
           justifyContent: "flex-end",
-          p: 3, 
-          gap: 3, 
+          p: 3,
+          gap: 3,
           alignItems: "center",
         }}
       >
@@ -58,25 +58,25 @@ const LandingPage: React.FC = () => {
           flexDirection: "column",
           justifyContent: "center",
           alignItems: "center",
-          textAlign: "center", 
-          p: 2, 
+          textAlign: "center",
+          p: 2,
         }}
       >
         <Typography
           sx={{
-            fontSize: { xs: "48px", sm: "60px", md: "80px" }, 
-            fontWeight: 800, 
-            lineHeight: 1.2, 
-            mb: 2, 
+            fontSize: { xs: "48px", sm: "60px", md: "80px" },
+            fontWeight: 800,
+            lineHeight: 1.2,
+            mb: 2,
           }}
         >
           Build better apps with data.
         </Typography>
-        
-        
+
+
       </Box>
     </Box>
-    
+
   );
 };
 
