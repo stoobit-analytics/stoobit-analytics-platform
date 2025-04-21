@@ -8,7 +8,7 @@ import SettingsRoundedIcon from '@mui/icons-material/SettingsRounded';
 import { Box, Divider } from '@mui/material';
 
 import { useNavigate, useParams } from "react-router";
-import { AnalyticsOutlined } from '@mui/icons-material';
+import { AnalyticsOutlined, Add } from '@mui/icons-material';
 
 const mainListItems = [
     { text: 'Dashboard1', },
@@ -21,6 +21,10 @@ const mainListItems = [
 export default function MenuContent() {
     const { projectid, dashboardid } = useParams();
     const navigate = useNavigate();
+
+    const addDashboard = () => {
+
+    }    
 
     return (
         <Stack sx={{ flexGrow: 1, p: 1, justifyContent: 'space-between' }}>
@@ -43,6 +47,26 @@ export default function MenuContent() {
                     >
                         <ListItemIcon>{<SettingsRoundedIcon />}</ListItemIcon>
                         <ListItemText primary={"Project Settings"} />
+                    </ListItemButton>
+                </ListItem>
+                <ListItem key={"add dashboard"} disablePadding sx={{ display: 'block' }}>
+                    <ListItemButton selected={false}
+                        onClick={() => {
+                            addDashboard();
+                        }}
+                        sx={{
+                            borderRadius: 2,
+                            '&.Mui-selected': {
+                                borderRadius: 2,
+                            },
+                            '& .MuiListItemIcon-root': {
+                                minWidth: 32,
+                                mr: 1,
+                            },
+                        }}
+                    >
+                        <ListItemIcon>{<Add />}</ListItemIcon>
+                        <ListItemText primary={"Add Dashboard"} />
                     </ListItemButton>
                 </ListItem>
             </List>
