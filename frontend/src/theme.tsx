@@ -18,6 +18,13 @@ const theme = createTheme({
     },
   },
   components: {
+    MuiSvgIcon: {
+      styleOverrides: {
+        root: {
+          color: 'black', // make all icons black by default
+        },
+      },
+    },
     MuiCssBaseline: {
       styleOverrides: {
         'input:-webkit-autofill': {
