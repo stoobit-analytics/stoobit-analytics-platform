@@ -6,10 +6,12 @@ import ListItemText from '@mui/material/ListItemText';
 import Stack from '@mui/material/Stack';
 import SettingsRoundedIcon from '@mui/icons-material/SettingsRounded';
 import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
-import { Box, Divider } from '@mui/material';
+import { Box, Button, Divider, Modal, Popover, Typography } from '@mui/material';
 
 import { useNavigate, useParams } from "react-router";
 import { AnalyticsOutlined, Add, FormatListBulleted } from '@mui/icons-material';
+import { useState } from 'react';
+import AddDashboardSheet from './ProjectAddDashboardPopover';
 
 const mainListItems = [
     { text: 'Dashboard1', },
@@ -23,10 +25,18 @@ export default function MenuContent() {
     const { projectid, dashboardid } = useParams();
     const navigate = useNavigate();
 
-    const addDashboard = () => {
+    const [open, setOpen] = useState(false);
+    const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
 
-    }
+    const handleOpen = (event: React.MouseEvent<HTMLButtonElement>) => {
+        setAnchorEl(event.currentTarget);
+        setOpen(true);
+    };
 
+    const handleClose = () => {
+        setAnchorEl(null);
+        setOpen(false);
+    };
     return (
         <Stack sx={{ flexGrow: 1, p: 1, justifyContent: 'space-between' }}>
             <List dense>
@@ -48,15 +58,13 @@ export default function MenuContent() {
                         }}
                         sx={listItem}
                     >
-                        <ListItemIcon>{ <FormatListBulletedIcon /> }</ListItemIcon>
+                        <ListItemIcon>{<FormatListBulletedIcon />}</ListItemIcon>
                         <ListItemText primary={"Events"} />
                     </ListItemButton>
                 </ListItem>
                 <ListItem key={"add dashboard"} disablePadding sx={{ display: 'block' }}>
                     <ListItemButton selected={false}
-                        onClick={() => {
-                            addDashboard();
-                        }}
+                        onClick={() => { setOpen(true); }}
                         sx={listItem}
                     >
                         <ListItemIcon>{<Add />}</ListItemIcon>
@@ -64,6 +72,8 @@ export default function MenuContent() {
                     </ListItemButton>
                 </ListItem>
             </List>
+
+            <AddDashboardSheet open={open} onClose={ () => setOpen(false)}/>
 
             <div style={{ paddingLeft: 12, paddingRight: 12 }}>
                 <Divider />
@@ -84,7 +94,6 @@ export default function MenuContent() {
                     </ListItem>
                 ))}
             </List>
-
             <Box sx={{ flexGrow: 1, minHeight: 0 }} />
         </Stack>
     );

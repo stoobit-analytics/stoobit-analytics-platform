@@ -52,10 +52,10 @@ export default function SelectContent() {
       fullWidth
       MenuProps={{
         PaperProps: {
-          elevation: 4,
           sx: {
             borderRadius: 2,
             mt: 0.5,
+            boxShadow: '0 2px 6px rgba(0, 0, 0, 0.1)',
           },
         },
       }}
