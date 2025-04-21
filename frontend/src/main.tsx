@@ -8,7 +8,8 @@ import LandingPage from "./pages/LandingPage";
 import SignInPage from "./pages/SignInPage";
 import RegisterPage from "./pages/RegisterPage";
 import ProjectPage from "./pages/ProjectPage";
-import ProjectSettings from "./pages/ProjectSettings";
+import ProjectSettingsPage from "./pages/ProjectSettingsPage";
+import ProjectEventsPage from "./pages/ProjectEventsPage";
 
 const root = document.getElementById("root")!;
 
@@ -23,9 +24,10 @@ ReactDOM.createRoot(root).render(
 
         <Route path="/projects" element={<LandingPage />} />
         <Route path="/projects/:projectid" element={<ProjectPage />} />
+        <Route path="/projects/:projectid/events" element={<ProjectEventsPage />} />
         <Route path="/projects/:projectid/:dashboardid" element={<ProjectPage />} />
 
-        <Route path="/settings/:projectid" element={<ProjectSettings />} />
+        <Route path="/settings/:projectid" element={<ProjectSettingsPage />} />
       </Routes>
     </BrowserRouter>
   </ThemeProvider>

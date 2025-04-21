@@ -5,10 +5,11 @@ import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import Stack from '@mui/material/Stack';
 import SettingsRoundedIcon from '@mui/icons-material/SettingsRounded';
+import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
 import { Box, Divider } from '@mui/material';
 
 import { useNavigate, useParams } from "react-router";
-import { AnalyticsOutlined, Add } from '@mui/icons-material';
+import { AnalyticsOutlined, Add, FormatListBulleted } from '@mui/icons-material';
 
 const mainListItems = [
     { text: 'Dashboard1', },
@@ -24,7 +25,7 @@ export default function MenuContent() {
 
     const addDashboard = () => {
 
-    }    
+    }
 
     return (
         <Stack sx={{ flexGrow: 1, p: 1, justifyContent: 'space-between' }}>
@@ -34,19 +35,21 @@ export default function MenuContent() {
                         onClick={() => {
                             navigate(`/settings/${projectid}`);
                         }}
-                        sx={{
-                            borderRadius: 2,
-                            '&.Mui-selected': {
-                                borderRadius: 2,
-                            },
-                            '& .MuiListItemIcon-root': {
-                                minWidth: 32,
-                                mr: 1,
-                            },
-                        }}
+                        sx={listItem}
                     >
                         <ListItemIcon>{<SettingsRoundedIcon />}</ListItemIcon>
                         <ListItemText primary={"Project Settings"} />
+                    </ListItemButton>
+                </ListItem>
+                <ListItem key={"events"} disablePadding sx={{ display: 'block' }}>
+                    <ListItemButton selected={false}
+                        onClick={() => {
+                            navigate(`/projects/${projectid}/events`);
+                        }}
+                        sx={listItem}
+                    >
+                        <ListItemIcon>{ <FormatListBulletedIcon /> }</ListItemIcon>
+                        <ListItemText primary={"Events"} />
                     </ListItemButton>
                 </ListItem>
                 <ListItem key={"add dashboard"} disablePadding sx={{ display: 'block' }}>
@@ -54,16 +57,7 @@ export default function MenuContent() {
                         onClick={() => {
                             addDashboard();
                         }}
-                        sx={{
-                            borderRadius: 2,
-                            '&.Mui-selected': {
-                                borderRadius: 2,
-                            },
-                            '& .MuiListItemIcon-root': {
-                                minWidth: 32,
-                                mr: 1,
-                            },
-                        }}
+                        sx={listItem}
                     >
                         <ListItemIcon>{<Add />}</ListItemIcon>
                         <ListItemText primary={"Add Dashboard"} />
@@ -82,17 +76,7 @@ export default function MenuContent() {
                             onClick={() => {
                                 navigate(`/projects/${projectid}/${item.text}`);
                             }}
-                            sx={{
-                                my: 0.5,
-                                borderRadius: 2,
-                                '&.Mui-selected': {
-                                    borderRadius: 2,
-                                },
-                                '& .MuiListItemIcon-root': {
-                                    minWidth: 32,
-                                    mr: 1,
-                                },
-                            }}
+                            sx={listItem}
                         >
                             <ListItemIcon>{<AnalyticsOutlined />}</ListItemIcon>
                             <ListItemText primary={item.text} />
@@ -105,3 +89,14 @@ export default function MenuContent() {
         </Stack>
     );
 }
+
+const listItem = {
+    borderRadius: 2,
+    '&.Mui-selected': {
+        borderRadius: 2,
+    },
+    '& .MuiListItemIcon-root': {
+        minWidth: 32,
+        mr: 1,
+    },
+};
