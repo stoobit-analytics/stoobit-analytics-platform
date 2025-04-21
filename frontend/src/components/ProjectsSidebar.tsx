@@ -13,6 +13,7 @@ import theme from '../theme';
 import { useEffect, useState } from 'react';
 import { authenticatedFetch } from '../utils/authentication';
 import { useNavigate } from 'react-router';
+import { backendURL } from '../utils/defaults';
 
 type UserFields = "name" | "email";
 
@@ -24,7 +25,7 @@ export default function Sidebar() {
     });
 
     useEffect(() => {
-        authenticatedFetch("http://localhost:3456/userdata")
+        authenticatedFetch(backendURL + "/userdata")
             .then(response => {
                 if (response.status === 401) {
                     throw new Error("unauthorized");
