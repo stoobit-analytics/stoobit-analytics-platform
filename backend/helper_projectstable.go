@@ -2,6 +2,7 @@ package main
 
 import (
 	"database/sql"
+	"fmt"
 
 	"time"
 
@@ -24,6 +25,7 @@ func createProject(db *sql.DB, name string, userid string, image string, platfor
 
 	id := uuid.New().String()
 	apikey := uuid.New().String()
+	fmt.Println(userid)
 	_, err := db.Exec(query, id, userid, name, image, pq.Array(platforms), apikey)
 	if err != nil {
 		return "", err

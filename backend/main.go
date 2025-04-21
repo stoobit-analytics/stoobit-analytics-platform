@@ -11,8 +11,6 @@ import (
 	"github.com/gorilla/mux"
 )
 
-// "http://localhost:4173" or "https://analytics.stoobit.com"
-const clientURL = "https://analytics.stoobit.com"
 const key = "a81bc81b-dead-4e5d-abff-90865d1e13b1"
 
 // DATABASE
@@ -55,11 +53,14 @@ func main() {
 
 	// CLIENT: Authentication Required
 	router.HandleFunc("/verify-token", withAuthenticatedCORS(verifySignIn, database))
-	router.HandleFunc("/projects", withAuthenticatedCORS(projects, database))
+	router.HandleFunc("/projects", withAuthenticatedCORSTest(projects, database, "test"))
 	router.HandleFunc("/events", withAuthenticatedCORS(events, database))
 	router.HandleFunc("/createdashboard", withAuthenticatedCORSTest(createDashboardApi, database, "test@t"))
 	router.HandleFunc("/getdashboards", withAuthenticatedCORSTest(getDashboardsApi, database, "test@t"))
 	router.HandleFunc("/deletedashboard", withAuthenticatedCORSTest(deleteDashboardApi, database, "test@t"))
+	router.HandleFunc("/newproject", withAuthenticatedCORS(newProject, database))
+	router.HandleFunc("/deleteproject", withAuthenticatedCORS(removeProject, database))
+
 	// SDK
 	router.HandleFunc("/track", withEventCORS(track, database))
 
