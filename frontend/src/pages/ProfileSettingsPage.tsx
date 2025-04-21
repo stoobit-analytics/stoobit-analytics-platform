@@ -3,14 +3,14 @@ import AbsoluteCenter from "../components/AbsoluteCenter";
 import SATextField from "../components/TextField";
 import { backendURL } from "../utils/defaults";
 import { authenticatedFetch } from "../utils/authentication";
-import { Card } from "@mui/material";
+import { Card, Typography } from "@mui/material";
+import CenterHorizontally from "../components/CenterHorizontally";
 
 const ProfileSettingsPage: React.FC = () => {
 
-    const [profile, setProfile] = useState({});
-      const [error, setError] = useState(false);
+    const [profile, setProfile] = useState({"user": "", "email":""});
+    const [error, setError] = useState(false);
     
-
     useEffect(() => {
         authenticatedFetch(backendURL + "/profile", {
             method: "GET"
@@ -23,7 +23,7 @@ const ProfileSettingsPage: React.FC = () => {
             return response.json();
         })
         .then(data => {
-            setProfile(data);
+            setProfile((data));
             console.log(data);
             })
         .catch(_ => {
@@ -33,10 +33,15 @@ const ProfileSettingsPage: React.FC = () => {
 
     return (
         <>
-        <AbsoluteCenter>
-        <SATextField value={profile.user}>
+        <CenterHorizontally>
+        <Typography margin={"normal"} align="center" variant="h4" component="h1" fontWeight={500}>Hi, {profile.user}!</Typography>
+        <SATextField value={profile.user} margin="dense" disabled={true}>
         </SATextField>
-        </AbsoluteCenter>
+        <br/>
+        <SATextField margin="dense" value={profile.email} disabled={true} />
+        <br/>
+        <SATextField type="password" margin="dense" value={"123456789"} disabled={true} />
+        </CenterHorizontally>
         </>
     );
 }

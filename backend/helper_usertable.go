@@ -44,3 +44,18 @@ func getUserPassword(db *sql.DB, email string) (string, error) {
 
 	return password, nil
 }
+
+func getUserName(db *sql.DB, email string) (string, error) {
+	var name string
+	query := "SELECT name FROM users WHERE email = $1"
+
+	err := db.QueryRow(query, email).Scan(&name)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return "", nil
+		}
+		return "", err
+	}
+
+	return name, nil
+}
