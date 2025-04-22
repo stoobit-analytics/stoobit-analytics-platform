@@ -56,12 +56,13 @@ func main() {
 	router.HandleFunc("/projects", withAuthenticatedCORSTest(projects, database, "test"))
 	router.HandleFunc("/userdata", withAuthenticatedCORS(userdata, database))
 	router.HandleFunc("/events", withAuthenticatedCORS(events, database))
-	router.HandleFunc("/createdashboard", withAuthenticatedCORSTest(createDashboardApi, database, "test@t"))
-	router.HandleFunc("/getdashboards", withAuthenticatedCORSTest(getDashboardsApi, database, "test@t"))
-	router.HandleFunc("/deletedashboard", withAuthenticatedCORSTest(deleteDashboardApi, database, "test@t"))
+	router.HandleFunc("/createdashboard", withAuthenticatedCORS(createDashboardApi, database, "test@t"))
+	router.HandleFunc("/getdashboards", withAuthenticatedCORS(getDashboardsApi, database, "test@t"))
+	router.HandleFunc("/deletedashboard", withAuthenticatedCORS(deleteDashboardApi, database, "test@t"))
 	router.HandleFunc("/newproject", withAuthenticatedCORS(newProject, database))
 	router.HandleFunc("/deleteproject", withAuthenticatedCORS(removeProject, database))
-
+	router.HandleFunc("/profile", withAuthenticatedCORS(profile, database))
+	router.HandleFunc("/deleteprofile", withAuthenticatedCORS(deleteProfile, database))
 	// SDK
 	router.HandleFunc("/track", withEventCORS(track, database))
 

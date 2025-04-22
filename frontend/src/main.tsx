@@ -7,6 +7,8 @@ import theme from "./theme";
 import LandingPage from "./pages/LandingPage";
 import SignInPage from "./pages/SignInPage";
 import RegisterPage from "./pages/RegisterPage";
+<<<<<<< HEAD
+import ProfileSettingsPage from "./pages/ProfileSettingsPage";
 import ProjectPage from "./pages/ProjectPage";
 import ProjectSettingsPage from "./pages/ProjectSettingsPage";
 import ProjectEventsPage from "./pages/ProjectEventsPage";
