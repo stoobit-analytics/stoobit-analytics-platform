@@ -2,6 +2,7 @@ package main
 
 import (
 	"database/sql"
+	"fmt"
 
 	"github.com/google/uuid"
 	_ "github.com/lib/pq"
@@ -15,6 +16,19 @@ func createUser(db *sql.DB, name string, email string, password string) (string,
 	if err != nil {
 		return "", err
 	}
+	return id, nil
+}
+
+func getUserId(db *sql.DB, user string) (string, error) {
+	query := "SELECT id FROM users WHERE email = $1"
+
+	var id string
+	err := db.QueryRow(query, user).Scan(&id)
+	if err != nil {
+		fmt.Println(err)
+		return "", err
+	}
+
 	return id, nil
 }
 

@@ -6,10 +6,6 @@ import (
 	"net/http"
 )
 
-type RegistrationData struct {
-	Name string `json:"name"`
-}
-
 func register(db *sql.DB, w http.ResponseWriter, r *http.Request) {
 	email, password, _ := r.BasicAuth()
 

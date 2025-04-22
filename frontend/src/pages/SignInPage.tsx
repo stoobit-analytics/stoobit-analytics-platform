@@ -1,4 +1,4 @@
-import { Box, Button, OutlinedInput, Stack, Typography } from "@mui/material"
+import { Box, Button, CircularProgress, OutlinedInput, Stack, Typography } from "@mui/material"
 import SATextField from "../components/TextField";
 import { useNavigate } from "react-router";
 
@@ -12,13 +12,16 @@ const SigninPage: React.FC = () => {
   let navigate = useNavigate();
 
   const [error, setError] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const handleSubmit = () => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
     const basicAuth = "Basic " + btoa(`${email}:${password}`);
 
+    setLoading(true);
     fetch(backendURL + "/signin", {
       method: "POST",
       headers: {
@@ -28,15 +31,18 @@ const SigninPage: React.FC = () => {
       credentials: 'include'
     })
       .then(response => {
+        setLoading(false);
+
         if (!response.ok) {
           throw new Error(`HTTP Error. Status: ${response.status}`);
         }
         return response.json();
       })
-      .then(data => {
-        navigate("/home");
+      .then(_ => {
+        navigate("/projects");
       })
       .catch(_ => {
+        setLoading(false);
         setError(true);
       });
   }
@@ -45,7 +51,7 @@ const SigninPage: React.FC = () => {
     authenticatedFetch(backendURL + "/verify-token")
       .then(response => {
         if (response.ok) {
-          navigate("/home");
+          navigate("/projects");
         }
       })
   }, []);
@@ -53,89 +59,104 @@ const SigninPage: React.FC = () => {
   const isButtonDisabled = !password || !email;
 
   return (
-    <AbsoluteCenter>
-      <FloatingCard>
+    <form onSubmit={(e) => {
+      handleSubmit(e);
+    }}>
+      <AbsoluteCenter>
+        <FloatingCard>
 
-        <Stack direction="row" alignItems="center">
-          <Box flexGrow={1} />
-          <Stack direction="column" alignItems="center">
-            <Typography align="center" variant="h4" component="h1" fontWeight={500}>
-              Sign In
-            </Typography>
+          <Stack direction="row" alignItems="center">
+            <Box flexGrow={1} />
+            <Stack direction="column" alignItems="center">
+              <Typography align="center"
+                variant="h4"
+                component="h1"
+                fontWeight={600}
+                sx={{ margin: 1 }}>
+                Sign In
+              </Typography>
 
-            <Typography align="center" color="text.secondary" variant="body2" component="p">
-              Don't have an account yet?
+              <Typography align="center" color="text.secondary" variant="body2" component="p" sx={{ mt: 1 }}>
+                Don't have an account yet?
+              </Typography>
+              <Box display="flex" justifyContent="center" alignItems="center" mt={1}>
+                <Button
+                  variant="text"
+                  disableRipple
+                  onClick={() => navigate("/register")}
+                  sx={{
+                    textTransform: "none",
+                    p: 0,
+                    fontWeight: 600,
+                    fontSize: "0.9rem",
+                    color: "primary.main",
+                    '&:hover': {
+                      backgroundColor: "transparent",
+                      textDecoration: "underline",
+                    },
+                  }}
+                >
+                  Register here...
+                </Button>
+              </Box>
+            </Stack>
+            <Box flexGrow={1} />
+          </Stack>
+
+          <SATextField
+            error={error}
+            id="email"
+            label="Email"
+            variant="outlined"
+            value={email}
+            autoComplete="email"
+            type="email"
+            onChange={(e) => {
+              setEmail(e.target.value)
+              setError(false);
+            }}
+          />
+          <SATextField
+            error={error}
+            id="password"
+            label="Password"
+            variant="outlined"
+            autoComplete="current-password"
+            type="password"
+            helperText={error ? "Email or password is incorrect." : ""}
+            value={password}
+            onChange={(e) => {
+              setPassword(e.target.value)
+              setError(false);
+            }}
+          />
+
+          <Stack direction="row" alignItems="center" paddingTop="15px" height="45px">
+            <Box flexGrow={1} />
+
+            {loading ? (
+              <CircularProgress sx={{ height: 45 }} />
+            ) : (
               <Button
-                variant="text"
-                disableRipple
-                onClick={() => navigate("/register")}
+                variant="contained"
+                disableElevation
+                disabled={isButtonDisabled}
+                type="submit"
                 sx={{
-                  textTransform: "none",
-                  ml: 1,
-                  p: 0,
-                  minWidth: 0,
-                  height: "auto",
-                  '&:hover': {
-                    backgroundColor: "transparent",
-                  },
+                  height: 45,
+                  borderRadius: 2.4,
+                  px: 10,
                 }}
               >
-                Register here...
+                Sign In
               </Button>
-            </Typography>
+            )}
+
+            <Box flexGrow={1} />
           </Stack>
-          <Box flexGrow={1} />
-        </Stack>
-
-        <SATextField
-          error={error}
-          id="email"
-          label="Email"
-          variant="outlined"
-          value={email}
-          autoComplete="email"
-          type="email"
-          onChange={(e) => {
-            setEmail(e.target.value)
-            setError(false);
-          }}
-        />
-        <SATextField
-          error={error}
-          id="password"
-          label="Password"
-          variant="outlined"
-          autoComplete="current-password"
-          type="password"
-          helperText={error ? "Email or password is incorrect." : ""}
-          value={password}
-          onChange={(e) => {
-            setPassword(e.target.value)
-            setError(false);
-          }}
-        />
-
-        <Stack direction="row" alignItems="center" paddingTop="15px">
-          <Box flexGrow={1} />
-
-          <Button
-            variant="contained"
-            disableElevation
-            disabled={isButtonDisabled}
-            onClick={handleSubmit}
-            sx={{
-              height: 45,
-              borderRadius: 2.4,
-              px: 10,
-            }}
-          >
-            Sign In
-          </Button>
-
-          <Box flexGrow={1} />
-        </Stack>
-      </FloatingCard>
-    </AbsoluteCenter >
+        </FloatingCard>
+      </AbsoluteCenter >
+    </form>
   );
 }
 

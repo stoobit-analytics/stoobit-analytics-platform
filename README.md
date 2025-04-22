@@ -1,8 +1,15 @@
-## Support
+### Support
+- [Database Schemes](https://github.com/stoobit-analytics/stoobit-analytics-platform/blob/main/DATABASE%20SCHEMES.md)
+---
 Restart Docker to apply changes:
 ```shell
 sudo docker compose stop
 sudo docker compose up --build
+```
+
+Log into Database:
+```
+sudo psql -h localhost -U postgres -d analytics
 ```
 
 If automatic deployment on Raspberry Pi fails, run:
