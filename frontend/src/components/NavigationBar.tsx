@@ -38,9 +38,6 @@ export default function NavigationBar() {
   useEffect(() => {
     authenticatedFetch(backendURL + "/userdata")
       .then(response => {
-        if (response.status === 401) {
-          throw new Error("unauthorized");
-        }
         return response.json();
       })
       .then(data => {
@@ -49,10 +46,6 @@ export default function NavigationBar() {
           email: data.email,
         });
       })
-      .catch(error => {
-        if (error.message === "unauthorized") {
-        }
-      });
   }, []);
 
   return (
@@ -111,7 +104,7 @@ export default function NavigationBar() {
                 },
               }}
             >
-              Home
+              Projects
             </Button>
 
             <Button
