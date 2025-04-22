@@ -59,3 +59,12 @@ func getUserName(db *sql.DB, email string) (string, error) {
 
 	return name, nil
 }
+
+func deleteAccount(db *sql.DB, email string) bool {
+	_, err := db.Exec("DELETE FROM USERS where email = $1", email)
+	if err == nil {
+		return true
+	} else {
+		return false
+	}
+}

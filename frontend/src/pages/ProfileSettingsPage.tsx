@@ -3,13 +3,19 @@ import AbsoluteCenter from "../components/AbsoluteCenter";
 import SATextField from "../components/TextField";
 import { backendURL } from "../utils/defaults";
 import { authenticatedFetch } from "../utils/authentication";
-import { Card, Typography } from "@mui/material";
+import { Button, Card, Typography } from "@mui/material";
 import CenterHorizontally from "../components/CenterHorizontally";
+import DeleteAccountDialog from "../components/DialogDeleteAccount";
+import { useNavigate } from "react-router";
 
 const ProfileSettingsPage: React.FC = () => {
 
+    let navigate = useNavigate();
+
     const [profile, setProfile] = useState({"user": "", "email":""});
     const [error, setError] = useState(false);
+    const [dialog, setDialog] = useState(false);
+    const [deleting, setDeleting] = useState(false);
     
     useEffect(() => {
         authenticatedFetch(backendURL + "/profile", {
@@ -29,7 +35,19 @@ const ProfileSettingsPage: React.FC = () => {
         .catch(_ => {
             setError(true);
           })
-    }, [])
+    }, []);
+
+    const handleDelete = () => {
+        setDeleting(true);
+authenticatedFetch(backendURL + "/deleteprofile")
+.then(response => {
+    if (response.ok) {
+        setDialog(false);
+        setDeleting(false);
+        navigate("/home");
+    }
+})
+    };
 
     return (
         <>
@@ -41,6 +59,9 @@ const ProfileSettingsPage: React.FC = () => {
         <SATextField margin="dense" value={profile.email} disabled={true} />
         <br/>
         <SATextField type="password" margin="dense" value={"123456789"} disabled={true} />
+        <br/>
+        <Button variant="outlined" color="error" onClick={() => setDialog(true)}>Konto löschen</Button>
+        {<DeleteAccountDialog deleting={deleting} open={dialog} onClose={()=>setDialog(false)} onSubmit={handleDelete}/>}
         </CenterHorizontally>
         </>
     );

@@ -13,3 +13,11 @@ func profile(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
 	json := fmt.Sprintf(`{ "user": %v, "email": %v }`, `"`+username+`"`, `"`+user+`"`)
 	w.Write([]byte(json))
 }
+
+func deleteProfile(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
+	if deleteAccount(db, user) {
+		w.WriteHeader(http.StatusOK)
+	} else {
+		w.WriteHeader(http.StatusConflict)
+	}
+}
