@@ -84,7 +84,7 @@ const ProfileSettingsPage: React.FC = () => {
                     component="h1"
                     fontWeight={600}
                     sx={{ margin: 1 }}>
-                    Hi, {profile.user}!
+                    Profile Settings
                 </Typography>
 
                 <SATextField
