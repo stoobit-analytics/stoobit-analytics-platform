@@ -57,11 +57,28 @@ const ProfileSettingsPage: React.FC = () => {
             })
     };
 
+    const handleLogout = () => {
+        fetch(backendURL + "/signout", {
+            method: "POST",
+            credentials: "include",
+        })
+            .then(response => {
+                if (response.ok) {
+                    navigate('/');
+                } else {
+                    console.error("Logout failed");
+                }
+            })
+            .catch(error => {
+                console.error("Error during logout:", error);
+            });
+    };
+
     return (
         <>
             <NavigationBar />
             <Card
-            style={{ paddingTop: 130 }}
+                style={{ paddingTop: 130 }}
                 sx={(theme) => ({
                     display: 'flex',
                     flexDirection: 'column',
@@ -84,7 +101,7 @@ const ProfileSettingsPage: React.FC = () => {
                     component="h1"
                     fontWeight={600}
                     sx={{ margin: 1 }}>
-                    Hi, {profile.user}!
+                    Profile Settings
                 </Typography>
 
                 <SATextField
@@ -104,8 +121,6 @@ const ProfileSettingsPage: React.FC = () => {
                 />
 
                 <Stack direction="row" alignItems="center" paddingTop="15px" height="45px">
-                    <Box flexGrow={1} />
-
                     <Button
                         onClick={() => setDialog(true)}
                         variant="contained"
@@ -114,13 +129,26 @@ const ProfileSettingsPage: React.FC = () => {
                         sx={{
                             height: 45,
                             borderRadius: 2.4,
-                            px: 5,
+                            px: 3,
                         }}
                     >
                         Delete Account
                     </Button>
 
                     <Box flexGrow={1} />
+
+                    <Button
+                        onClick={() => handleLogout()}
+                        variant="outlined"
+                        disableElevation
+                        sx={{
+                            height: 45,
+                            borderRadius: 2.4,
+                            px: 3,
+                        }}
+                    >
+                        Sign Out
+                    </Button>
                 </Stack>
             </Card >
             <DeleteAccountDialog error={err} deleting={deleting} open={dialog} onClose={() => {

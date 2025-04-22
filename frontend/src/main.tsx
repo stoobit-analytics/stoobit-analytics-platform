@@ -12,6 +12,7 @@ import ProjectPage from "./pages/ProjectPage";
 import ProjectSettingsPage from "./pages/ProjectSettingsPage";
 import ProjectEventsPage from "./pages/ProjectEventsPage";
 import DocumentationPage from "./pages/DocumentationPage";
+import NotFoundPage from "./pages/NotFoundPage";
 
 const root = document.getElementById("root")!;
 
@@ -31,6 +32,8 @@ ReactDOM.createRoot(root).render(
         <Route path="/projects/:projectid/events" element={<ProjectEventsPage />} />
         <Route path="/projects/:projectid/settings" element={<ProjectSettingsPage />} />
         <Route path="/projects/:projectid/:dashboardid" element={<ProjectPage />} />
+
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </BrowserRouter>
   </ThemeProvider>

@@ -110,7 +110,7 @@ export default function OptionsMenu() {
             },
           }}
         >
-          <ListItemText>Logout</ListItemText>
+          <ListItemText>Sign Out</ListItemText>
           <ListItemIcon style={{ paddingLeft: 30 }}>
             <LogoutRoundedIcon fontSize="small" />
           </ListItemIcon>
