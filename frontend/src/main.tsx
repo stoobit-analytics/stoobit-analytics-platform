@@ -1,20 +1,35 @@
 import ReactDOM from "react-dom/client";
 import { BrowserRouter, Routes, Route } from "react-router";
+import { ThemeProvider } from "@mui/material/styles";
+import CssBaseline from "@mui/material/CssBaseline";
 
+import theme from "./theme";
 import LandingPage from "./pages/LandingPage";
 import SignInPage from "./pages/SignInPage";
 import RegisterPage from "./pages/RegisterPage";
+<<<<<<< HEAD
 import ProfileSettingsPage from "./pages/ProfileSettingsPage";
+import ProjectPage from "./pages/ProjectPage";
+import ProjectSettingsPage from "./pages/ProjectSettingsPage";
+import ProjectEventsPage from "./pages/ProjectEventsPage";
 
 const root = document.getElementById("root")!;
 
 ReactDOM.createRoot(root).render(
-  <BrowserRouter>
-    <Routes>
-      <Route path="/" element={< LandingPage/>} />
-      <Route path="/signin" element={< SignInPage/>} />
-      <Route path="/register" element={< RegisterPage/>} />
-      <Route path="/profile" element={< ProfileSettingsPage />} />
-    </Routes>
-  </BrowserRouter>
+  <ThemeProvider theme={theme}>
+    <CssBaseline />
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/signin" element={<SignInPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+
+        <Route path="/projects" element={<LandingPage />} />
+        <Route path="/projects/:projectid" element={<ProjectPage />} />
+        <Route path="/projects/:projectid/events" element={<ProjectEventsPage />} />
+        <Route path="/projects/:projectid/settings" element={<ProjectSettingsPage />} />
+        <Route path="/projects/:projectid/:dashboardid" element={<ProjectPage />} />
+      </Routes>
+    </BrowserRouter>
+  </ThemeProvider>
 );
