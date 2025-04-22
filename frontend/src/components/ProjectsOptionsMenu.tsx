@@ -31,7 +31,7 @@ export default function OptionsMenu() {
   };
 
   const handleSettings = () => {
-    navigate('/settings');
+    navigate('/profile');
     setAnchorEl(null);
   }
 
@@ -96,7 +96,7 @@ export default function OptionsMenu() {
               borderRadius: 1,
             },
           }}
-        >Settings</MenuItem>
+        >Profile</MenuItem>
         <Divider />
         <MenuItem
           onClick={handleLogout}
