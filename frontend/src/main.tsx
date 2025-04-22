@@ -7,7 +7,6 @@ import theme from "./theme";
 import LandingPage from "./pages/LandingPage";
 import SignInPage from "./pages/SignInPage";
 import RegisterPage from "./pages/RegisterPage";
-<<<<<<< HEAD
 import ProfileSettingsPage from "./pages/ProfileSettingsPage";
 import ProjectPage from "./pages/ProjectPage";
 import ProjectSettingsPage from "./pages/ProjectSettingsPage";
@@ -23,6 +22,7 @@ ReactDOM.createRoot(root).render(
         <Route path="/" element={<LandingPage />} />
         <Route path="/signin" element={<SignInPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/profile" element={<ProfileSettingsPage/>} />
 
         <Route path="/projects" element={<LandingPage />} />
         <Route path="/projects/:projectid" element={<ProjectPage />} />
