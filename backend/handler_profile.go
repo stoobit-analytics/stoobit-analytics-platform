@@ -16,6 +16,13 @@ func profile(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
 
 func deleteProfile(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
 	if deleteAccount(db, user) {
+		cookie := http.Cookie{
+			Name:     "token",
+			Value:    "",
+			SameSite: http.SameSiteLaxMode,
+			HttpOnly: true,
+		}
+		http.SetCookie(w, &cookie)
 		w.WriteHeader(http.StatusOK)
 	} else {
 		w.WriteHeader(http.StatusConflict)

@@ -3,7 +3,7 @@ import AbsoluteCenter from "../components/AbsoluteCenter";
 import SATextField from "../components/TextField";
 import { backendURL } from "../utils/defaults";
 import { authenticatedFetch } from "../utils/authentication";
-import { Button, Card, Typography } from "@mui/material";
+import { Box, Button, Card, Typography } from "@mui/material";
 import CenterHorizontally from "../components/CenterHorizontally";
 import DeleteAccountDialog from "../components/DialogDeleteAccount";
 import { useNavigate } from "react-router";
@@ -16,7 +16,8 @@ const ProfileSettingsPage: React.FC = () => {
     const [error, setError] = useState(false);
     const [dialog, setDialog] = useState(false);
     const [deleting, setDeleting] = useState(false);
-    
+    const [err, setErr] = useState(false);
+
     useEffect(() => {
         authenticatedFetch(backendURL + "/profile", {
             method: "GET"
@@ -39,12 +40,21 @@ const ProfileSettingsPage: React.FC = () => {
 
     const handleDelete = () => {
         setDeleting(true);
-authenticatedFetch(backendURL + "/deleteprofile")
+authenticatedFetch(backendURL + "/deleteprofile",
+    {
+        method : "POST",
+        credentials: 'include'
+    }
+)
 .then(response => {
     if (response.ok) {
         setDialog(false);
         setDeleting(false);
-        navigate("/home");
+        navigate("/");
+    } else {
+setErr(true);
+setDeleting(false);
+console.log("err");
     }
 })
     };
@@ -59,9 +69,16 @@ authenticatedFetch(backendURL + "/deleteprofile")
         <SATextField margin="dense" value={profile.email} disabled={true} />
         <br/>
         <SATextField type="password" margin="dense" value={"123456789"} disabled={true} />
-        <br/>
+        <CenterHorizontally>
+            <Box sx={{mt: "0.75rem"}}>
         <Button variant="outlined" color="error" onClick={() => setDialog(true)}>Konto löschen</Button>
-        {<DeleteAccountDialog deleting={deleting} open={dialog} onClose={()=>setDialog(false)} onSubmit={handleDelete}/>}
+        </Box>
+        </CenterHorizontally>
+        <br/>
+        {<DeleteAccountDialog error={err} deleting={deleting} open={dialog} onClose={()=>{setDialog(false);
+            setDeleting(false);
+            setErr(false);
+        }} onSubmit={handleDelete}/>}
         </CenterHorizontally>
         </>
     );

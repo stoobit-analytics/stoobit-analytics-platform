@@ -1,6 +1,13 @@
 import { Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle } from "@mui/material";
 
-export default function DeleteAccountDialog({deleting, open, onClose, onSubmit}) {
+type DeleteAccountDialogProps = {
+    error: boolean,
+    deleting: boolean,
+    open: boolean,
+    onClose: () => void,
+    onSubmit: () => void,
+}
+export default function DeleteAccountDialog({error, deleting, open, onClose, onSubmit} : DeleteAccountDialogProps) {
     
 const handleSubmit = () => {
 onSubmit();
@@ -21,6 +28,9 @@ onSubmit();
           <DialogContentText id="alert-dialog-description">
             Möchtest du deinen Account wirklich löschen? Es wird nicht wiederhergestellt werden können.
           </DialogContentText>
+          {error &&<DialogContentText color="error" id="alert-dialog-description">
+            Löschen fehlgeschlagen
+          </DialogContentText>}
         </DialogContent>
         <DialogActions>
           <Button onClick={onClose}>NEIN</Button>
