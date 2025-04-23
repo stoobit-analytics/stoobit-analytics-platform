@@ -38,7 +38,7 @@ export default function MenuContent() {
 
     useEffect(() => {
         fetchDashboards();
-    }, []);
+    }, [projectid]);
 
     useEffect(() => {
         if (dashboardid) {

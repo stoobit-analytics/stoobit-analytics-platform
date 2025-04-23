@@ -3,4 +3,4 @@ export type Dashboard = {
     widgets: string
     id: string
     project_id: string
-  }
+}

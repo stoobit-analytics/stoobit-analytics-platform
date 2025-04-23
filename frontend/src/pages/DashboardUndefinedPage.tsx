@@ -22,7 +22,7 @@ const DashboardUndefinedPage: React.FC = () => {
             .catch(error => {
                 
             });
-    }, []);
+    }, [projectid]);
 
     return <Box
         sx={{
