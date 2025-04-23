@@ -2,6 +2,7 @@ package main
 
 import (
 	"database/sql"
+	"sort"
 
 	"github.com/google/uuid"
 )
@@ -69,5 +70,10 @@ func getDashboards(db *sql.DB, projectid string, user string) ([]Dashboard, erro
 	if err = rows.Err(); err != nil {
 		return dashboards, err
 	}
+
+	sort.Slice(dashboards, func(i, j int) bool {
+		return dashboards[i].Name < dashboards[j].Name
+	})
+
 	return dashboards, nil
 }

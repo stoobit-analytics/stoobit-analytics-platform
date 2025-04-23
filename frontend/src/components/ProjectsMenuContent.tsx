@@ -6,37 +6,38 @@ import ListItemText from '@mui/material/ListItemText';
 import Stack from '@mui/material/Stack';
 import SettingsRoundedIcon from '@mui/icons-material/SettingsRounded';
 import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
-import { Box, Button, Divider, Modal, Popover, Typography } from '@mui/material';
-
+import { Box, Divider } from '@mui/material';
 import { useNavigate, useParams } from "react-router";
-import { AnalyticsOutlined, Add, FormatListBulleted } from '@mui/icons-material';
-import { useState } from 'react';
+import { AnalyticsOutlined, Add } from '@mui/icons-material';
+import { useEffect, useState } from 'react';
 import AddDashboardSheet from './ProjectAddDashboardPopover';
-
-const mainListItems = [
-    { text: 'Dashboard1', },
-    { text: 'Dashboard2', },
-    { text: 'Dashboard3', },
-    { text: 'Dashboard4', },
-    { text: 'Dashboard5', },
-];
+import { authenticatedFetch } from '../utils/authentication';
+import { backendURL } from '../utils/defaults';
+import { Dashboard } from '../models/Dashboard';
 
 export default function MenuContent() {
-    const { projectid, dashboardid } = useParams();
     const navigate = useNavigate();
+    const { projectid, dashboardid } = useParams();
 
     const [open, setOpen] = useState(false);
-    const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+    const [dashboards, setDashboards] = useState<Dashboard[]>([])
 
-    const handleOpen = (event: React.MouseEvent<HTMLButtonElement>) => {
-        setAnchorEl(event.currentTarget);
-        setOpen(true);
-    };
+    useEffect(() => {
+        const fetchDashboards = async () => {
+            try {
+                const response = await authenticatedFetch(
+                    backendURL + `/getdashboards/${projectid}`
+                )
+                const data: Dashboard[] = await response.json()
+                setDashboards(data)
+            } catch (error) {
+                console.error('Error fetching dashboards:', error)
+            }
+        }
 
-    const handleClose = () => {
-        setAnchorEl(null);
-        setOpen(false);
-    };
+        fetchDashboards()
+    }, [open]);
+
     return (
         <Stack sx={{ flexGrow: 1, p: 1, justifyContent: 'space-between' }}>
             <List dense>
@@ -73,23 +74,24 @@ export default function MenuContent() {
                 </ListItem>
             </List>
 
-            <AddDashboardSheet open={open} onClose={ () => setOpen(false)}/>
+            <AddDashboardSheet open={open} onClose={() => setOpen(false)} />
 
             <div style={{ paddingLeft: 12, paddingRight: 12 }}>
                 <Divider />
             </div>
 
             <List dense>
-                {mainListItems.map((item, index) => (
+                {dashboards && dashboards.length > 0 && dashboards.map((item, index) => (
                     <ListItem key={index} disablePadding sx={{ display: 'block' }}>
-                        <ListItemButton selected={item.text === dashboardid}
-                            onClick={() => {
-                                navigate(`/projects/${projectid}/${item.text}`);
-                            }}
+                        <ListItemButton
+                            selected={item.id === dashboardid}
+                            onClick={() => navigate(`/projects/${projectid}/${item.id}`)}
                             sx={listItem}
                         >
-                            <ListItemIcon>{<AnalyticsOutlined />}</ListItemIcon>
-                            <ListItemText primary={item.text} />
+                            <ListItemIcon>
+                                <AnalyticsOutlined />
+                            </ListItemIcon>
+                            <ListItemText primary={item.name} />
                         </ListItemButton>
                     </ListItem>
                 ))}
