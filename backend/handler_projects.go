@@ -81,9 +81,17 @@ func projectData(db *sql.DB, w http.ResponseWriter, r *http.Request, user string
 	id := vars["id"]
 
 	var name, apikey string
-	query := `SELECT name, apikey FROM projects WHERE id = $1`
+	query := `
+   	SELECT name, apikey
+   	FROM projects 
+   	WHERE id = $1
+  		AND user_id = (
+    		SELECT id FROM users 
+    		WHERE email = $2
+  		)
+	`
 
-	err := db.QueryRow(query, id).Scan(&name, &apikey)
+	err := db.QueryRow(query, id, user).Scan(&name, &apikey)
 	if err != nil {
 		w.WriteHeader(http.StatusNotFound)
 		return
