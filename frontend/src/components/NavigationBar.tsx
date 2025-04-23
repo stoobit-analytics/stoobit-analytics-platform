@@ -29,22 +29,24 @@ type UserFields = "name" | "email";
 
 export default function NavigationBar() {
   const navigate = useNavigate();
-
-  const [user, setUser] = useState<Record<UserFields, string>>({
-    name: "",
-    email: "",
-  });
+  const [name, setName] = useState("");
 
   useEffect(() => {
+    setName(localStorage.getItem('name') || "");
+
     authenticatedFetch(backendURL + "/userdata")
       .then(response => {
         return response.json();
       })
       .then(data => {
-        setUser({
-          name: data.name,
-          email: data.email,
-        });
+        if (data.name !== name) {
+          setName(data.name);
+          localStorage.setItem('name', data.name);
+        }
+      })
+      .catch(_ => {
+        setName("");
+        localStorage.setItem('name', "");
       })
   }, []);
 
@@ -130,7 +132,7 @@ export default function NavigationBar() {
             </Button>
           </Box>
           <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-            {user.name !== "" ? (
+            {name !== "" ? (
               <Button
                 onClick={() => {
                   navigate('/profile');
@@ -144,7 +146,7 @@ export default function NavigationBar() {
               >
                 <Avatar
                   sizes="small"
-                  alt={user.name}
+                  alt={name}
                   src="/static/images/avatar/7.jpg"
                   sx={{
                     width: 36,
