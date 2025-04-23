@@ -6,10 +6,10 @@ import { useParams } from "react-router";
 
 const DashboardUndefinedPage: React.FC = () => {
     const { projectid } = useParams();
-    const [title, setTitle] = useState("");
+    const [name, setName] = useState("");
 
     useEffect(() => {
-        authenticatedFetch(backendURL + `/project/title/${projectid}`)
+        authenticatedFetch(backendURL + `/project/data/${projectid}`)
             .then(response => {
                 if (response.status === 401) {
                     throw new Error("unauthorized");
@@ -17,7 +17,7 @@ const DashboardUndefinedPage: React.FC = () => {
                 return response.json();
             })
             .then(data => {
-                setTitle(data.title);
+                setName(data.name);
             })
             .catch(_ => {
                 
@@ -33,7 +33,7 @@ const DashboardUndefinedPage: React.FC = () => {
         }}
     >
         <Box textAlign="center">
-            <Typography variant="h4">Welcome to {title}</Typography>
+            <Typography variant="h4">Welcome to {name}</Typography>
             <Typography color="textSecondary">
                 Select a dashboard to get started.
             </Typography>
