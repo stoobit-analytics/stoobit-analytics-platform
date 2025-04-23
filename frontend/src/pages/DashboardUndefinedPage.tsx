@@ -19,7 +19,7 @@ const DashboardUndefinedPage: React.FC = () => {
             .then(data => {
                 setTitle(data.title);
             })
-            .catch(error => {
+            .catch(_ => {
                 
             });
     }, [projectid]);
