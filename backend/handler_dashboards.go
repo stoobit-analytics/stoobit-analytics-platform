@@ -28,8 +28,13 @@ func createDashboardApi(db *sql.DB, w http.ResponseWriter, r *http.Request, user
 		return
 	}
 
-	if createDashboard(db, dashboard) == nil {
-		w.WriteHeader(http.StatusOK)
+	if id, err := createDashboard(db, dashboard); err == nil {
+		response := map[string]string{
+			"id": id,
+		}
+
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(response)
 	} else {
 		w.WriteHeader(http.StatusConflict)
 	}

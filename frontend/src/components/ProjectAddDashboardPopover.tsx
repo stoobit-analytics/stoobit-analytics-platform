@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Popover, PopoverProps, Box, Stack, Typography, Button, CircularProgress, Dialog } from '@mui/material';
 import SATextField from './TextField';
-import { useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import { authenticatedFetch } from '../utils/authentication';
 import { backendURL } from '../utils/defaults';
 
@@ -17,6 +17,8 @@ export default function AddDashboardSheet({
     width = 500,
     ...rest
 }: CenterSheetProps) {
+    const navigete = useNavigate();
+
     const [error, setError] = useState(false);
     const [loading, setLoading] = useState(false);
     const [title, setTitle] = useState("");
@@ -38,12 +40,15 @@ export default function AddDashboardSheet({
         })
             .then((res) => {
                 if (!res.ok) throw new Error("Failed to submit");
+                return res.json();
             })
-            .then(_ => {
+            .then(json => {
                 onClose();
                 setLoading(false);
                 setError(false);
                 setTitle("");
+
+                navigete(`/projects/${projectid}/${json.id}`)
             })
             .catch(_ => {
                 setLoading(false);

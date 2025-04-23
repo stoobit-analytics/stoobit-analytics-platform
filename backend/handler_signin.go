@@ -23,7 +23,7 @@ func signIn(db *sql.DB, w http.ResponseWriter, r *http.Request) {
 			Value:    token,
 			SameSite: http.SameSiteLaxMode,
 			HttpOnly: true,
-			Expires:  time.Now().Add(time.Hour * 168),
+			Expires:  time.Now().Add(time.Hour),
 		}
 		http.SetCookie(w, &cookie)
 		w.WriteHeader(http.StatusOK)

@@ -9,7 +9,7 @@ import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
 import { Box, Divider } from '@mui/material';
 import { useNavigate, useParams } from "react-router";
 import { AnalyticsOutlined, Add } from '@mui/icons-material';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import AddDashboardSheet from './ProjectAddDashboardPopover';
 import { authenticatedFetch } from '../utils/authentication';
 import { backendURL } from '../utils/defaults';
@@ -21,6 +21,8 @@ export default function MenuContent() {
 
     const [open, setOpen] = useState(false);
     const [dashboards, setDashboards] = useState<Dashboard[]>([])
+
+    const itemRefs = useRef<Record<string, HTMLLIElement | null>>({});
 
     useEffect(() => {
         const fetchDashboards = async () => {
@@ -36,7 +38,18 @@ export default function MenuContent() {
         }
 
         fetchDashboards()
-    }, [open]);
+    }, [dashboardid]);
+
+    useEffect(() => {
+        if (dashboardid) {
+            const selectedRef = itemRefs.current[dashboardid];
+            if (selectedRef) {
+                selectedRef.scrollIntoView(
+                    { behavior: 'smooth', block: 'center' }
+                );
+            }
+        }
+    }, [dashboards]);
 
     return (
         <Stack sx={{ flexGrow: 1, p: 1, justifyContent: 'space-between' }}>
@@ -82,7 +95,14 @@ export default function MenuContent() {
 
             <List dense>
                 {dashboards && dashboards.length > 0 && dashboards.map((item, index) => (
-                    <ListItem key={index} disablePadding sx={{ display: 'block' }}>
+                    <ListItem
+                        key={index}
+                        disablePadding
+                        ref={(el) => {
+                            if (el) itemRefs.current[item.id] = el;
+                        }}
+                        sx={{ display: 'block' }}
+                    >
                         <ListItemButton
                             selected={item.id === dashboardid}
                             onClick={() => navigate(`/projects/${projectid}/${item.id}`)}
