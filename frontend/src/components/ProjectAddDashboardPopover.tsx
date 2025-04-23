@@ -8,12 +8,14 @@ import { backendURL } from '../utils/defaults';
 interface CenterSheetProps {
     open: boolean;
     onClose: () => void;
+    onSuccess: () => void;
     width?: number | string;
 }
 
 export default function AddDashboardSheet({
     open,
     onClose,
+    onSuccess,
     width = 500,
     ...rest
 }: CenterSheetProps) {
@@ -48,6 +50,7 @@ export default function AddDashboardSheet({
                 setError(false);
                 setTitle("");
 
+                onSuccess();
                 navigete(`/projects/${projectid}/${json.id}`)
             })
             .catch(_ => {

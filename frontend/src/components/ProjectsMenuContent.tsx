@@ -24,21 +24,21 @@ export default function MenuContent() {
 
     const itemRefs = useRef<Record<string, HTMLLIElement | null>>({});
 
-    useEffect(() => {
-        const fetchDashboards = async () => {
-            try {
-                const response = await authenticatedFetch(
-                    backendURL + `/getdashboards/${projectid}`
-                )
-                const data: Dashboard[] = await response.json()
-                setDashboards(data)
-            } catch (error) {
-                console.error('Error fetching dashboards:', error)
-            }
+    const fetchDashboards = async () => {
+        try {
+            const response = await authenticatedFetch(
+                backendURL + `/getdashboards/${projectid}`
+            )
+            const data: Dashboard[] = await response.json()
+            setDashboards(data)
+        } catch (error) {
+            console.error('Error fetching dashboards:', error)
         }
+    }
 
-        fetchDashboards()
-    }, [dashboardid]);
+    useEffect(() => {
+        fetchDashboards();
+    }, []);
 
     useEffect(() => {
         if (dashboardid) {
@@ -87,7 +87,11 @@ export default function MenuContent() {
                 </ListItem>
             </List>
 
-            <AddDashboardSheet open={open} onClose={() => setOpen(false)} />
+            <AddDashboardSheet
+                open={open}
+                onClose={() => setOpen(false)}
+                onSuccess={() => fetchDashboards() }
+            />
 
             <div style={{ paddingLeft: 12, paddingRight: 12 }}>
                 <Divider />
