@@ -2,9 +2,11 @@ import { Box, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
 import { authenticatedFetch } from "../utils/authentication";
 import { backendURL } from "../utils/defaults";
-import { useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 
 const DashboardUndefinedPage: React.FC = () => {
+    const navigate = useNavigate();
+
     const { projectid } = useParams();
     const [name, setName] = useState("");
 
@@ -20,7 +22,7 @@ const DashboardUndefinedPage: React.FC = () => {
                 setName(data.name);
             })
             .catch(_ => {
-                
+                navigate("/projects");
             });
     }, [projectid]);
 

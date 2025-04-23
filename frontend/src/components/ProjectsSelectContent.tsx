@@ -99,7 +99,7 @@ export default function SelectContent() {
     >
       <ListSubheader sx={{ pt: 0 }}>Projects</ListSubheader>
 
-      {projects.map((project) => (
+      {projects && projects.map((project) => (
         <MenuItem key={project.id} value={project.id}>
           <ListItemAvatar>
             <Avatar alt={project.name}>
