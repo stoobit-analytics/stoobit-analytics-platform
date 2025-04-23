@@ -15,7 +15,7 @@ func createDashboardApi(db *sql.DB, w http.ResponseWriter, r *http.Request, user
 		return
 	}
 
-	if dashboard.Name == "" || dashboard.ProjectId == "" || dashboard.Widgets == "" {
+	if dashboard.Name == "" || dashboard.ProjectId == "" {
 		w.WriteHeader(http.StatusConflict)
 		return
 	}

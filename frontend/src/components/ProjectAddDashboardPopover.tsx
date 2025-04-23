@@ -46,7 +46,7 @@ export default function AddDashboardSheet({
         const json = JSON.stringify({
             name: title,
             project_id: projectid,
-            widgets: "[]"
+            widgets: ""
         });
 
         authenticatedFetch(backendURL + `/createdashboard`, {

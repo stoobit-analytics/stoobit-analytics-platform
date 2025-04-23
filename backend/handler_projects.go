@@ -85,11 +85,11 @@ func projectTitle(db *sql.DB, w http.ResponseWriter, r *http.Request, user strin
 	err := db.QueryRow(query, id).Scan(&title)
 	if err != nil {
 		w.WriteHeader(http.StatusNotFound)
+		return
 	}
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]string{
 		"title": title,
 	})
-	w.WriteHeader(http.StatusOK)
 }
