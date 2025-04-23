@@ -2,6 +2,7 @@ package main
 
 import (
 	"database/sql"
+	"sort"
 
 	"github.com/google/uuid"
 )
@@ -17,16 +18,15 @@ type Dashboard struct {
 //fmt.Print(deleteDashboard(database, "e44560e4-f8f2-4bd3-94d4-8a17ef377b6d"))
 //fmt.Print(getDashboards(database, "47f36015-db1c-44f2-a231-9d93c32f3ec7"))
 
-func createDashboard(db *sql.DB, dashboard Dashboard) error {
-
+func createDashboard(db *sql.DB, dashboard Dashboard) (string, error) {
 	query := "INSERT INTO dashboards(id, project_id, name, widgets) VALUES($1, $2, $3, $4)"
 	id := uuid.New().String()
 	if _, err := db.Exec(
-		query, id, dashboard.ProjectId, dashboard.Name, dashboard.Widgets,
+		query, id, dashboard.ProjectId, dashboard.Name, "{}",
 	); err != nil {
-		return err
+		return "", err
 	}
-	return nil
+	return id, nil
 }
 
 func deleteDashboard(db *sql.DB, id string) (bool, error) {
@@ -70,5 +70,10 @@ func getDashboards(db *sql.DB, projectid string, user string) ([]Dashboard, erro
 	if err = rows.Err(); err != nil {
 		return dashboards, err
 	}
+
+	sort.Slice(dashboards, func(i, j int) bool {
+		return dashboards[i].Name < dashboards[j].Name
+	})
+
 	return dashboards, nil
 }

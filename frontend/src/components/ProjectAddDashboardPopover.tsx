@@ -1,42 +1,30 @@
 import React, { useEffect, useState } from 'react';
 import { Popover, PopoverProps, Box, Stack, Typography, Button, CircularProgress, Dialog } from '@mui/material';
 import SATextField from './TextField';
-import { useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import { authenticatedFetch } from '../utils/authentication';
 import { backendURL } from '../utils/defaults';
 
 interface CenterSheetProps {
     open: boolean;
     onClose: () => void;
+    onSuccess: () => void;
     width?: number | string;
 }
 
 export default function AddDashboardSheet({
     open,
     onClose,
+    onSuccess,
     width = 500,
     ...rest
 }: CenterSheetProps) {
+    const navigete = useNavigate();
+
     const [error, setError] = useState(false);
     const [loading, setLoading] = useState(false);
     const [title, setTitle] = useState("");
     const { projectid } = useParams();
-
-    const [anchorPosition, setAnchorPosition] = useState({
-        top: window.innerHeight / 2,
-        left: window.innerWidth / 2,
-    });
-
-    useEffect(() => {
-        const updatePosition = () => {
-            setAnchorPosition({
-                top: window.innerHeight / 2,
-                left: window.innerWidth / 2,
-            });
-        };
-        window.addEventListener('resize', updatePosition);
-        return () => window.removeEventListener('resize', updatePosition);
-    }, []);
 
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -45,8 +33,7 @@ export default function AddDashboardSheet({
 
         const json = JSON.stringify({
             name: title,
-            project_id: projectid,
-            widgets: "[]"
+            project_id: projectid
         });
 
         authenticatedFetch(backendURL + `/createdashboard`, {
@@ -57,10 +44,14 @@ export default function AddDashboardSheet({
                 if (!res.ok) throw new Error("Failed to submit");
                 return res.json();
             })
-            .then(_ => {
+            .then(json => {
                 onClose();
                 setLoading(false);
+                setError(false);
                 setTitle("");
+
+                onSuccess();
+                navigete(`/projects/${projectid}/${json.id}`)
             })
             .catch(_ => {
                 setLoading(false);

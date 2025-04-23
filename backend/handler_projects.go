@@ -6,12 +6,15 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+
+	"github.com/gorilla/mux"
 )
 
 func projects(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
 	w.Header().Set("Content-Type", "application/json")
 	projects, err := getProjects(db, user)
 	if err != nil {
+		fmt.Println(err)
 		w.WriteHeader(404)
 		return
 	}
@@ -71,4 +74,32 @@ func removeProject(db *sql.DB, w http.ResponseWriter, r *http.Request, user stri
 		w.WriteHeader(http.StatusConflict)
 		fmt.Fprintf(w, "Project with ID %s could not be deleted\n", id)
 	}
+}
+
+func projectData(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
+	vars := mux.Vars(r)
+	id := vars["id"]
+
+	var name, apikey string
+	query := `
+   	SELECT name, apikey
+   	FROM projects 
+   	WHERE id = $1
+  		AND user_id = (
+    		SELECT id FROM users 
+    		WHERE email = $2
+  		)
+	`
+
+	err := db.QueryRow(query, id, user).Scan(&name, &apikey)
+	if err != nil {
+		w.WriteHeader(http.StatusNotFound)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]string{
+		"name":   name,
+		"apikey": apikey,
+	})
 }

@@ -3,37 +3,37 @@ import SATextField from "../components/TextField";
 import { backendURL } from "../utils/defaults";
 import { authenticatedFetch } from "../utils/authentication";
 import { Box, Button, Card, Stack, Typography } from "@mui/material";
-import { useNavigate } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import NavigationBar from "../components/NavigationBar";
 import DialogDeleteProject from "../components/DialogDeleteProject";
+import {Project } from "../models/Project";
 
 const ProjectSettingsPage: React.FC = () => {
+    const navigate = useNavigate();
+    const { projectid } = useParams();
 
-    let navigate = useNavigate();
-
-    const [profile, setProfile] = useState({ "user": "", "email": "" });
     const [dialog, setDialog] = useState(false);
     const [deleting, setDeleting] = useState(false);
     const [err, setErr] = useState(false);
 
+    const [name, setName] = useState("");
+    const [apiKey, setAPIKey] = useState("");
+
     useEffect(() => {
-        authenticatedFetch(backendURL + "/profile", {
-            method: "GET"
-        })
+        authenticatedFetch(backendURL + `/project/data/${projectid}`)
             .then(response => {
-                if (!response.ok) {
-                    throw new Error(`HTTP Error. Status: ${response.status}`);
+                if (response.status === 401) {
+                    throw new Error("unauthorized");
                 }
-                console.log(response);
                 return response.json();
             })
             .then(data => {
-                setProfile((data));
-                console.log(data);
+                setName(data.name);
+                setAPIKey(data.apikey);
             })
             .catch(_ => {
                 navigate("/signin");
-            })
+            });
     }, []);
 
     const handleDelete = () => {
@@ -88,7 +88,7 @@ const ProjectSettingsPage: React.FC = () => {
                 </Typography>
 
                 <SATextField
-                    value={"TODO: Project Title"}
+                    value={ name }
                     disabled={true}
                     id="title"
                     label="Title"
@@ -96,7 +96,7 @@ const ProjectSettingsPage: React.FC = () => {
                 />
 
                 <SATextField
-                    value={"TODO: API Key"}
+                    value={ apiKey }
                     disabled={true}
                     id="apikey"
                     label="API Key"

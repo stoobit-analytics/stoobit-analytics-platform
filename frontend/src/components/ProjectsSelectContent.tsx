@@ -1,4 +1,3 @@
-import * as React from 'react';
 import MuiAvatar from '@mui/material/Avatar';
 import MuiListItemAvatar from '@mui/material/ListItemAvatar';
 import MenuItem from '@mui/material/MenuItem';
@@ -12,6 +11,10 @@ import DevicesRoundedIcon from '@mui/icons-material/DevicesRounded';
 import SmartphoneRoundedIcon from '@mui/icons-material/SmartphoneRounded';
 import { HomeRounded } from '@mui/icons-material';
 import { useNavigate, useParams } from 'react-router';
+import { useEffect, useState } from 'react';
+import { Project } from '../models/Project';
+import { backendURL } from '../utils/defaults';
+import { authenticatedFetch } from '../utils/authentication';
 
 const Avatar = styled(MuiAvatar)(({ theme }) => ({
   width: 28,
@@ -30,7 +33,27 @@ export default function SelectContent() {
   let navigate = useNavigate();
 
   const { projectid } = useParams();
-  const [porjectid, setProjectID] = React.useState(projectid);
+  const [porjectid, setProjectID] = useState(projectid);
+
+  const [projects, setProjects] = useState<Project[]>([])
+
+  const fetchDashboards = async () => {
+    try {
+      const response = await authenticatedFetch(
+        backendURL + `/projects`
+      )
+      const data: Project[] = await response.json()
+      setProjects(data)
+
+      console.log("Projects: ", data)
+    } catch (error) {
+      console.error('Error fetching projects:', error)
+    }
+  }
+
+  useEffect(() => {
+    fetchDashboards();
+  }, []);
 
   const handleChange = (event: SelectChangeEvent) => {
     setProjectID(event.target.value);
@@ -75,23 +98,20 @@ export default function SelectContent() {
       }}
     >
       <ListSubheader sx={{ pt: 0 }}>Projects</ListSubheader>
-      <MenuItem value="productivitypro">
-        <ListItemAvatar>
-          <Avatar alt="Productivity Pro">
-            <DevicesRoundedIcon sx={{ fontSize: '1rem' }} />
-          </Avatar>
-        </ListItemAvatar>
-        <ListItemText primary="Productivity Pro" secondary="iOS, macOS" />
-      </MenuItem>
-      <MenuItem value="vitalitypro">
-        <ListItemAvatar>
-          <Avatar alt="Vitality Pro">
-            <SmartphoneRoundedIcon sx={{ fontSize: '1rem' }} />
-          </Avatar>
-        </ListItemAvatar>
-        <ListItemText primary="Vitality Pro" secondary="iOS, Android" />
-      </MenuItem>
+
+      {projects && projects.map((project) => (
+        <MenuItem key={project.id} value={project.id}>
+          <ListItemAvatar>
+            <Avatar alt={project.name}>
+              <DevicesRoundedIcon sx={{ fontSize: '1rem' }} />
+            </Avatar>
+          </ListItemAvatar>
+          <ListItemText primary={project.name} secondary={project.platforms?.join(', ')} />
+        </MenuItem>
+      ))}
+
       <Divider sx={{ mx: -1 }} />
+
       <MenuItem value="projects">
         <ListItemIcon>
           <HomeRounded />
