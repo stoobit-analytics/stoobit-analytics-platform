@@ -1,19 +1,66 @@
-import { Stack, Typography } from "@mui/material";
+import { Box, Button, Stack, Typography } from "@mui/material";
 import NavigationBar from "../components/NavigationBar"
 
 const DocumentationPage: React.FC = () => {
-  return (<div>
+  return (<>
     <NavigationBar />
-    <Stack
-      direction="column"
-      alignItems="center"
-      justifyContent="center"
-      spacing={2}
-      sx={{ paddingTop: 15 }}
+    <Box
+      sx={{
+        position: 'absolute',
+        top: '50%',
+        left: '50%',
+        transform: 'translate(-50%, -50%)',
+        textAlign: 'center',
+        paddingTop: 10,
+      }}
     >
-      <Typography>Documentation</Typography>
-    </Stack>
-  </div>);
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: {
+            xs: 'column',
+            sm: 'column',
+            md: 'row',
+          },
+          gap: 2,
+        }}
+      >
+        <DocumentationButton title="Swift" image="swift.svg" link="https://github.com/stoobit-analytics/stoobit-analytics-swift" />
+        <DocumentationButton title="Kotlin" image="kotlin.svg" link="https://github.com/stoobit-analytics/stoobit-analytics-android" />
+        <DocumentationButton title="React Native" image="react.svg" link="https://github.com/stoobit-analytics/stoobit-analytics-reactnative" />
+      </Box>
+    </Box>
+  </>);
 }
+
+const DocumentationButton = ({ title, image, link }: { title: string; image: string; link: string; }) => (
+  <Button
+    component="a"
+    href={link}
+    target="_blank"
+    rel="noopener noreferrer"
+    style={{ width: 200 }}
+    variant="outlined"
+    disableElevation
+    sx={{
+      borderRadius: 2.4,
+      height: 120,
+      px: 3,
+      display: 'flex',
+      alignItems: 'center',
+      gap: 1.5,
+      flexDirection: 'column',
+      borderColor: 'secondary',
+      color: 'black',
+      '&:hover': {
+        backgroundColor: 'transparent',
+      },
+    }}
+  >
+    <img src={image} alt={`${title} logo`} style={{ height: 50 }} />
+    {title}
+  </Button>
+);
+
 
 export default DocumentationPage;
