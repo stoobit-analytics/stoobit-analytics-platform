@@ -25,6 +25,7 @@ func createDashboardApi(db *sql.DB, w http.ResponseWriter, r *http.Request, user
 		w.WriteHeader(http.StatusUnauthorized)
 		return
 	}
+
 	if createDashboard(db, dashboard) == nil {
 		w.WriteHeader(http.StatusOK)
 	} else {

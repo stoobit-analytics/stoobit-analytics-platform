@@ -22,22 +22,6 @@ export default function AddDashboardSheet({
     const [title, setTitle] = useState("");
     const { projectid } = useParams();
 
-    const [anchorPosition, setAnchorPosition] = useState({
-        top: window.innerHeight / 2,
-        left: window.innerWidth / 2,
-    });
-
-    useEffect(() => {
-        const updatePosition = () => {
-            setAnchorPosition({
-                top: window.innerHeight / 2,
-                left: window.innerWidth / 2,
-            });
-        };
-        window.addEventListener('resize', updatePosition);
-        return () => window.removeEventListener('resize', updatePosition);
-    }, []);
-
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         setLoading(true);
@@ -45,8 +29,7 @@ export default function AddDashboardSheet({
 
         const json = JSON.stringify({
             name: title,
-            project_id: projectid,
-            widgets: ""
+            project_id: projectid
         });
 
         authenticatedFetch(backendURL + `/createdashboard`, {
@@ -55,11 +38,11 @@ export default function AddDashboardSheet({
         })
             .then((res) => {
                 if (!res.ok) throw new Error("Failed to submit");
-                return res.json();
             })
             .then(_ => {
                 onClose();
                 setLoading(false);
+                setError(false);
                 setTitle("");
             })
             .catch(_ => {
