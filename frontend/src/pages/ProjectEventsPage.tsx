@@ -55,7 +55,14 @@ const ProjectEventsPage: React.FC = () => {
                                         <TableCell>{formatDate("2025-04-24T10:00:00")}</TableCell>
                                         <TableCell>Germany</TableCell>
                                         <TableCell>
-                                            <ChevronRightRounded />
+                                            <ChevronRightRounded
+                                                sx={{
+                                                    transition: 'transform 0.3s ease',
+                                                    transform: expandedRow === index ? 'translateY(4.5px) rotate(90deg)' : 'translateY(4.5px) rotate(0deg)',
+                                                    color: 'grey.400',
+                                                    marginTop: '0px',
+                                                }}
+                                            />
                                         </TableCell>
                                     </TableRow>
 
