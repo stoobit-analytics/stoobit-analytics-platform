@@ -1,7 +1,7 @@
 import NavigationBar from "../components/NavigationBar";
 import { useParams } from "react-router";
 
-import { Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Box, Collapse } from "@mui/material";
+import { Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Box, Collapse, Button } from "@mui/material";
 import { ChevronRightRounded } from "@mui/icons-material";
 import { useState } from "react";
 
@@ -20,7 +20,7 @@ const ProjectEventsPage: React.FC = () => {
                 direction="column"
                 alignItems="center"
                 justifyContent="center"
-                spacing={2}
+                spacing={3}
                 sx={{ paddingTop: 15 }}
             >
                 <TableContainer sx={{ width: "90vw" }}>
@@ -82,6 +82,21 @@ const ProjectEventsPage: React.FC = () => {
                         </TableBody>
                     </Table>
                 </TableContainer>
+
+                <Box sx={{ paddingBottom: 3 }}>
+                    <Button
+                        variant="outlined"
+                        color="primary"
+                        onClick={() => {
+                            
+                        }}
+                        sx={{
+                            borderRadius: 2.4,
+                            height: 45,
+                            px: 5,
+                        }}
+                    >Load More...</Button>
+                </Box>
             </Stack>
         </div>
     );
