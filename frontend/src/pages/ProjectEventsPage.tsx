@@ -1,5 +1,5 @@
 import NavigationBar from "../components/NavigationBar";
-import { useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 
 import { Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Box, Collapse, Button } from "@mui/material";
 import { ChevronRightRounded } from "@mui/icons-material";
@@ -10,6 +10,7 @@ import { Event } from "../models/Event";
 import React from "react";
 
 const ProjectEventsPage: React.FC = () => {
+    const navigate = useNavigate();
     const { projectid } = useParams();
 
     const [expandedRow, setExpandedRow] = useState<number | null>(null);
@@ -18,22 +19,21 @@ const ProjectEventsPage: React.FC = () => {
     };
 
     const [events, setEvents] = useState<Event[]>([])
-    const fetchDashboards = async () => {
-        try {
-            const response = await authenticatedFetch(
-                backendURL + `/events/${projectid}`
-            )
-            const data: Event[] = await response.json()
-            setEvents(data)
-
-            console.log(data)
-        } catch (error) {
-            console.error('Error fetching events:', error)
-        }
-    }
 
     useEffect(() => {
-        fetchDashboards();
+        authenticatedFetch(backendURL + `/events/${projectid}`)
+            .then(response => {
+                if (response.status === 401) {
+                    throw new Error("unauthorized");
+                }
+                return response.json();
+            })
+            .then(data => {
+                setEvents(data);
+            })
+            .catch(_ => {
+                navigate("/signin");
+            });
     }, []);
 
     return (

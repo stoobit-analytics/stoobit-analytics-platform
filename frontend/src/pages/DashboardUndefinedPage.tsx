@@ -22,7 +22,7 @@ const DashboardUndefinedPage: React.FC = () => {
                 setName(data.name);
             })
             .catch(_ => {
-                navigate("/projects");
+                navigate("/signin");
             });
     }, [projectid]);
 

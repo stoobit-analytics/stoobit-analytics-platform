@@ -3,6 +3,6 @@ export async function authenticatedFetch(url: string, options: RequestInit = {})
         ...options,
         credentials: 'include',
     };
-
+    
     return fetch(url, fetchOptions);
 }
