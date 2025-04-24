@@ -18,7 +18,7 @@ func getEvents(db *sql.DB, r *http.Request, user string) ([]Event, error) {
 
 	query := `
 	SELECT id, name, defaultprops, customprops, time
-	FROM dashboards
+	FROM events
 	WHERE project_id = $1
   	AND $1 IN
     (SELECT id
@@ -41,6 +41,7 @@ func getEvents(db *sql.DB, r *http.Request, user string) ([]Event, error) {
 	for rows.Next() {
 		var event Event
 		if err := rows.Scan(
+			&event.ID,
 			&event.Name,
 			&event.DefaultProps,
 			&event.CustomProps,
