@@ -2,6 +2,7 @@ import { useNavigate, useParams } from "react-router";
 import Sidebar from "../components/ProjectsSidebar";
 import { alpha, Box, Stack, Typography } from "@mui/material";
 import DashboardUndefinedPage from "./DashboardUndefinedPage";
+import DashboardPage from "./DashboardPage";
 
 const ProjectPage: React.FC = () => {
     const { dashboardid } = useParams();
@@ -24,7 +25,7 @@ const ProjectPage: React.FC = () => {
                     mt: { xs: 8, md: 0 },
                 }}
             >
-               {dashboardid === undefined ? <DashboardUndefinedPage /> : <p>PARAMETER</p>}
+               {dashboardid === undefined ? <DashboardUndefinedPage /> : <DashboardPage />}
             </Stack>
         </Box>
     </Box>
