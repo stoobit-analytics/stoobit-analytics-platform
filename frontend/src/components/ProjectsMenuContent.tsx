@@ -4,11 +4,9 @@ import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import Stack from '@mui/material/Stack';
-import SettingsRoundedIcon from '@mui/icons-material/SettingsRounded';
-import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
 import { Box, Divider } from '@mui/material';
 import { useNavigate, useParams } from "react-router";
-import { AnalyticsOutlined, Add } from '@mui/icons-material';
+import { AddRounded, BarChartRounded, FormatListBulletedRounded, SettingsRounded } from '@mui/icons-material';
 import { useEffect, useRef, useState } from 'react';
 import AddDashboardSheet from './ProjectAddDashboardPopover';
 import { authenticatedFetch } from '../utils/authentication';
@@ -54,6 +52,17 @@ export default function MenuContent() {
     return (
         <Stack sx={{ flexGrow: 1, p: 1, justifyContent: 'space-between' }}>
             <List dense>
+            <ListItem key={"events"} disablePadding sx={{ display: 'block' }}>
+                    <ListItemButton selected={false}
+                        onClick={() => {
+                            navigate(`/projects/${projectid}/events`);
+                        }}
+                        sx={listItem}
+                    >
+                        <ListItemIcon>{<FormatListBulletedRounded />}</ListItemIcon>
+                        <ListItemText primary={"Events"} />
+                    </ListItemButton>
+                </ListItem>
                 <ListItem key={"settings"} disablePadding sx={{ display: 'block' }}>
                     <ListItemButton selected={false}
                         onClick={() => {
@@ -61,28 +70,8 @@ export default function MenuContent() {
                         }}
                         sx={listItem}
                     >
-                        <ListItemIcon>{<SettingsRoundedIcon />}</ListItemIcon>
+                        <ListItemIcon>{<SettingsRounded />}</ListItemIcon>
                         <ListItemText primary={"Project Settings"} />
-                    </ListItemButton>
-                </ListItem>
-                <ListItem key={"events"} disablePadding sx={{ display: 'block' }}>
-                    <ListItemButton selected={false}
-                        onClick={() => {
-                            navigate(`/projects/${projectid}/events`);
-                        }}
-                        sx={listItem}
-                    >
-                        <ListItemIcon>{<FormatListBulletedIcon />}</ListItemIcon>
-                        <ListItemText primary={"Events"} />
-                    </ListItemButton>
-                </ListItem>
-                <ListItem key={"add dashboard"} disablePadding sx={{ display: 'block' }}>
-                    <ListItemButton selected={false}
-                        onClick={() => { setOpen(true); }}
-                        sx={listItem}
-                    >
-                        <ListItemIcon>{<Add />}</ListItemIcon>
-                        <ListItemText primary={"Add Dashboard"} />
                     </ListItemButton>
                 </ListItem>
             </List>
@@ -113,12 +102,21 @@ export default function MenuContent() {
                             sx={listItem}
                         >
                             <ListItemIcon>
-                                <AnalyticsOutlined />
+                                <BarChartRounded />
                             </ListItemIcon>
                             <ListItemText primary={item.name} />
                         </ListItemButton>
                     </ListItem>
                 ))}
+                 <ListItem key={"add dashboard"} disablePadding sx={{ display: 'block' }}>
+                    <ListItemButton selected={false}
+                        onClick={() => { setOpen(true); }}
+                        sx={listItem}
+                    >
+                        <ListItemIcon>{<AddRounded />}</ListItemIcon>
+                        <ListItemText primary={"Add Dashboard"} />
+                    </ListItemButton>
+                </ListItem>
             </List>
             <Box sx={{ flexGrow: 1, minHeight: 0 }} />
         </Stack>
