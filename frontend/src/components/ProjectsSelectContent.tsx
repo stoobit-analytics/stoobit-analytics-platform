@@ -7,8 +7,7 @@ import ListSubheader from '@mui/material/ListSubheader';
 import Select, { SelectChangeEvent, selectClasses } from '@mui/material/Select';
 import Divider from '@mui/material/Divider';
 import { styled } from '@mui/material/styles';
-import DevicesRoundedIcon from '@mui/icons-material/DevicesRounded';
-import SmartphoneRoundedIcon from '@mui/icons-material/SmartphoneRounded';
+import WidgetsRoundedIcon from '@mui/icons-material/WidgetsRounded';
 import { HomeRounded } from '@mui/icons-material';
 import { useNavigate, useParams } from 'react-router';
 import { useEffect, useState } from 'react';
@@ -103,7 +102,7 @@ export default function SelectContent() {
         <MenuItem key={project.id} value={project.id}>
           <ListItemAvatar>
             <Avatar alt={project.name}>
-              <DevicesRoundedIcon sx={{ fontSize: '1rem' }} />
+              <WidgetsRoundedIcon sx={{ fontSize: '1rem' }} />
             </Avatar>
           </ListItemAvatar>
           <ListItemText primary={project.name} secondary={project.platforms?.join(', ')} />
