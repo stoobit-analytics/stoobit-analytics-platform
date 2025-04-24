@@ -3,7 +3,11 @@ import { useParams } from "react-router";
 
 import { Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Box, Collapse, Button } from "@mui/material";
 import { ChevronRightRounded } from "@mui/icons-material";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { authenticatedFetch } from "../utils/authentication";
+import { backendURL } from "../utils/defaults";
+import { Event } from "../models/Event";
+import React from "react";
 
 const ProjectEventsPage: React.FC = () => {
     const { projectid } = useParams();
@@ -12,6 +16,25 @@ const ProjectEventsPage: React.FC = () => {
     const handleRowClick = (rowIndex: number) => {
         setExpandedRow(expandedRow === rowIndex ? null : rowIndex);
     };
+
+    const [events, setEvents] = useState<Event[]>([])
+    const fetchDashboards = async () => {
+        try {
+            const response = await authenticatedFetch(
+                backendURL + `/events/${projectid}`
+            )
+            const data: Event[] = await response.json()
+            setEvents(data)
+
+            console.log(data)
+        } catch (error) {
+            console.error('Error fetching events:', error)
+        }
+    }
+
+    useEffect(() => {
+        fetchDashboards();
+    }, []);
 
     return (
         <div>
@@ -26,7 +49,7 @@ const ProjectEventsPage: React.FC = () => {
                 <TableContainer sx={{ width: "90vw" }}>
                     <Table>
                         <TableHead>
-                            <TableRow>
+                            <TableRow key={"header"}>
                                 <TableCell>Event</TableCell>
                                 <TableCell>User</TableCell>
                                 <TableCell>Time</TableCell>
@@ -35,10 +58,9 @@ const ProjectEventsPage: React.FC = () => {
                             </TableRow>
                         </TableHead>
                         <TableBody>
-                            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((row, index) => (
-                                <>
+                            {events.map((event, index) => (
+                                <React.Fragment key={event.id}>
                                     <TableRow
-                                        key={row}
                                         onClick={() => handleRowClick(index)}
                                         sx={{
                                             cursor: 'pointer',
@@ -50,10 +72,10 @@ const ProjectEventsPage: React.FC = () => {
                                             },
                                         }}
                                     >
-                                        <TableCell>Sign In</TableCell>
-                                        <TableCell>qwertz-456j-oIl9</TableCell>
-                                        <TableCell>{formatDate("2025-04-24T10:00:00")}</TableCell>
-                                        <TableCell>Germany</TableCell>
+                                        <TableCell>{event.name}</TableCell>
+                                        <TableCell>{event.defaultProps.user_id}</TableCell>
+                                        <TableCell>{formatDate(event.time)}</TableCell>
+                                        <TableCell>{event.defaultProps.country}</TableCell>
                                         <TableCell>
                                             <ChevronRightRounded
                                                 sx={{
@@ -71,13 +93,13 @@ const ProjectEventsPage: React.FC = () => {
                                             <Collapse in={expandedRow === index} timeout="auto" unmountOnExit>
                                                 <Box sx={{ padding: 2 }}>
                                                     <pre style={{ whiteSpace: 'pre-wrap', wordWrap: 'break-word' }}>
-                                                        {JSON.stringify({ eventDetails: 'More info about the event...', additionalData: 'Other metadata' }, null, 2)}
+                                                        {JSON.stringify(event.defaultProps, null, 2)}
                                                     </pre>
                                                 </Box>
                                             </Collapse>
                                         </TableCell>
                                     </TableRow>
-                                </>
+                                </React.Fragment>
                             ))}
                         </TableBody>
                     </Table>
@@ -88,7 +110,7 @@ const ProjectEventsPage: React.FC = () => {
                         variant="outlined"
                         color="primary"
                         onClick={() => {
-                            
+
                         }}
                         sx={{
                             borderRadius: 2.4,
