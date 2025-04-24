@@ -1,15 +1,18 @@
 import NavigationBar from "../components/NavigationBar";
-import { useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 
-import { Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Box, Collapse, Button } from "@mui/material";
+import { Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Box, Collapse, Button, Typography } from "@mui/material";
 import { ChevronRightRounded } from "@mui/icons-material";
 import { useEffect, useState } from "react";
 import { authenticatedFetch } from "../utils/authentication";
 import { backendURL } from "../utils/defaults";
+import { formatDate } from "../utils/dateformatter";
 import { Event } from "../models/Event";
+
 import React from "react";
 
 const ProjectEventsPage: React.FC = () => {
+    const navigate = useNavigate();
     const { projectid } = useParams();
 
     const [expandedRow, setExpandedRow] = useState<number | null>(null);
@@ -18,28 +21,27 @@ const ProjectEventsPage: React.FC = () => {
     };
 
     const [events, setEvents] = useState<Event[]>([])
-    const fetchDashboards = async () => {
-        try {
-            const response = await authenticatedFetch(
-                backendURL + `/events/${projectid}`
-            )
-            const data: Event[] = await response.json()
-            setEvents(data)
-
-            console.log(data)
-        } catch (error) {
-            console.error('Error fetching events:', error)
-        }
-    }
 
     useEffect(() => {
-        fetchDashboards();
+        authenticatedFetch(backendURL + `/events/${projectid}`)
+            .then(response => {
+                if (response.status === 401) {
+                    throw new Error("unauthorized");
+                }
+                return response.json();
+            })
+            .then(data => {
+                setEvents(data);
+            })
+            .catch(_ => {
+                navigate("/signin");
+            });
     }, []);
 
     return (
         <div>
             <NavigationBar />
-            <Stack
+            {events ? <Stack
                 direction="column"
                 alignItems="center"
                 justifyContent="center"
@@ -109,37 +111,29 @@ const ProjectEventsPage: React.FC = () => {
                     <Button
                         variant="outlined"
                         color="primary"
-                        onClick={() => {
-
-                        }}
-                        sx={{
-                            borderRadius: 2.4,
-                            height: 45,
-                            px: 5,
-                        }}
+                        onClick={() => { }}
+                        sx={{ borderRadius: 2.4, height: 45, px: 5, }}
                     >Load More...</Button>
                 </Box>
-            </Stack>
+            </Stack> : <Box
+                sx={{
+                    position: 'absolute',
+                    top: '50%',
+                    left: '50%',
+                    transform: 'translate(-50%, -50%)',
+                    textAlign: 'center',
+                }}
+            >
+                <Box textAlign="center">
+                    <Typography variant="h4">No events tracked yet.</Typography>
+                    <Typography color="textSecondary">
+                        Follow our documentation to start tracking your first events.
+                    </Typography>
+                </Box>
+            </Box >
+            }
         </div>
     );
-};
-
-const formatDate = (dateString: string): string => {
-    const date = new Date(dateString);
-
-    const formatter = new Intl.DateTimeFormat('en-GB', {
-        year: 'numeric',
-        month: 'numeric',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: false,
-        timeZone: 'Europe/Berlin',
-        timeZoneName: 'short',
-    });
-
-    return formatter.format(date);
 };
 
 export default ProjectEventsPage;

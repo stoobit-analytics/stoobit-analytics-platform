@@ -6,7 +6,7 @@ import ListItemText from '@mui/material/ListItemText';
 import Stack from '@mui/material/Stack';
 import { Box, Divider } from '@mui/material';
 import { useNavigate, useParams } from "react-router";
-import { AddRounded, BarChartRounded, FormatListBulletedRounded, SettingsRounded } from '@mui/icons-material';
+import { AddRounded, AutoFixNormal, BarChartRounded, FormatListBulletedRounded, SettingsRounded } from '@mui/icons-material';
 import { useEffect, useRef, useState } from 'react';
 import AddDashboardSheet from './ProjectAddDashboardPopover';
 import { authenticatedFetch } from '../utils/authentication';
@@ -22,16 +22,17 @@ export default function MenuContent() {
 
     const itemRefs = useRef<Record<string, HTMLLIElement | null>>({});
 
-    const fetchDashboards = async () => {
-        try {
-            const response = await authenticatedFetch(
-                backendURL + `/getdashboards/${projectid}`
-            )
-            const data: Dashboard[] = await response.json()
-            setDashboards(data)
-        } catch (error) {
-            console.error('Error fetching dashboards:', error)
-        }
+    function fetchDashboards() {
+        authenticatedFetch(backendURL + `/getdashboards/${projectid}`)
+            .then(response => {
+                if (response.status === 401) {
+                    throw new Error("unauthorized");
+                }
+                return response.json();
+            })
+            .then(data => {
+                setDashboards(data)
+            })
     }
 
     useEffect(() => {
@@ -52,7 +53,7 @@ export default function MenuContent() {
     return (
         <Stack sx={{ flexGrow: 1, p: 1, justifyContent: 'space-between' }}>
             <List dense>
-            <ListItem key={"events"} disablePadding sx={{ display: 'block' }}>
+                <ListItem key={"events"} disablePadding sx={{ display: 'block' }}>
                     <ListItemButton selected={false}
                         onClick={() => {
                             navigate(`/projects/${projectid}/events`);
@@ -79,7 +80,7 @@ export default function MenuContent() {
             <AddDashboardSheet
                 open={open}
                 onClose={() => setOpen(false)}
-                onSuccess={() => fetchDashboards() }
+                onSuccess={() => fetchDashboards()}
             />
 
             <div style={{ paddingLeft: 12, paddingRight: 12 }}>
@@ -108,7 +109,7 @@ export default function MenuContent() {
                         </ListItemButton>
                     </ListItem>
                 ))}
-                 <ListItem key={"add dashboard"} disablePadding sx={{ display: 'block' }}>
+                <ListItem key={"add dashboard"} disablePadding sx={{ display: 'block' }}>
                     <ListItemButton selected={false}
                         onClick={() => { setOpen(true); }}
                         sx={listItem}
