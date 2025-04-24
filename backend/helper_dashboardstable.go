@@ -51,7 +51,20 @@ func validDashboardId(db *sql.DB, dashboard_id string, user string) (bool, error
 }
 
 func getDashboards(db *sql.DB, projectid string, user string) ([]Dashboard, error) {
-	query := "Select id, name, project_id, widgets from dashboards where project_id = $1 and $2 in (select id from projects where user_id = (select id from users where email = $3))"
+	query := `
+	SELECT id, name, project_id, widgets
+	FROM dashboards
+	WHERE project_id = $1
+  	AND $2 IN
+    (SELECT id
+     FROM projects
+     WHERE user_id =
+         (SELECT id
+          FROM users
+          WHERE email = $3
+		)
+	)
+	`
 	rows, err := db.Query(query, projectid, projectid, user)
 	if err != nil {
 		return nil, err
