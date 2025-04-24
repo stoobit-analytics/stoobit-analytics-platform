@@ -5,10 +5,59 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"net/http"
 	"strings"
 
 	"github.com/google/uuid"
+	"github.com/gorilla/mux"
 )
+
+func getEvents(db *sql.DB, r *http.Request, user string) ([]Event, error) {
+	vars := mux.Vars(r)
+	projectid := vars["projectid"]
+
+	query := `
+	SELECT id, name, defaultprops, customprops, time
+	FROM dashboards
+	WHERE project_id = $1
+  	AND $1 IN
+    (SELECT id
+     FROM projects
+     WHERE user_id =
+         (SELECT id
+          FROM users
+          WHERE email = $2
+		)
+	)
+	`
+	rows, err := db.Query(query, projectid, user)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var events []Event
+
+	for rows.Next() {
+		var event Event
+		if err := rows.Scan(
+			&event.Name,
+			&event.DefaultProps,
+			&event.CustomProps,
+			&event.Time,
+		); err != nil {
+			return events, err
+		}
+
+		events = append(events, event)
+	}
+
+	if err = rows.Err(); err != nil {
+		return events, err
+	}
+
+	return events, nil
+}
 
 func createEvent(db *sql.DB, projectID uuid.UUID, event Event, ipData map[string]any) error {
 	id := uuid.New()
