@@ -1,5 +1,6 @@
 ### Support
 - [Database Schemes](https://github.com/stoobit-analytics/stoobit-analytics-platform/blob/main/DATABASE%20SCHEMES.md)
+- [Default Properties](https://github.com/stoobit-analytics/stoobit-analytics-platform/blob/main/DEFAULT%20PROPERTIES.md)
 ---
 Restart Docker to apply changes:
 ```shell
