@@ -72,7 +72,7 @@ export default function MenuContent() {
                         sx={listItem}
                     >
                         <ListItemIcon>{<SettingsRounded />}</ListItemIcon>
-                        <ListItemText primary={"Project Settings"} />
+                        <ListItemText primary={"Settings"} />
                     </ListItemButton>
                 </ListItem>
             </List>
