@@ -95,7 +95,7 @@ const ProjectEventsPage: React.FC = () => {
                                     <TableRow>
                                         <TableCell colSpan={6} sx={{ padding: 0, }}>
                                             <Collapse in={expandedRow === index} timeout="auto" unmountOnExit>
-                                                <Stack direction="column" sx={{ padding: 2 }} spacing={2}>
+                                                <Stack direction="column" sx={{ padding: 2 }} spacing={4.5}>
                                                     <PropsGrid data={event.defaultProps} />
                                                     <PropsGrid data={event.customProps} />
                                                 </Stack>

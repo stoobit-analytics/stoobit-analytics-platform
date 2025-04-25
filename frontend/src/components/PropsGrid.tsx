@@ -8,7 +8,7 @@ interface PropsGridProps {
 
 const PropsGrid: React.FC<PropsGridProps> = ({ data, excludeKeys = ['user_id'] }) => {
     return (
-        <Grid container spacing={2}>
+        <Grid container spacing={1}>
             {Object.keys(data)
                 .filter((key) => !excludeKeys.includes(key))
                 .sort()
