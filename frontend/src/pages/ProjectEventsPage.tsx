@@ -72,7 +72,7 @@ const ProjectEventsPage: React.FC = () => {
                                                 backgroundColor: 'rgba(0, 0, 0, 0.04)',
                                             },
                                             '& .MuiTableCell-root': {
-                                                border: expandedRow === index ? 'none' : 'none',
+                                                border: expandedRow === index ? 'bottom' : 'none',
                                             },
                                         }}
                                     >
