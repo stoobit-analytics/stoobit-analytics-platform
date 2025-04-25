@@ -13,7 +13,7 @@ const PropsGrid: React.FC<PropsGridProps> = ({ data, excludeKeys = ['user_id'] }
                 .filter((key) => !excludeKeys.includes(key))
                 .sort()
                 .map((key) => (
-                    <Grid size={2}>
+                    <Grid size={{ xs: 4, sm: 3, md: 2, lg: 1.5, xl: 1}} key={key}>
                         <Typography variant="subtitle2" color="textSecondary">
                             {key}
                         </Typography>
