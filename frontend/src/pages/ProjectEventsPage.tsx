@@ -55,7 +55,13 @@ const ProjectEventsPage: React.FC = () => {
                         <TableHead>
                             <TableRow key={"header"}>
                                 <TableCell>Event</TableCell>
-                                <TableCell>User</TableCell>
+                                <TableCell
+                                    sx={{
+                                        display: { xs: 'none', sm: 'none', md: 'table-cell' }
+                                    }}
+                                >
+                                    User
+                                </TableCell>
                                 <TableCell>Time</TableCell>
                                 <TableCell>Country</TableCell>
                                 <TableCell></TableCell>
@@ -77,7 +83,13 @@ const ProjectEventsPage: React.FC = () => {
                                         }}
                                     >
                                         <TableCell>{event.name}</TableCell>
-                                        <TableCell>{event.defaultProps.user_id}</TableCell>
+                                        <TableCell
+                                            sx={{
+                                                display: { xs: 'none', sm: 'none', md: 'table-cell' }
+                                            }}
+                                        >
+                                            {event.defaultProps.user_id}
+                                        </TableCell>
                                         <TableCell>{formatDate(event.time)}</TableCell>
                                         <TableCell>{event.defaultProps.country}</TableCell>
                                         <TableCell>
