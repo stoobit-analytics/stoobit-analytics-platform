@@ -4,8 +4,7 @@
 ---
 Restart Docker to apply changes:
 ```shell
-sudo docker compose stop
-sudo docker compose up --build
+docker compose stop && docker compose up --build  -d
 ```
 
 Log into Database:
