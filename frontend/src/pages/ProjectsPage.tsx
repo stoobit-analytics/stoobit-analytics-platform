@@ -1,21 +1,25 @@
 import { Grid, Typography, Paper, styled, Container, Box } from "@mui/material";
 import { Global } from '@emotion/react';
 import { NavLink, useParams, useNavigate } from "react-router";
+import React, { useState } from "react";
+import { authenticatedFetch } from "../utils/authentication";
+import { backendURL } from "../utils/defaults";
+import DialogCreateProject from "../components/DialogCreateProject";
 
 
 const Item = styled(Paper)(({ theme }) => ({
-    padding: theme.spacing(3),
-    textAlign: 'center',
-    color: theme.palette.text.primary,
-    borderRadius: '16px',
-    boxShadow: '0 10px 30px rgba(0, 0, 0, 0.05), 0 1px 8px rgba(0, 0, 0, 0.06)',
-    height: '100%',
-    transition: 'transform 0.3s ease, box-shadow 0.3s ease',
-    overflow: 'hidden',
-    '&:hover': {
-        transform: 'translateY(-8px)',
-        boxShadow: '0 20px 40px rgba(0, 0, 0, 0.08), 0 2px 12px rgba(0, 0, 0, 0.08)',
-    }
+  padding: theme.spacing(3),
+  textAlign: 'center',
+  color: theme.palette.text.primary,
+  borderRadius: '16px',
+  boxShadow: '0 10px 30px rgba(0, 0, 0, 0.05), 0 1px 8px rgba(0, 0, 0, 0.06)',
+  height: '100%',
+  transition: 'transform 0.3s ease, box-shadow 0.3s ease',
+  overflow: 'hidden',
+  '&:hover': {
+    transform: 'translateY(-8px)',
+    boxShadow: '0 20px 40px rgba(0, 0, 0, 0.08), 0 2px 12px rgba(0, 0, 0, 0.08)',
+  }
 }));
 
 const LogoWrapper = styled(Box)(({ theme }) => ({
@@ -51,18 +55,50 @@ const ProjectImage = styled('img')({
 const ProjectsPage: React.FC = () => {
   const { projectid } = useParams();
   const navigate = useNavigate();
-  
+  const [dialog, setDialog] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [err, setErr] = useState(false);
+
+
+  function handleCreateProjectSubmit(enteredname: string): void {
+      setCreating(true);
+      authenticatedFetch(backendURL + "/newproject", {
+        method: "POST",
+        body: JSON.stringify({
+          name: enteredname,
+          platforms: "",
+          image: ""
+        })
+      }
+      ).then(response => {
+        setCreating(false);
+        if (response.status === 401) {
+          setErr(true);
+          throw new Error("unauthorized");
+        } else if (response.status != 200) {
+          setErr(true);
+          throw new Error("Error while trying to create project")
+        } else {
+          setDialog(false);
+        }
+
+        return response.json();
+      })
+
+  }
+
   return (
-    <Box sx={{ height: "80vh", display: "flex", flexDirection: "column", p: 3  }}>
+    <Box sx={{ height: "80vh", display: "flex", flexDirection: "column", p: 3 }}>
       {/* Logo section */}
       <LogoWrapper sx={{
         position: "absolute",
-          top: 16,
-          left: 16,
-          display: "flex",
-          alignItems: "center",
-          width: "40px", height: "auto",
-          p: 3}}>
+        top: 16,
+        left: 16,
+        display: "flex",
+        alignItems: "center",
+        width: "40px", height: "auto",
+        p: 3
+      }}>
         <img
           src="Logo_V1.svg"
           alt="Logo"
@@ -72,21 +108,21 @@ const ProjectsPage: React.FC = () => {
           }}
         />
       </LogoWrapper>
-      
-        {/* Navigation links */}
+
+      {/* Navigation links */}
       <Box sx={{
-          display: "flex",
-          justifyContent: "flex-end",
-          p: 3,
-          gap: 3,
-          alignItems: "center",
-        }}>
+        display: "flex",
+        justifyContent: "flex-end",
+        p: 3,
+        gap: 3,
+        alignItems: "center",
+      }}>
         <NavLink to="/" style={{ textDecoration: "none" }}>
-          <Typography 
-            sx={{ 
-              color: "text.primary", 
-              fontWeight: 600, 
-              fontSize: "16px", 
+          <Typography
+            sx={{
+              color: "text.primary",
+              fontWeight: 600,
+              fontSize: "16px",
               pr: 3,
             }}
           >
@@ -97,43 +133,43 @@ const ProjectsPage: React.FC = () => {
       {/* Hero section */}
       <Container maxWidth="lg" sx={{ pt: 4 }}>
         {projectid && (
-          <Typography 
-            variant="h5" 
-            sx={{ 
-              mb: 4, 
+          <Typography
+            variant="h5"
+            sx={{
+              mb: 4,
               fontWeight: 600,
-              textAlign: 'center' 
+              textAlign: 'center'
             }}
           >
             ID: {projectid}
           </Typography>
         )}
-        
+
         <Box sx={{ py: 2 }}>
-          <Grid 
-            container 
-            spacing={{ xs: 3, md: 4 }} 
+          <Grid
+            container
+            spacing={{ xs: 3, md: 4 }}
             columns={{ xs: 4, sm: 8, md: 12 }}
             sx={{ animationDuration: '1s' }}
           >
             {Array.from(Array(6)).map((_, index) => (
-              <Grid 
-                item 
-                key={index} 
-                xs={4} 
-                sm={4} 
+              <Grid
+                item
+                key={index}
+                xs={4}
+                sm={4}
                 md={4}
-                sx={{ 
-                  transition: 'opacity 0.3s ease', 
+                sx={{
+                  transition: 'opacity 0.3s ease',
                   animation: `fadeIn 0.5s ease ${index * 0.1}s forwards`,
                   opacity: 0
                 }}
               >
                 <Item onClick={() => navigate('/dashboard')} sx={{ cursor: 'pointer' }}>
-                  <Box 
-                    sx={{ 
+                  <Box
+                    sx={{
                       width: '100%',
-                      height: '200px', 
+                      height: '200px',
                       overflow: 'hidden',
                       borderRadius: '12px',
                       mb: 2
@@ -144,17 +180,17 @@ const ProjectsPage: React.FC = () => {
                       alt={`Project ${index + 1}`}
                       sx={{
                         width: '100%',
-                        height: '200px', 
+                        height: '200px',
                         objectFit: 'cover'
                       }}
                     />
                   </Box>
-                  <Typography 
-                    variant="subtitle1" 
-                    sx={{ 
-                      fontWeight: 600, 
-                      mt: 2, 
-                      color: '#333' 
+                  <Typography
+                    variant="subtitle1"
+                    sx={{
+                      fontWeight: 600,
+                      mt: 2,
+                      color: '#333'
                     }}
                   >
                     Project {index + 1}
@@ -165,32 +201,37 @@ const ProjectsPage: React.FC = () => {
           </Grid>
         </Box>
       </Container>
-    <Box
+      {dialog && <DialogCreateProject error={err} creating={creating} open={dialog} onClose={() => {
+        setDialog(false);
+      }} handleSubmit={handleCreateProjectSubmit} />}
+      <Box
         sx={{
-            p: 3,
-            gap: 3,
-            position: 'fixed',
-            bottom: 32,
-            right: 56,  
-            background: 'primary.main',
-            borderRadius: '50%',
-            width: 56,
-            height: 56,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            cursor: 'pointer',
-            boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)',
-            transition: 'transform 0.2s ease, background-color 0.2s ease',
-            '&:hover': {
-                transform: 'scale(1.1)',
-                background: 'primary.dark',
-            }
+          p: 3,
+          gap: 3,
+          position: 'fixed',
+          bottom: 32,
+          right: 56,
+          background: 'primary.main',
+          borderRadius: '50%',
+          width: 56,
+          height: 56,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          cursor: 'pointer',
+          boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)',
+          transition: 'transform 0.2s ease, background-color 0.2s ease',
+          '&:hover': {
+            transform: 'scale(1.1)',
+            background: 'primary.dark',
+          }
         }}
-        
-    >
+        onClick={() => setDialog(true)}
+
+
+      >
         <Typography variant="h4" fontWeight='600' sx={{ color: 'black', mb: 0.5 }}>+</Typography>
-    </Box>
+      </Box>
       <Global
         styles={`
           @keyframes fadeIn {
