@@ -1,7 +1,7 @@
 import { Grid, Typography, Paper, styled, Container, Box } from "@mui/material";
 import { Global } from '@emotion/react';
 import { NavLink, useParams, useNavigate } from "react-router";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { authenticatedFetch } from "../utils/authentication";
 import { backendURL } from "../utils/defaults";
 import DialogCreateProject from "../components/DialogCreateProject";
@@ -52,13 +52,40 @@ const ProjectImage = styled('img')({
   }
 });
 
+interface Project {
+  id: string;
+  user: string;
+  image: string;
+  platforms: string[];
+  created_at: string;
+  name: string;
+  apikey: string;
+};
+
 const ProjectsPage: React.FC = () => {
   const { projectid } = useParams();
   const navigate = useNavigate();
   const [dialog, setDialog] = useState(false);
   const [creating, setCreating] = useState(false);
   const [err, setErr] = useState(false);
+  const [projects, setProjects] = useState<Project[]>([]);
 
+  useEffect(() => {
+          authenticatedFetch(backendURL + "/projects", {
+              method: "GET"
+          })
+              .then(response => {
+                  if (!response.ok) {
+                      throw new Error(`HTTP Error. Status: ${response.status}`);
+                  }
+                  console.log(response);
+                  return response.json();
+              })
+              .then(data => {
+                  console.log(data);
+                  setProjects(data);
+              })
+      }, [creating]);
 
   function handleCreateProjectSubmit(enteredname: string): void {
       setCreating(true);
@@ -152,7 +179,7 @@ const ProjectsPage: React.FC = () => {
             columns={{ xs: 4, sm: 8, md: 12 }}
             sx={{ animationDuration: '1s' }}
           >
-            {Array.from(Array(6)).map((_, index) => (
+            {projects.map((project, index) => (
               <Grid
                 item
                 key={index}
@@ -193,7 +220,7 @@ const ProjectsPage: React.FC = () => {
                       color: '#333'
                     }}
                   >
-                    Project {index + 1}
+                    {project.name}
                   </Typography>
                 </Item>
               </Grid>
@@ -201,6 +228,7 @@ const ProjectsPage: React.FC = () => {
           </Grid>
         </Box>
       </Container>
+      
       {dialog && <DialogCreateProject error={err} creating={creating} open={dialog} onClose={() => {
         setDialog(false);
       }} handleSubmit={handleCreateProjectSubmit} />}
