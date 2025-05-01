@@ -224,6 +224,16 @@ const ProjectsPage: React.FC = () => {
                   >
                     {project.name}
                   </Typography>
+                  <Typography
+                    variant="subtitle2"
+                    sx={{
+                      fontWeight: 600,
+                      mt: 2,
+                      color: '#333'
+                    }}
+                  >
+                    {project.created_at}
+                  </Typography>
                 </Item>
               </Grid>
             ))}

@@ -55,7 +55,9 @@ export default function DialogCreateProject({
       target: { value },
     } = event;
     if (value[value.length - 1] === "All") {
-      setPlatformNames(platformNames.length === platformsOptions.length-1 ? [] : platformsOptions);
+      const withoutAll = platformsOptions;
+      withoutAll.splice(0, 1);
+      setPlatformNames(platformNames.length === withoutAll.length ? [] : withoutAll);
       return;
     }
     setPlatformNames(
@@ -139,8 +141,11 @@ export default function DialogCreateProject({
         >
           {platformsOptions.map((name) => (
             <MenuItem key={name} value={name}>
-                <Checkbox checked={platformNames.includes(name)} />
-
+                <Checkbox checked={
+                  (name != "All") && platformNames.includes(name) ||
+                  (name == "All") && platformNames.length == platformsOptions.length-1
+                }
+              />
               <ListItemText primary={name} />
             </MenuItem>
           ))}
