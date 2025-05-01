@@ -194,7 +194,7 @@ const ProjectsPage: React.FC = () => {
                   opacity: 0
                 }}
               >
-                <Item onClick={() => navigate('/dashboard')} sx={{ cursor: 'pointer' }}>
+                <Item onClick={() => navigate(`/projects/${project.id}`)} sx={{ cursor: 'pointer' }}>
                   <Box
                     sx={{
                       width: '100%',
