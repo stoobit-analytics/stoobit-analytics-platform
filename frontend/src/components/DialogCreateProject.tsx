@@ -5,10 +5,32 @@ import {
   Stack,
   Button,
   Box,
-  CircularProgress
+  CircularProgress,
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Checkbox,
+  ListItemText,
+  OutlinedInput,
+  Select,
+  SelectChangeEvent,
 } from '@mui/material';
 import SATextField from './TextField';
 import { useState } from 'react';
+
+
+
+
+const ITEM_HEIGHT = 48;
+const ITEM_PADDING_TOP = 8;
+const MenuProps = {
+  PaperProps: {
+    style: {
+      maxHeight: ITEM_HEIGHT * 4.5 + ITEM_PADDING_TOP,
+      width: 250,
+    },
+  },
+};
 
 export default function DialogCreateProject({
   open,
@@ -23,7 +45,26 @@ export default function DialogCreateProject({
   error: boolean;
   handleSubmit: (name: string) => void;
 }) {
+  const platformsOptions = ["All","Android", "Web", "IOS"];
+
   const [name, setName] = useState("");
+  const [platformNames, setPlatformNames] = useState<string[]>(platformsOptions);
+
+  const handleChange = (event: SelectChangeEvent<typeof platformNames>) => {
+    const {
+      target: { value },
+    } = event;
+    if (value[value.length - 1] === "All") {
+      setPlatformNames(platformNames.length === platformsOptions.length-1 ? [] : platformsOptions);
+      return;
+    }
+    setPlatformNames(
+      // On autofill we get a stringified value.
+      typeof value === 'string' ? value.split(',') : value,
+    );
+  };
+
+
   return (
     <Dialog
       open={open}
@@ -76,6 +117,35 @@ export default function DialogCreateProject({
                 Failed to delete account. Please try again.
               </Typography>
             )}
+            <Typography variant="body2" color="text.secondary" sx={{paddingTop: "15px"}}>
+              Please enter a name.
+            </Typography>
+            <FormControl sx={{ m: 1, width: 300 }}>
+        <InputLabel id="demo-multiple-checkbox-label">Platforms</InputLabel>
+        <Select
+          labelId="demo-multiple-checkbox-label"
+          id="demo-multiple-checkbox"
+          multiple
+          value={platformNames}
+          onChange={handleChange}
+          input={<OutlinedInput label="Platforms" />}
+          renderValue={(selected) => {
+            if(selected.includes("All")) {
+            selected.splice(selected.indexOf("All"), 1);
+            }
+            return selected.join(', ');
+          }}
+          MenuProps={MenuProps}
+        >
+          {platformsOptions.map((name) => (
+            <MenuItem key={name} value={name}>
+                <Checkbox checked={platformNames.includes(name)} />
+
+              <ListItemText primary={name} />
+            </MenuItem>
+          ))}
+        </Select>
+      </FormControl>
           </DialogContent>
 
           <Stack direction="row" alignItems="center" paddingTop="10px" height="45px">

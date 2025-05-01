@@ -83,7 +83,9 @@ const ProjectsPage: React.FC = () => {
               })
               .then(data => {
                   console.log(data);
+                  if(data != null) {
                   setProjects(data);
+                  }
               })
       }, [creating]);
 
