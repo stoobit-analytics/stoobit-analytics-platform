@@ -1,11 +1,13 @@
-import { Grid, Typography, Paper, styled, Container, Box } from "@mui/material";
+import { Grid, Typography, Paper, styled, Container, Box, Stack, Icon } from "@mui/material";
 import { Global } from '@emotion/react';
 import { NavLink, useParams, useNavigate } from "react-router";
 import React, { useEffect, useState } from "react";
 import { authenticatedFetch } from "../utils/authentication";
 import { backendURL } from "../utils/defaults";
 import DialogCreateProject from "../components/DialogCreateProject";
-
+import AppleIcon from "@mui/icons-material/Apple";
+import AndroidIcon from "@mui/icons-material/Android";
+import WebIcon from "@mui/icons-material/Web";
 
 const Item = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(3),
@@ -89,13 +91,13 @@ const ProjectsPage: React.FC = () => {
               })
       }, [creating]);
 
-  function handleCreateProjectSubmit(enteredname: string): void {
+  function handleCreateProjectSubmit(enteredname: string, platforms: string[]): void {
       setCreating(true);
       authenticatedFetch(backendURL + "/newproject", {
         method: "POST",
         body: JSON.stringify({
           name: enteredname,
-          platforms: "",
+          platforms: platforms,
           image: ""
         })
       }
@@ -227,13 +229,18 @@ const ProjectsPage: React.FC = () => {
                   <Typography
                     variant="subtitle2"
                     sx={{
-                      fontWeight: 600,
-                      mt: 2,
+                      fontWeight: 400,
                       color: '#333'
                     }}
                   >
-                    {project.created_at}
+                    {new Date(project.created_at).toLocaleDateString()}
                   </Typography>
+                  <Stack direction={"row"} sx={{justifyContent: "center", mt: 0.2
+}}>
+                  {project.platforms != null && project.platforms.includes("IOS") && <AppleIcon fontSize="small" sx={{paddingRight: "5px"}}/>}
+                {project.platforms != null && project.platforms.includes("Android") && <AndroidIcon fontSize="small" sx={{paddingRight: "5px"}}/>}
+                {project.platforms != null && project.platforms.includes("Web") && <WebIcon fontSize="small" sx={{paddingRight: "5px"}}/>}
+                  </Stack>
                 </Item>
               </Grid>
             ))}

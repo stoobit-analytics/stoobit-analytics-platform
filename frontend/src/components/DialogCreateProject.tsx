@@ -17,6 +17,10 @@ import {
 } from '@mui/material';
 import SATextField from './TextField';
 import { useState } from 'react';
+import AppleIcon from "@mui/icons-material/Apple";
+import AndroidIcon from "@mui/icons-material/Android";
+import WebIcon from "@mui/icons-material/Web";
+
 
 
 
@@ -43,7 +47,7 @@ export default function DialogCreateProject({
   onClose: () => void;
   creating: boolean;
   error: boolean;
-  handleSubmit: (name: string) => void;
+  handleSubmit: (name: string, plattforms: string[]) => void;
 }) {
   const platformsOptions = ["All","Android", "Web", "IOS"];
 
@@ -87,7 +91,8 @@ export default function DialogCreateProject({
     >
       <form onSubmit={(e) => {
         e.preventDefault();
-        handleSubmit(name);
+        console.log(platformNames);
+        handleSubmit(name, platformNames);
       }}>
         <Stack
           sx={{
@@ -145,7 +150,12 @@ export default function DialogCreateProject({
                   (name != "All") && platformNames.includes(name) ||
                   (name == "All") && platformNames.length == platformsOptions.length-1
                 }
-              />
+                />
+
+                {name == "IOS" && <AppleIcon sx={{paddingRight: "5px"}}/>}
+                {name == "Android" && <AndroidIcon sx={{paddingRight: "5px"}}/>}
+                {name == "Web" && <WebIcon sx={{paddingRight: "5px"}}/>}
+              
               <ListItemText primary={name} />
             </MenuItem>
           ))}
