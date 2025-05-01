@@ -31,7 +31,7 @@ func createProject(db *sql.DB, name string, userid string, image string, platfor
 	if err != nil {
 		return "", err
 	}
-	return apikey, nil
+	return id, nil
 }
 
 func deleteProject(db *sql.DB, id string) (bool, error) {
