@@ -64,8 +64,8 @@ func main() {
 	router.HandleFunc("/profile", withAuthenticatedCORS(profile, database))
 	router.HandleFunc("/deleteprofile", withAuthenticatedCORS(deleteProfile, database))
 	router.HandleFunc("/project/data/{id}", withAuthenticatedCORS(projectData, database))
-	router.HandleFunc("/projects/{id}/setimage", withAuthenticatedCORSTest(setImage, database, "tfb07@t-online.de"))
-	router.HandleFunc("/projects/{id}/getimage", withAuthenticatedCORSTest(getImage, database, "tfb07@t-online.de"))
+	router.HandleFunc("/projects/{id}/setimage", withAuthenticatedCORS(setImage, database))
+	router.HandleFunc("/projects/{id}/getimage", withAuthenticatedCORS(getImage, database))
 
 	// SDK
 	router.HandleFunc("/track", withEventCORS(track, database))
