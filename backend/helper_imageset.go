@@ -17,7 +17,7 @@ func setImage(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
 	vars := mux.Vars(r)
 	projectID := vars["id"]
 
-	// Load Image
+	// Load Image and Image Name
 	r.ParseMultipartForm(10 << 20)
 
 	file, handler, err := r.FormFile("image")
@@ -27,21 +27,21 @@ func setImage(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
 	}
 	defer file.Close()
 
+	ext := filepath.Ext(handler.Filename)
+
 	imageID := uuid.New().String()
+	fileName := fmt.Sprintf("%s%s", imageID, ext)
 
 	// Store Image ID
 	query := `UPDATE projects SET image = $1 WHERE id = $2`
-	_, err = db.Exec(query, imageID, projectID)
+	_, err = db.Exec(query, fileName, projectID)
 	if err != nil {
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
 
 	// Store Image
-	ext := filepath.Ext(handler.Filename)
-	newFileName := fmt.Sprintf("%s%s", imageID, ext)
-
-	dst, err := os.Create("../../images/" + newFileName)
+	dst, err := os.Create("../../images/" + fileName)
 	if err != nil {
 		w.WriteHeader(http.StatusInternalServerError)
 		return
