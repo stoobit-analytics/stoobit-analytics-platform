@@ -31,17 +31,24 @@ func newProject(db *sql.DB, w http.ResponseWriter, r *http.Request, user string)
 		w.WriteHeader(http.StatusMethodNotAllowed)
 		return
 	}
-	p := Project{}
-	res, _ := io.ReadAll(r.Body)
-	json.Unmarshal(res, &p)
-	id, _ := getUserId(db, user)
-	apikey, err := createProject(db, p.Name, id, p.Image, p.Platforms)
-	if err == nil {
-		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(apikey))
+
+	result, _ := io.ReadAll(r.Body)
+
+	project := Project{}
+	json.Unmarshal(result, &project)
+
+	userID, _ := getUserId(db, user)
+	projectID, err := createProject(
+		db, project.Name, userID, project.Image, project.Platforms,
+	)
+
+	if err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
-	w.WriteHeader(http.StatusInternalServerError)
+
+	w.WriteHeader(http.StatusOK)
+	w.Write([]byte(`{"id": "` + projectID + `"}`))
 }
 
 /*
