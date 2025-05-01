@@ -14,12 +14,14 @@ import {
   OutlinedInput,
   Select,
   SelectChangeEvent,
+  Input,
 } from '@mui/material';
 import SATextField from './TextField';
 import { useState } from 'react';
 import AppleIcon from "@mui/icons-material/Apple";
 import AndroidIcon from "@mui/icons-material/Android";
 import WebIcon from "@mui/icons-material/Web";
+import { CloudUpload } from '@mui/icons-material';
 
 
 
@@ -53,6 +55,7 @@ export default function DialogCreateProject({
 
   const [name, setName] = useState("");
   const [platformNames, setPlatformNames] = useState<string[]>(platformsOptions);
+  const [fileCount, setFileCount] = useState(0);
 
   const handleChange = (event: SelectChangeEvent<typeof platformNames>) => {
     const {
@@ -115,21 +118,22 @@ export default function DialogCreateProject({
           </Typography>
 
           <DialogContent sx={{ p: 0 }}>
+          {error && (
+              <Typography variant="body2" color="error" mt={1}>
+                An error occured
+              </Typography>
+            )}
             <Typography variant="body2" color="text.secondary">
               Please enter a name.
             </Typography>
             <SATextField inputRef={input => input && input.focus()} disabled={creating} onChange={(e) => setName(e.target.value)} sx={{paddingTop: "15px", alignContent: "center"}} value={name}/>
-            {error && (
-              <Typography variant="body2" color="error" mt={1}>
-                Failed to delete account. Please try again.
-              </Typography>
-            )}
             <Typography variant="body2" color="text.secondary" sx={{paddingTop: "15px"}}>
               Please enter a name.
             </Typography>
             <FormControl sx={{ m: 1, width: 300 }}>
         <InputLabel id="demo-multiple-checkbox-label">Platforms</InputLabel>
         <Select
+        disabled={creating}
           labelId="demo-multiple-checkbox-label"
           id="demo-multiple-checkbox"
           multiple
@@ -161,6 +165,17 @@ export default function DialogCreateProject({
           ))}
         </Select>
       </FormControl>
+
+      <Button
+      component="label"
+      role='undefined'
+      variant='contained'
+      tabIndex={-1}
+      startIcon={<CloudUpload />}>
+        Upload Image ({fileCount})
+        <Input type='file' sx={{display: "none"}} onChange={(e) => setFileCount(e.target.files.length)}
+        />
+      </Button>
           </DialogContent>
 
           <Stack direction="row" alignItems="center" paddingTop="10px" height="45px">

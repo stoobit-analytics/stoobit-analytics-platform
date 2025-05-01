@@ -2,7 +2,7 @@ import { Grid, Typography, Paper, styled, Container, Box, Stack, Icon } from "@m
 import { Global } from '@emotion/react';
 import { NavLink, useParams, useNavigate } from "react-router";
 import React, { useEffect, useState } from "react";
-import { authenticatedFetch } from "../utils/authentication";
+import { authenticatedFetch, checkUnatuhorized } from "../utils/authentication";
 import { backendURL } from "../utils/defaults";
 import DialogCreateProject from "../components/DialogCreateProject";
 import AppleIcon from "@mui/icons-material/Apple";
@@ -104,7 +104,7 @@ const ProjectsPage: React.FC = () => {
       ).then(response => {
         setCreating(false);
         if (response.status === 401) {
-          setErr(true);
+            navigate("/signin");
           throw new Error("unauthorized");
         } else if (response.status != 200) {
           setErr(true);
