@@ -51,7 +51,7 @@ export default function DialogCreateProject({
   error: boolean;
   handleSubmit: (name: string, plattforms: string[]) => void;
 }) {
-  const platformsOptions = ["All","Android", "Web", "IOS"];
+  const platformsOptions = ["All","Android", "Web", "iOS"];
 
   const [name, setName] = useState("");
   const [platformNames, setPlatformNames] = useState<string[]>(platformsOptions);
@@ -156,7 +156,7 @@ export default function DialogCreateProject({
                 }
                 />
 
-                {name == "IOS" && <AppleIcon sx={{paddingRight: "5px"}}/>}
+                {name == "iOS" && <AppleIcon sx={{paddingRight: "5px"}}/>}
                 {name == "Android" && <AndroidIcon sx={{paddingRight: "5px"}}/>}
                 {name == "Web" && <WebIcon sx={{paddingRight: "5px"}}/>}
               
