@@ -16,7 +16,14 @@ func signOut(db *sql.DB, w http.ResponseWriter, r *http.Request) {
 		HttpOnly: true,
 		Path:     "/",
 	}
+	cookie2 := http.Cookie{
+		Name:     "signedin",
+		Value:    "false",
+		SameSite: http.SameSiteLaxMode,
+		Path:     "/",
+	}
 
 	http.SetCookie(w, &cookie)
+	http.SetCookie(w, &cookie2)
 	w.Write([]byte("logout"))
 }

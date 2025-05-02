@@ -5,7 +5,7 @@ import { useNavigate } from "react-router";
 import FloatingCard from "../components/FloatingCard";
 import AbsoluteCenter from "../components/AbsoluteCenter";
 import { useEffect, useState } from "react";
-import { authenticatedFetch } from "../utils/authentication";
+import checkIfSignedIn, { authenticatedFetch } from "../utils/authentication";
 import { backendURL } from "../utils/defaults";
 
 const SigninPage: React.FC = () => {
@@ -47,13 +47,10 @@ const SigninPage: React.FC = () => {
       });
   }
 
-  useEffect(() => {
-    authenticatedFetch(backendURL + "/verify-token")
-      .then(response => {
-        if (response.ok) {
-          navigate("/projects");
-        }
-      })
+  useEffect(() => {    
+    if(checkIfSignedIn()) {
+      navigate("/projects");
+    }
   }, []);
 
   const isButtonDisabled = !password || !email;

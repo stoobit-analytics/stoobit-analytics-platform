@@ -18,14 +18,25 @@ func signIn(db *sql.DB, w http.ResponseWriter, r *http.Request) {
 
 	if verifyPassword(password, hashedPassword) {
 		token := createJWTToken(email)
+		time := time.Now().Add(time.Hour)
 		cookie := http.Cookie{
 			Name:     "token",
 			Value:    token,
 			SameSite: http.SameSiteLaxMode,
 			HttpOnly: true,
-			Expires:  time.Now().Add(time.Hour),
+			Expires:  time,
 		}
+
+		cookie2 := http.Cookie{
+			Name:     "signedin",
+			Value:    "true",
+			SameSite: http.SameSiteLaxMode,
+			Expires:  time,
+			Path:     "/",
+		}
+
 		http.SetCookie(w, &cookie)
+		http.SetCookie(w, &cookie2)
 		w.WriteHeader(http.StatusOK)
 		w.Write([]byte(`{ "token": "` + token + `" }`))
 	} else {

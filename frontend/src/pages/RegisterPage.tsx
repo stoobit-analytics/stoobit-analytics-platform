@@ -7,7 +7,7 @@ import AbsoluteCenter from "../components/AbsoluteCenter";
 import { useEffect, useState } from "react";
 
 import { backendURL } from "../utils/defaults";
-import { authenticatedFetch } from "../utils/authentication";
+import checkIfSignedIn, { authenticatedFetch } from "../utils/authentication";
 
 const RegisterPage: React.FC = () => {
     let navigate = useNavigate();
@@ -88,12 +88,9 @@ const RegisterPage: React.FC = () => {
     }
 
     useEffect(() => {
-        authenticatedFetch(backendURL + "/verify-token")
-            .then(response => {
-                if (response.ok) {
-                    navigate("/projects");
-                }
-            })
+        if(checkIfSignedIn()) {
+            navigate("/projects");
+        }
     }, []);
 
     const isButtonDisabled = !name || !password || !email;

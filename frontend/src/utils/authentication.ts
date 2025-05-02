@@ -1,3 +1,5 @@
+import { Cookies } from 'react-cookie';
+
 export async function authenticatedFetch(url: string, options: RequestInit = {}): Promise<Response> {
     const fetchOptions: RequestInit = {
         ...options,
@@ -5,4 +7,8 @@ export async function authenticatedFetch(url: string, options: RequestInit = {})
     };
 
     return fetch(url, fetchOptions);
+}
+
+export default function checkIfSignedIn(): Boolean {
+return new Cookies().get("signedin") == true;
 }
