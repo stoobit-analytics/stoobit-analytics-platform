@@ -237,7 +237,7 @@ const ProjectsPage: React.FC = () => {
                   </Typography>
                   <Stack direction={"row"} sx={{justifyContent: "center", mt: 0.2
 }}>
-                  {project.platforms != null && project.platforms.includes("IOS") && <AppleIcon fontSize="small" sx={{paddingRight: "5px"}}/>}
+                  {project.platforms != null && project.platforms.includes("iOS") && <AppleIcon fontSize="small" sx={{paddingRight: "5px"}}/>}
                 {project.platforms != null && project.platforms.includes("Android") && <AndroidIcon fontSize="small" sx={{paddingRight: "5px"}}/>}
                 {project.platforms != null && project.platforms.includes("Web") && <WebIcon fontSize="small" sx={{paddingRight: "5px"}}/>}
                   </Stack>
