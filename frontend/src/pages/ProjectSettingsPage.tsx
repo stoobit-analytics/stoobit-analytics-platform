@@ -38,9 +38,9 @@ const ProjectSettingsPage: React.FC = () => {
 
     const handleDelete = () => {
         setDeleting(true);
-        authenticatedFetch(backendURL + "/deleteprofile",
+        authenticatedFetch(backendURL + `/deleteproject/${projectid}`,
             {
-                method: "POST",
+                method: "DELETE",
                 credentials: 'include'
             }
         )
@@ -48,7 +48,7 @@ const ProjectSettingsPage: React.FC = () => {
                 if (response.ok) {
                     setDialog(false);
                     setDeleting(false);
-                    navigate("/");
+                    navigate("/projects");
                 } else {
                     setErr(true);
                     setDeleting(false);

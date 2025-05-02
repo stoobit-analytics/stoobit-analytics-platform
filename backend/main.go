@@ -60,7 +60,7 @@ func main() {
 	router.HandleFunc("/getdashboards/{projectid}", withAuthenticatedCORS(getDashboardsApi, database))
 	router.HandleFunc("/deletedashboard", withAuthenticatedCORS(deleteDashboardApi, database))
 	router.HandleFunc("/newproject", withAuthenticatedCORS(newProject, database))
-	router.HandleFunc("/deleteproject", withAuthenticatedCORS(removeProject, database))
+	router.HandleFunc("/deleteproject/{id}", withAuthenticatedCORS(removeProject, database))
 	router.HandleFunc("/profile", withAuthenticatedCORS(profile, database))
 	router.HandleFunc("/deleteprofile", withAuthenticatedCORS(deleteProfile, database))
 	router.HandleFunc("/project/data/{id}", withAuthenticatedCORS(projectData, database))

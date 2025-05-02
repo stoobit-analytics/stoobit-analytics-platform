@@ -60,7 +60,9 @@ func removeProject(db *sql.DB, w http.ResponseWriter, r *http.Request, user stri
 		return
 	}
 
-	id := r.URL.Query().Get("id")
+	vars := mux.Vars(r)
+	id := vars["id"]
+
 	if id == "" {
 		http.Error(w, "Missing project ID", http.StatusBadRequest)
 		return
