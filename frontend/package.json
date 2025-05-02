@@ -13,6 +13,7 @@
     "@emotion/styled": "latest",
     "@mui/icons-material": "latest",
     "@mui/material": "latest",
+    "@mui/x-charts": "^8.0.0-beta.3",
     "react": "latest",
     "react-cookie": "^8.0.1",
     "react-dom": "latest",
@@ -23,6 +24,6 @@
     "@types/react-dom": "latest",
     "@vitejs/plugin-react": "latest",
     "typescript": "latest",
-    "vite": "latest"
+    "vite": "^6.3.3"
   }
 }

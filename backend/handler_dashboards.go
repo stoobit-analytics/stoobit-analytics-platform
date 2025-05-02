@@ -4,26 +4,37 @@ import (
 	"database/sql"
 	"encoding/json"
 	"net/http"
+
+	"github.com/gorilla/mux"
 )
 
 func createDashboardApi(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
-
-	r.ParseForm()
 	var dashboard Dashboard
-	dashboard.Name = r.Form.Get("name")
-	dashboard.ProjectId = r.Form.Get("project_id")
-	dashboard.Widgets = r.FormValue("widgets")
-	if dashboard.Name == "" || dashboard.ProjectId == "" || dashboard.Widgets == "" {
+
+	err := json.NewDecoder(r.Body).Decode(&dashboard)
+	if err != nil {
+		http.Error(w, "Invalid JSON", http.StatusBadRequest)
+		return
+	}
+
+	if dashboard.Name == "" || dashboard.ProjectId == "" {
 		w.WriteHeader(http.StatusConflict)
 		return
 	}
+
 	valid, _ := validProjectId(db, dashboard.ProjectId, user)
 	if !valid {
 		w.WriteHeader(http.StatusUnauthorized)
 		return
 	}
-	if createDashboard(db, dashboard) == nil {
-		w.WriteHeader(http.StatusOK)
+
+	if id, err := createDashboard(db, dashboard); err == nil {
+		response := map[string]string{
+			"id": id,
+		}
+
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(response)
 	} else {
 		w.WriteHeader(http.StatusConflict)
 	}
@@ -32,13 +43,10 @@ func createDashboardApi(db *sql.DB, w http.ResponseWriter, r *http.Request, user
 
 // curl -i "localhost:3456/getdashboards" -d "project_id=47f36015-db1c-44f2-a231-9d93c32f3ec7" --header "Content-Type: application/x-www-form-urlencoded"
 func getDashboardsApi(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
-	r.ParseForm()
-	valid, _ := validProjectId(db, r.Form.Get("project_id"), user)
-	if !valid {
-		w.WriteHeader(http.StatusUnauthorized)
-		return
-	}
-	dashboards, err := getDashboards(db, r.Form.Get("project_id"), user)
+	vars := mux.Vars(r)
+	id := vars["projectid"]
+
+	dashboards, err := getDashboards(db, id, user)
 	if err != nil {
 		w.WriteHeader(http.StatusConflict)
 		return

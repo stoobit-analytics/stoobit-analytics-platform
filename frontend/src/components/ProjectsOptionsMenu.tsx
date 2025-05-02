@@ -31,7 +31,7 @@ export default function OptionsMenu() {
   };
 
   const handleSettings = () => {
-    navigate('/settings');
+    navigate('/profile');
     setAnchorEl(null);
   }
 
@@ -83,7 +83,7 @@ export default function OptionsMenu() {
             margin: '4px -4px',
           },
           '& .MuiPaper-root': {
-            elevation: 3,
+            boxShadow: '0 2px 6px rgba(0, 0, 0, 0.1)', 
             borderRadius: 2,
             mt: 0.5,
           },
@@ -96,7 +96,7 @@ export default function OptionsMenu() {
               borderRadius: 1,
             },
           }}
-        >Settings</MenuItem>
+        >Profile</MenuItem>
         <Divider />
         <MenuItem
           onClick={handleLogout}
@@ -110,7 +110,7 @@ export default function OptionsMenu() {
             },
           }}
         >
-          <ListItemText>Logout</ListItemText>
+          <ListItemText>Sign Out</ListItemText>
           <ListItemIcon style={{ paddingLeft: 30 }}>
             <LogoutRoundedIcon fontSize="small" />
           </ListItemIcon>

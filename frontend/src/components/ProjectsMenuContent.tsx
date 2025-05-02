@@ -4,43 +4,55 @@ import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import Stack from '@mui/material/Stack';
-import SettingsRoundedIcon from '@mui/icons-material/SettingsRounded';
-import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
 import { Box, Divider } from '@mui/material';
-
 import { useNavigate, useParams } from "react-router";
-import { AnalyticsOutlined, Add, FormatListBulleted } from '@mui/icons-material';
-
-const mainListItems = [
-    { text: 'Dashboard1', },
-    { text: 'Dashboard2', },
-    { text: 'Dashboard3', },
-    { text: 'Dashboard4', },
-    { text: 'Dashboard5', },
-];
+import { AddRounded, AutoFixNormal, BarChartRounded, FormatListBulletedRounded, SettingsRounded } from '@mui/icons-material';
+import { useEffect, useRef, useState } from 'react';
+import AddDashboardSheet from './ProjectAddDashboardPopover';
+import { authenticatedFetch } from '../utils/authentication';
+import { backendURL } from '../utils/defaults';
+import { Dashboard } from '../models/Dashboard';
 
 export default function MenuContent() {
-    const { projectid, dashboardid } = useParams();
     const navigate = useNavigate();
+    const { projectid, dashboardid } = useParams();
 
-    const addDashboard = () => {
+    const [open, setOpen] = useState(false);
+    const [dashboards, setDashboards] = useState<Dashboard[]>([])
 
+    const itemRefs = useRef<Record<string, HTMLLIElement | null>>({});
+
+    function fetchDashboards() {
+        authenticatedFetch(backendURL + `/getdashboards/${projectid}`)
+            .then(response => {
+                if (response.status === 401) {
+                    throw new Error("unauthorized");
+                }
+                return response.json();
+            })
+            .then(data => {
+                setDashboards(data)
+            })
     }
+
+    useEffect(() => {
+        fetchDashboards();
+    }, [projectid]);
+
+    useEffect(() => {
+        if (dashboardid) {
+            const selectedRef = itemRefs.current[dashboardid];
+            if (selectedRef) {
+                selectedRef.scrollIntoView(
+                    { behavior: 'smooth', block: 'center' }
+                );
+            }
+        }
+    }, [dashboards]);
 
     return (
         <Stack sx={{ flexGrow: 1, p: 1, justifyContent: 'space-between' }}>
             <List dense>
-                <ListItem key={"settings"} disablePadding sx={{ display: 'block' }}>
-                    <ListItemButton selected={false}
-                        onClick={() => {
-                            navigate(`/projects/${projectid}/settings`);
-                        }}
-                        sx={listItem}
-                    >
-                        <ListItemIcon>{<SettingsRoundedIcon />}</ListItemIcon>
-                        <ListItemText primary={"Project Settings"} />
-                    </ListItemButton>
-                </ListItem>
                 <ListItem key={"events"} disablePadding sx={{ display: 'block' }}>
                     <ListItemButton selected={false}
                         onClick={() => {
@@ -48,43 +60,65 @@ export default function MenuContent() {
                         }}
                         sx={listItem}
                     >
-                        <ListItemIcon>{ <FormatListBulletedIcon /> }</ListItemIcon>
+                        <ListItemIcon>{<FormatListBulletedRounded />}</ListItemIcon>
                         <ListItemText primary={"Events"} />
                     </ListItemButton>
                 </ListItem>
-                <ListItem key={"add dashboard"} disablePadding sx={{ display: 'block' }}>
+                <ListItem key={"settings"} disablePadding sx={{ display: 'block' }}>
                     <ListItemButton selected={false}
                         onClick={() => {
-                            addDashboard();
+                            navigate(`/projects/${projectid}/settings`);
                         }}
                         sx={listItem}
                     >
-                        <ListItemIcon>{<Add />}</ListItemIcon>
-                        <ListItemText primary={"Add Dashboard"} />
+                        <ListItemIcon>{<SettingsRounded />}</ListItemIcon>
+                        <ListItemText primary={"Settings"} />
                     </ListItemButton>
                 </ListItem>
             </List>
+
+            <AddDashboardSheet
+                open={open}
+                onClose={() => setOpen(false)}
+                onSuccess={() => fetchDashboards()}
+            />
 
             <div style={{ paddingLeft: 12, paddingRight: 12 }}>
                 <Divider />
             </div>
 
             <List dense>
-                {mainListItems.map((item, index) => (
-                    <ListItem key={index} disablePadding sx={{ display: 'block' }}>
-                        <ListItemButton selected={item.text === dashboardid}
-                            onClick={() => {
-                                navigate(`/projects/${projectid}/${item.text}`);
-                            }}
+                {dashboards && dashboards.length > 0 && dashboards.map((item, index) => (
+                    <ListItem
+                        key={index}
+                        disablePadding
+                        ref={(el) => {
+                            if (el) itemRefs.current[item.id] = el;
+                        }}
+                        sx={{ display: 'block' }}
+                    >
+                        <ListItemButton
+                            selected={item.id === dashboardid}
+                            onClick={() => navigate(`/projects/${projectid}/${item.id}`)}
                             sx={listItem}
                         >
-                            <ListItemIcon>{<AnalyticsOutlined />}</ListItemIcon>
-                            <ListItemText primary={item.text} />
+                            <ListItemIcon>
+                                <BarChartRounded />
+                            </ListItemIcon>
+                            <ListItemText primary={item.name} />
                         </ListItemButton>
                     </ListItem>
                 ))}
+                <ListItem key={"add dashboard"} disablePadding sx={{ display: 'block' }}>
+                    <ListItemButton selected={false}
+                        onClick={() => { setOpen(true); }}
+                        sx={listItem}
+                    >
+                        <ListItemIcon>{<AddRounded />}</ListItemIcon>
+                        <ListItemText primary={"Add Dashboard"} />
+                    </ListItemButton>
+                </ListItem>
             </List>
-
             <Box sx={{ flexGrow: 1, minHeight: 0 }} />
         </Stack>
     );

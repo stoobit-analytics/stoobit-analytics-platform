@@ -24,7 +24,8 @@ func createProject(db *sql.DB, name string, userid string, image string, platfor
 	query := "INSERT INTO projects(id, user_id, name, image, platforms, apikey) VALUES($1, $2, $3, $4, $5, $6)"
 
 	id := uuid.New().String()
-	apikey := uuid.New().String()
+	apikey := generateAPIKey()
+
 	fmt.Println(userid)
 	_, err := db.Exec(query, id, userid, name, image, pq.Array(platforms), apikey)
 	if err != nil {
