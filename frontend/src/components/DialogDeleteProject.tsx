@@ -69,7 +69,7 @@ export default function DialogDeleteProject({
             </Typography>
             {error && (
               <Typography variant="body2" color="error" mt={1}>
-                Failed to delete account. Please try again.
+                Failed to delete project. Please try again.
               </Typography>
             )}
           </DialogContent>
