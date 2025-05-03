@@ -1,6 +1,5 @@
 import {
   Dialog,
-  DialogContent,
   Typography,
   Stack,
   Button,
@@ -21,41 +20,34 @@ import { useState } from 'react';
 import AppleIcon from "@mui/icons-material/Apple";
 import AndroidIcon from "@mui/icons-material/Android";
 import WebIcon from "@mui/icons-material/Web";
-import { CloudUpload } from '@mui/icons-material';
 
-
-
-
-
-const ITEM_HEIGHT = 48;
-const ITEM_PADDING_TOP = 8;
 const MenuProps = {
   PaperProps: {
-    style: {
-      maxHeight: ITEM_HEIGHT * 4.5 + ITEM_PADDING_TOP,
-      width: 250,
+    sx: {
+      borderRadius: 2,
+      mt: 0.5,
+      boxShadow: '0 2px 6px rgba(0, 0, 0, 0.1)',
     },
   },
-};
+}
 
 export default function DialogCreateProject({
   open,
   onClose,
   creating: creating,
-  error,
   handleSubmit,
 }: {
   open: boolean;
   onClose: () => void;
   creating: boolean;
   error: boolean;
-  handleSubmit: (name: string, plattforms: string[]) => void;
+  handleSubmit: (name: string, plattforms: string[], image: File) => void;
 }) {
-  const platformsOptions = ["All","Android", "Web", "iOS"];
+  const platformsOptions = ["Android", "iOS", "Web"];
 
   const [name, setName] = useState("");
   const [platformNames, setPlatformNames] = useState<string[]>(platformsOptions);
-  const [fileCount, setFileCount] = useState(0);
+  const [file, setFile] = useState<File | null>(null);
 
   const handleChange = (event: SelectChangeEvent<typeof platformNames>) => {
     const {
@@ -68,7 +60,6 @@ export default function DialogCreateProject({
       return;
     }
     setPlatformNames(
-      // On autofill we get a stringified value.
       typeof value === 'string' ? value.split(',') : value,
     );
   };
@@ -78,29 +69,28 @@ export default function DialogCreateProject({
     <Dialog
       open={open}
       onClose={onClose}
-      slotProps={{
-        paper: {
-          sx: {
-            borderRadius: 3,
-            padding: 1,
-            paddingTop: 0,
-            width: 500,
-            maxWidth: '90vw',
-            textAlign: 'center',
-            boxShadow: 0,
-          },
+      sx={{
+        '& .MuiPaper-root': {
+          borderRadius: 3,
+          padding: 1,
+          paddingTop: 0,
+          width: 530,
+          maxWidth: '90vw',
+          textAlign: 'center',
+          boxShadow: 0,
         },
       }}
     >
       <form onSubmit={(e) => {
         e.preventDefault();
         console.log(platformNames);
-        handleSubmit(name, platformNames);
+        handleSubmit(name, platformNames, file!);
       }}>
         <Stack
           sx={{
             display: 'flex',
             flexDirection: 'column',
+            alignSelf: 'center',
             justifyContent: 'flex-start',
             padding: (theme) => theme.spacing(4),
             paddingTop: (theme) => theme.spacing(3),
@@ -112,73 +102,81 @@ export default function DialogCreateProject({
             variant="h6"
             component="h1"
             fontWeight={600}
-            sx={{ margin: 0 }}
+            sx={{ margin: 1 }}
           >
-            Create a new project
+            Add Project
           </Typography>
 
-          <DialogContent sx={{ p: 0 }}>
-          {error && (
-              <Typography variant="body2" color="error" mt={1}>
-                An error occured
-              </Typography>
-            )}
-            <Typography variant="body2" color="text.secondary">
-              Please enter a name.
-            </Typography>
-            <SATextField inputRef={input => input && input.focus()} disabled={creating} onChange={(e) => setName(e.target.value)} sx={{paddingTop: "15px", alignContent: "center"}} value={name}/>
-            <Typography variant="body2" color="text.secondary" sx={{paddingTop: "15px"}}>
-              Please select the platforms supported.
-            </Typography>
-            <FormControl sx={{ m: 1, width: 300 }}>
-        <InputLabel id="demo-multiple-checkbox-label">Platforms</InputLabel>
-        <Select
-        disabled={creating}
-          labelId="demo-multiple-checkbox-label"
-          id="demo-multiple-checkbox"
-          multiple
-          value={platformNames}
-          onChange={handleChange}
-          input={<OutlinedInput label="Platforms" />}
-          renderValue={(selected) => {
-            if(selected.includes("All")) {
-            selected.splice(selected.indexOf("All"), 1);
-            }
-            return selected.join(', ');
-          }}
-          MenuProps={MenuProps}
-        >
-          {platformsOptions.map((name) => (
-            <MenuItem key={name} value={name}>
-                <Checkbox checked={
-                  (name != "All") && platformNames.includes(name) ||
-                  (name == "All") && platformNames.length == platformsOptions.length-1
-                }
-                />
+          <SATextField
+            id="title"
+            label='Title'
+            inputRef={input => input && input.focus()}
+            disabled={creating}
+            onChange={(e) => setName(e.target.value)}
+            sx={{ alignContent: "center" }}
+            value={name}
+          />
 
-                {name == "iOS" && <AppleIcon sx={{paddingRight: "5px"}}/>}
-                {name == "Android" && <AndroidIcon sx={{paddingRight: "5px"}}/>}
-                {name == "Web" && <WebIcon sx={{paddingRight: "5px"}}/>}
-              
-              <ListItemText primary={name} />
-            </MenuItem>
-          ))}
-        </Select>
-      </FormControl>
+          <Stack direction="row" sx={{ margin: 0, padding: 0 }} spacing={2}>
+            <FormControl sx={{ width: "100%", m: 0 }}>
+              <InputLabel id="demo-multiple-checkbox-label">Platforms</InputLabel>
+              <Select
+                disabled={creating}
+                labelId="demo-multiple-checkbox-label"
+                id="demo-multiple-checkbox"
+                multiple
+                value={platformNames}
+                onChange={handleChange}
+                input={<OutlinedInput label="Platforms" />}
+                renderValue={(selected) => selected.join(', ')}
+                sx={{
+                  borderRadius: 2.4,
+                  height: 52,
+                }}
+                MenuProps={MenuProps}
+              >
+                {platformsOptions
+                  .filter(name => name !== "All") // Remove "All" from the options
+                  .map((name) => (
+                    <MenuItem key={name} value={name}>
+                      <Checkbox
+                        checked={platformNames.includes(name)}
+                      />
+                      {name === "Android" && <AndroidIcon sx={{ paddingRight: "5px" }} />}
+                      {name === "iOS" && <AppleIcon sx={{ paddingRight: "5px" }} />}
+                      {name === "Web" && <WebIcon sx={{ paddingRight: "5px" }} />}
+                      <ListItemText primary={name} />
+                    </MenuItem>
+                  ))}
+              </Select>
+            </FormControl>
 
-      <Button
-      component="label"
-      role='undefined'
-      variant='contained'
-      tabIndex={-1}
-      startIcon={<CloudUpload />}>
-        Upload Image ({fileCount})
-        <Input type='file' sx={{display: "none"}} onChange={(e) => setFileCount(e.target.files.length)}
-        />
-      </Button>
-          </DialogContent>
+            <Button
+              component="label"
+              variant='outlined'
+              sx={{
+                width: 280,
+                height: 52,
+                borderRadius: 2.4,
+                m: 0,
+                textTransform: 'none',
+              }}
+            >
+              {file === null ? "Select Image" : "Change Selection"}
+              <Input
+                type='file'
+                sx={{ display: "none" }}
+                onChange={(e) => {
+                  const files = (e.target as HTMLInputElement).files;
+                  if (files && files.length > 0) {
+                    setFile(files[0]);
+                  }
+                }}
+              />
+            </Button>
+          </Stack>
 
-          <Stack direction="row" alignItems="center" paddingTop="10px" height="45px">
+          <Stack direction="row" alignItems="center" paddingTop="30px" height="45px">
             <Button
               variant="outlined"
               disableElevation
@@ -197,9 +195,9 @@ export default function DialogCreateProject({
               </Box>
             ) : (
               <Button
+                disabled={name.length === 0 || platformNames.length === 0}
                 type="submit"
                 variant="contained"
-                color="success"
                 disableElevation
                 sx={{
                   height: 45,
