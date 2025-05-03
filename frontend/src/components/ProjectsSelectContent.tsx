@@ -14,6 +14,7 @@ import { useEffect, useState } from 'react';
 import { Project } from '../models/Project';
 import { backendURL } from '../utils/defaults';
 import { authenticatedFetch } from '../utils/authentication';
+import PlatformIcons from './PlatformIcons';
 
 const Avatar = styled(MuiAvatar)(({ theme }) => ({
   width: 28,
@@ -105,7 +106,7 @@ export default function SelectContent() {
               <WidgetsRoundedIcon sx={{ fontSize: '1rem' }} />
             </Avatar>
           </ListItemAvatar>
-          <ListItemText primary={project.name} secondary={project.platforms?.join(', ')} />
+          <ListItemText primary={project.name} secondary={<PlatformIcons platforms={project.platforms} />} />
         </MenuItem>
       ))}
 

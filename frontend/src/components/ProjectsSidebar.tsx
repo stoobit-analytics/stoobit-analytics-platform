@@ -86,6 +86,7 @@ export default function Sidebar() {
                 }}
             >
                 <Avatar
+                    onClick={() => navigate("/profile")}
                     sizes="small"
                     alt={user.name}
                     src="/static/images/avatar/7.jpg"
