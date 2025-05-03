@@ -8,7 +8,7 @@ import { Box, Divider } from '@mui/material';
 import { useNavigate, useParams } from "react-router";
 import { AddRounded, AutoFixNormal, BarChartRounded, FormatListBulletedRounded, SettingsRounded } from '@mui/icons-material';
 import { useEffect, useRef, useState } from 'react';
-import AddDashboardSheet from './ProjectAddDashboardPopover';
+import AddDashboardSheet from './DialogAddDashboard';
 import { authenticatedFetch } from '../utils/authentication';
 import { backendURL } from '../utils/defaults';
 import { Dashboard } from '../models/Dashboard';
