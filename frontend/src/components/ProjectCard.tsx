@@ -102,10 +102,6 @@ const Item = styled(Paper)(({ theme }) => ({
     height: '100%',
     transition: 'transform 0.3s ease, box-shadow 0.3s ease',
     overflow: 'hidden',
-    '&:hover': {
-        transform: 'translateY(-8px)',
-        boxShadow: '0 20px 40px rgba(0, 0, 0, 0.08), 0 2px 12px rgba(0, 0, 0, 0.08)',
-    }
 }));
 
 interface Project {
