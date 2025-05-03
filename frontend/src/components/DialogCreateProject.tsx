@@ -35,20 +35,19 @@ export default function DialogCreateProject({
   open,
   onClose,
   creating: creating,
-  error,
   handleSubmit,
 }: {
   open: boolean;
   onClose: () => void;
   creating: boolean;
   error: boolean;
-  handleSubmit: (name: string, plattforms: string[]) => void;
+  handleSubmit: (name: string, plattforms: string[], image: File) => void;
 }) {
   const platformsOptions = ["Android", "iOS", "Web"];
 
   const [name, setName] = useState("");
   const [platformNames, setPlatformNames] = useState<string[]>(platformsOptions);
-  const [fileCount, setFileCount] = useState(0);
+  const [file, setFile] = useState<File | null>(null);
 
   const handleChange = (event: SelectChangeEvent<typeof platformNames>) => {
     const {
@@ -61,7 +60,6 @@ export default function DialogCreateProject({
       return;
     }
     setPlatformNames(
-      // On autofill we get a stringified value.
       typeof value === 'string' ? value.split(',') : value,
     );
   };
@@ -86,7 +84,7 @@ export default function DialogCreateProject({
       <form onSubmit={(e) => {
         e.preventDefault();
         console.log(platformNames);
-        handleSubmit(name, platformNames);
+        handleSubmit(name, platformNames, file!);
       }}>
         <Stack
           sx={{
@@ -164,20 +162,19 @@ export default function DialogCreateProject({
                 textTransform: 'none',
               }}
             >
-              {fileCount === 0 ? "Select Image" : "Change Selection"}
+              {file === null ? "Select Image" : "Change Selection"}
               <Input
                 type='file'
                 sx={{ display: "none" }}
                 onChange={(e) => {
                   const files = (e.target as HTMLInputElement).files;
                   if (files && files.length > 0) {
-                    setFileCount(files.length);
+                    setFile(files[0]);
                   }
                 }}
               />
             </Button>
           </Stack>
-
 
           <Stack direction="row" alignItems="center" paddingTop="30px" height="45px">
             <Button
