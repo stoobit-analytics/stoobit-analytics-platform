@@ -1,48 +1,26 @@
 import { Box, Paper, Stack, Typography } from "@mui/material";
 import { Android as AndroidIcon, Apple as AppleIcon, Web as WebIcon } from "@mui/icons-material";
 import { Grid, styled } from "@mui/system";
-import { useNavigate, useParams } from "react-router";
-
-const ProjectImage = styled('img')({
-    width: '100%',
-    height: '100%',
-    objectFit: 'cover',
-    borderRadius: '12px',
-    transition: 'transform 0.5s ease',
-    '&:hover': {
-        transform: 'scale(1.05)',
-    }
-});
-
-const Item = styled(Paper)(({ theme }) => ({
-    padding: theme.spacing(3),
-    textAlign: 'center',
-    color: theme.palette.text.primary,
-    borderRadius: '16px',
-    boxShadow: '0 10px 30px rgba(0, 0, 0, 0.05), 0 1px 8px rgba(0, 0, 0, 0.06)',
-    height: '100%',
-    transition: 'transform 0.3s ease, box-shadow 0.3s ease',
-    overflow: 'hidden',
-    '&:hover': {
-        transform: 'translateY(-8px)',
-        boxShadow: '0 20px 40px rgba(0, 0, 0, 0.08), 0 2px 12px rgba(0, 0, 0, 0.08)',
-    }
-}));
-
-interface Project {
-    id: string;
-    name: string;
-    created_at: string;
-    platforms: string[];
-}
-
-interface ProjectCardProps {
-    project: Project;
-    index: number;
-}
+import { useNavigate } from "react-router";
+import { useEffect, useState } from "react";
+import { authenticatedFetch } from "../utils/authentication";
+import { backendURL } from "../utils/defaults";
 
 const ProjectCard: React.FC<ProjectCardProps> = ({ project, index }) => {
     const navigate = useNavigate();
+    const [imageUrl, setImageUrl] = useState<string | null>(null);
+
+    useEffect(() => {
+        authenticatedFetch(backendURL + `/projects/${project.id}/getimage`)
+            .then(res => {
+                if (!res.ok) throw new Error("Image fetch failed");
+                return res.blob();
+            })
+            .then(blob => {
+                setImageUrl(URL.createObjectURL(blob));
+            })
+            .catch(console.error);
+    }, []);
 
     return (
         <Grid
@@ -50,10 +28,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, index }) => {
             sx={{
                 transition: 'opacity 0.3s ease',
                 animation: `fadeIn 0.5s ease ${index * 0.1}s forwards`,
-                opacity: 0,
-                xs: 4,
-                sm: 4,
-                md: 4,
+                opacity: 0, xs: 4, sm: 4, md: 4,
             }}
         >
             <Item onClick={() => navigate(`/projects/${project.id}`)} sx={{ cursor: 'pointer' }}>
@@ -67,7 +42,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, index }) => {
                     }}
                 >
                     <ProjectImage
-                        src="/Mock_App.PNG"
+                        src={imageUrl ?? "/Mock_App.PNG"}
                         alt={`Project ${index + 1}`}
                         sx={{
                             width: '100%',
@@ -108,3 +83,39 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, index }) => {
 };
 
 export default ProjectCard;
+
+
+const ProjectImage = styled('img')({
+    width: '100%',
+    height: '100%',
+    objectFit: 'cover',
+    borderRadius: '12px',
+    transition: 'transform 0.5s ease',
+});
+
+const Item = styled(Paper)(({ theme }) => ({
+    padding: theme.spacing(3),
+    textAlign: 'center',
+    color: theme.palette.text.primary,
+    borderRadius: '16px',
+    boxShadow: '0 10px 30px rgba(0, 0, 0, 0.05), 0 1px 8px rgba(0, 0, 0, 0.06)',
+    height: '100%',
+    transition: 'transform 0.3s ease, box-shadow 0.3s ease',
+    overflow: 'hidden',
+    '&:hover': {
+        transform: 'translateY(-8px)',
+        boxShadow: '0 20px 40px rgba(0, 0, 0, 0.08), 0 2px 12px rgba(0, 0, 0, 0.08)',
+    }
+}));
+
+interface Project {
+    id: string;
+    name: string;
+    created_at: string;
+    platforms: string[];
+}
+
+interface ProjectCardProps {
+    project: Project;
+    index: number;
+}
