@@ -14,8 +14,6 @@ import { useEffect, useState } from 'react';
 import { Project } from '../models/Project';
 import { backendURL } from '../utils/defaults';
 import { authenticatedFetch } from '../utils/authentication';
-import PlatformIcons from './PlatformIcons';
-import { Typography } from '@mui/material';
 
 const Avatar = styled(MuiAvatar)(({ theme }) => ({
   width: 28,
