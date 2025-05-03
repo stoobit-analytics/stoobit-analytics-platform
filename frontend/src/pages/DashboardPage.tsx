@@ -1,14 +1,41 @@
 import * as React from 'react';
 
 import { useNavigate, useParams } from "react-router";
-import { Stack } from '@mui/material';
+import { Box, Stack, Typography } from '@mui/material';
 import { LineChart, BarChart, PieChart, ScatterChart } from '@mui/x-charts';
+import { useEffect, useState } from 'react';
+import { authenticatedFetch } from '../utils/authentication';
+import { backendURL } from '../utils/defaults';
+import DialogCreateElementDashboard from '../components/DialogCreateElementDashboard';
 
 const DashboardPage: React.FC = () => {
     const navigate = useNavigate();
     const { dashboardid } = useParams();
+    const [dashboards, setDashboards] = useState({});
+    const [dialog, setDialog] = useState(false);
+    
 
-    return <Stack spacing={4} width="100%">
+    useEffect(() => {
+        authenticatedFetch(backendURL + "/getdashboards/"+dashboardid,
+            {
+                method: "GET",
+            }
+        ).then(res => {
+            if(res.status === 401) {
+                navigate("/signin");
+            } else if(res.status != 200) {
+                throw new Error("Problem with fetching dashboards");
+            }
+            return res.json()
+        }
+        ).then(data => {
+            setDashboards(data);
+        });
+    }, []);
+
+    return (
+    <>
+    <Stack spacing={4} width="100%">
         <BarChart
             xAxis={[{ scaleType: 'band', data: ['group A', 'group B', 'group C'] }]}
             series={[{ data: [4, 3, 5] }, { data: [1, 6, 3] }, { data: [2, 5, 6] }]}
@@ -49,7 +76,40 @@ const DashboardPage: React.FC = () => {
                 },
             ]}
         />
-    </Stack>;
+    </Stack>
+    {dialog && <DialogCreateElementDashboard error={false} creating={false} open={dialog} onClose={() => {
+            setDialog(false);
+          }} handleSubmit={() => {}} />}
+    <Box
+            sx={{
+              p: 3,
+              gap: 3,
+              position: 'fixed',
+              bottom: 32,
+              right: 56,
+              background: 'primary.main',
+              borderRadius: '50%',
+              width: 56,
+              height: 56,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)',
+              transition: 'transform 0.2s ease, background-color 0.2s ease',
+              '&:hover': {
+                transform: 'scale(1.1)',
+                background: 'primary.dark',
+              }
+            }}
+            onClick={() => {setDialog(true)}}
+    
+    
+          >
+            <Typography variant="h4" fontWeight='600' sx={{ color: 'black', mb: 0.5 }}>+</Typography>
+          </Box>
+          </>
+    );
 }
 
 export default DashboardPage;
