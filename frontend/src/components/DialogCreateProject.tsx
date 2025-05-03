@@ -128,7 +128,7 @@ export default function DialogCreateProject({
             </Typography>
             <SATextField inputRef={input => input && input.focus()} disabled={creating} onChange={(e) => setName(e.target.value)} sx={{paddingTop: "15px", alignContent: "center"}} value={name}/>
             <Typography variant="body2" color="text.secondary" sx={{paddingTop: "15px"}}>
-              Please enter a name.
+              Please select the platforms supported.
             </Typography>
             <FormControl sx={{ m: 1, width: 300 }}>
         <InputLabel id="demo-multiple-checkbox-label">Platforms</InputLabel>
