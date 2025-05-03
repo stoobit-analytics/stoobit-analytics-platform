@@ -125,9 +125,13 @@ const ProjectsPage: React.FC = () => {
     const formData = new FormData();
     formData.append("image", file);
 
-    console.log(id)
-
-    "/projects/{id}/setimage"
+    authenticatedFetch(backendURL + `/projects/${id}/setimage`, {
+      method: "POST",
+      body: formData,
+    })
+      .then((response) => {
+        console.log(response);
+      })
   }
 
   return (
