@@ -6,7 +6,6 @@ import { Box, Button, Card, Stack, Typography } from "@mui/material";
 import { useNavigate, useParams } from "react-router";
 import NavigationBar from "../components/NavigationBar";
 import DialogDeleteProject from "../components/DialogDeleteProject";
-import {Project } from "../models/Project";
 
 const ProjectSettingsPage: React.FC = () => {
     const navigate = useNavigate();

@@ -117,7 +117,7 @@ const ProjectsPage: React.FC = () => {
         return response.json();
       })
 
-
+"/projects/{id}/setimage"
   }
 
   return (
