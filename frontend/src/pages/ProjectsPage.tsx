@@ -102,22 +102,32 @@ const ProjectsPage: React.FC = () => {
         image: ""
       })
     })
-      .then(response => {
+      .then(async (response) => {
         setCreating(false);
+
         if (response.status === 401) {
           navigate("/signin");
-          throw new Error("unauthorized");
-        } else if (response.status != 200) {
-          setErr(true);
-          throw new Error("Error while trying to create project")
-        } else {
-          setDialog(false);
+          throw new Error("Unauthorized");
         }
 
-        return response.json();
-      })
+        if (!response.ok) {
+          setErr(true);
+          throw new Error("Failed to create project");
+        }
 
-"/projects/{id}/setimage"
+        const data = await response.json();
+        setDialog(false);
+        uploadImage(data.id, file);
+      })
+  }
+
+  function uploadImage(id: String, file: File) {
+    const formData = new FormData();
+    formData.append("image", file);
+
+    console.log(id)
+
+    "/projects/{id}/setimage"
   }
 
   return (
