@@ -23,7 +23,7 @@ func getImage(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
 	}
 
 	// Load Image
-	imagePath := filepath.Join("../../images", imageFilename)
+	imagePath := filepath.Join("/app/images", imageFilename)
 	file, err := os.Open(imagePath)
 
 	if err != nil {

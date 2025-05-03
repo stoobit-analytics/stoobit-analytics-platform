@@ -22,6 +22,8 @@ services:
     restart: always
     networks:
       - stoobit-network
+    volumes:
+      - /home/stoobit-analytics/images:/app/images
 
 networks:
   stoobit-network:

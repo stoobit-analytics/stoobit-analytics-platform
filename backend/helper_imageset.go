@@ -41,7 +41,7 @@ func setImage(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
 	}
 
 	// Store Image
-	dst, err := os.Create("../../images/" + fileName)
+	dst, err := os.Create("/app/images/" + fileName)
 	if err != nil {
 		w.WriteHeader(http.StatusInternalServerError)
 		return
