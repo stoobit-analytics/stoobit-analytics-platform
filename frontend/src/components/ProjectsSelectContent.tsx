@@ -15,6 +15,7 @@ import { Project } from '../models/Project';
 import { backendURL } from '../utils/defaults';
 import { authenticatedFetch } from '../utils/authentication';
 import PlatformIcons from './PlatformIcons';
+import { Typography } from '@mui/material';
 
 const Avatar = styled(MuiAvatar)(({ theme }) => ({
   width: 28,
@@ -106,7 +107,7 @@ export default function SelectContent() {
               <WidgetsRoundedIcon sx={{ fontSize: '1rem' }} />
             </Avatar>
           </ListItemAvatar>
-          <ListItemText primary={project.name} secondary={<PlatformIcons platforms={project.platforms} />} />
+          <ListItemText primary={project.name} secondary={project.platforms?.join(', ')} />
         </MenuItem>
       ))}
 
