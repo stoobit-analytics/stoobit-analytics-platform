@@ -9,6 +9,7 @@ import NavigationBar from "../components/NavigationBar";
 import ProjectCard from "../components/ProjectCard";
 import { Project } from "../models/Project";
 import NoProjectsPlaceholder from "../components/NoProjectsPlaceholder";
+import LoadingOverlay from "../components/LoadingOverlay";
 
 const ProjectsPage: React.FC = () => {
   const navigate = useNavigate();
@@ -91,17 +92,7 @@ const ProjectsPage: React.FC = () => {
 
   return (
     <div>
-      {loading ? <Box
-        sx={{
-          height: '100vh',
-          width: '100vw',
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-        }}
-      >
-        <CircularProgress />
-      </Box> : <Box sx={{ height: "80vh", display: "flex", flexDirection: "column", p: 3 }}>
+      {loading ? <LoadingOverlay /> : <Box sx={{ height: "80vh", display: "flex", flexDirection: "column", p: 3 }}>
         <NavigationBar />
 
         <Container maxWidth="lg" sx={{ pt: 4, paddingTop: 13, paddingBottom: 3 }} >
