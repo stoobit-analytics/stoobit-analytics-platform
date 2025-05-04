@@ -14,7 +14,7 @@ import LoadingOverlay from "../components/LoadingOverlay";
 const ProjectsPage: React.FC = () => {
   const navigate = useNavigate();
 
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const [dialog, setDialog] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -22,8 +22,6 @@ const ProjectsPage: React.FC = () => {
   const [projects, setProjects] = useState<Project[]>([]);
 
   useEffect(() => {
-    setLoading(true);
-
     authenticatedFetch(backendURL + "/projects", {
       method: "GET"
     })

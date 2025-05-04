@@ -3,9 +3,11 @@ import Sidebar from "../components/ProjectsSidebar";
 import { alpha, Box, Stack, Typography } from "@mui/material";
 import DashboardUndefinedPage from "./DashboardUndefinedPage";
 import DashboardPage from "./DashboardPage";
+import { useState } from "react";
 
 const ProjectPage: React.FC = () => {
     const { dashboardid } = useParams();
+    const [loading, setLoading] = useState(false);
 
     return <Box sx={{ display: 'flex' }}>
         <Sidebar />
