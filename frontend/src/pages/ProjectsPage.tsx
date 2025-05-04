@@ -44,7 +44,7 @@ const ProjectsPage: React.FC = () => {
           setProjects(data);
         }
       })
-  }, [creating]);
+  }, []);
 
   function handleCreateProjectSubmit(enteredname: string, platforms: string[], file: File): void {
     setCreating(true);
@@ -70,7 +70,8 @@ const ProjectsPage: React.FC = () => {
         }
 
         const data = await response.json();
-        setDialog(false);
+
+        navigate(`/projects/${data.id}`);
         uploadImage(data.id, file);
       })
   }
