@@ -1,4 +1,4 @@
-import { Box, Paper, Stack, Typography } from "@mui/material";
+import { Box, Paper, Skeleton, Stack, Typography } from "@mui/material";
 import { Android as AndroidIcon, Apple as AppleIcon, Web as WebIcon } from "@mui/icons-material";
 import { Grid, styled } from "@mui/system";
 import { useNavigate } from "react-router";
@@ -41,15 +41,19 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, index }) => {
                         mb: 2
                     }}
                 >
-                    <ProjectImage
-                        src={imageUrl ?? "/Mock_App.PNG"}
-                        alt={`Project ${index + 1}`}
-                        sx={{
-                            width: '100%',
-                            height: '200px',
-                            objectFit: 'cover'
-                        }}
-                    />
+                    {!imageUrl ? (
+                        <Skeleton variant="rectangular" width={200} height={200} />
+                    ) : (
+                        <ProjectImage
+                            src={imageUrl}
+                            alt={`Project ${index + 1}`}
+                            sx={{
+                                width: '200px',
+                                height: '200px',
+                                objectFit: 'cover'
+                            }}
+                        />
+                    )}
                 </Box>
                 <Typography
                     variant="subtitle1"
