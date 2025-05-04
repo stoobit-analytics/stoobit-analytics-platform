@@ -8,6 +8,7 @@ import DialogCreateProject from "../components/DialogCreateProject";
 import NavigationBar from "../components/NavigationBar";
 import ProjectCard from "../components/ProjectCard";
 import { Project } from "../models/Project";
+import NoProjectsPlaceholder from "../components/NoProjectsPlaceholder";
 
 const ProjectsPage: React.FC = () => {
   const { projectid } = useParams();
@@ -39,7 +40,7 @@ const ProjectsPage: React.FC = () => {
       })
       .then(data => {
         setLoading(false);
-        
+
         if (data != null) {
           setProjects(data);
         }
@@ -94,17 +95,9 @@ const ProjectsPage: React.FC = () => {
         <NavigationBar />
 
         <Container maxWidth="lg" sx={{ pt: 4, paddingTop: 13, paddingBottom: 3 }} >
-          {projectid && (
-            <Typography
-              variant="h5"
-              sx={{
-                mb: 4,
-                fontWeight: 600,
-                textAlign: 'center'
-              }}
-            >
-              ID: {projectid}
-            </Typography>
+
+          {(!projects || projects.length === 0) && (
+            <NoProjectsPlaceholder />
           )}
 
           <Box sx={{ py: 2 }}>
@@ -115,8 +108,8 @@ const ProjectsPage: React.FC = () => {
               justifyContent={"center"}
               sx={{ animationDuration: '1s' }}
             >
-              {projects.map((project, index) => (
-                <ProjectCard project={project} index={index} />
+              {projects && projects.map((project, index) => (
+                <ProjectCard project={project} index={index} key={index} />
               ))}
             </Grid>
           </Box>
