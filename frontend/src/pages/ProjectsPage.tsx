@@ -9,11 +9,12 @@ import NavigationBar from "../components/NavigationBar";
 import ProjectCard from "../components/ProjectCard";
 import { Project } from "../models/Project";
 import NoProjectsPlaceholder from "../components/NoProjectsPlaceholder";
+import LoadingOverlay from "../components/LoadingOverlay";
 
 const ProjectsPage: React.FC = () => {
   const navigate = useNavigate();
 
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const [dialog, setDialog] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -21,8 +22,6 @@ const ProjectsPage: React.FC = () => {
   const [projects, setProjects] = useState<Project[]>([]);
 
   useEffect(() => {
-    setLoading(true);
-
     authenticatedFetch(backendURL + "/projects", {
       method: "GET"
     })
@@ -44,7 +43,7 @@ const ProjectsPage: React.FC = () => {
           setProjects(data);
         }
       })
-  }, [creating]);
+  }, []);
 
   function handleCreateProjectSubmit(enteredname: string, platforms: string[], file: File): void {
     setCreating(true);
@@ -70,7 +69,8 @@ const ProjectsPage: React.FC = () => {
         }
 
         const data = await response.json();
-        setDialog(false);
+
+        navigate(`/projects/${data.id}`);
         uploadImage(data.id, file);
       })
   }
@@ -90,17 +90,7 @@ const ProjectsPage: React.FC = () => {
 
   return (
     <div>
-      {loading ? <Box
-        sx={{
-          height: '100vh',
-          width: '100vw',
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-        }}
-      >
-        <CircularProgress />
-      </Box> : <Box sx={{ height: "80vh", display: "flex", flexDirection: "column", p: 3 }}>
+      {loading ? <LoadingOverlay /> : <Box sx={{ height: "80vh", display: "flex", flexDirection: "column", p: 3 }}>
         <NavigationBar />
 
         <Container maxWidth="lg" sx={{ pt: 4, paddingTop: 13, paddingBottom: 3 }} >

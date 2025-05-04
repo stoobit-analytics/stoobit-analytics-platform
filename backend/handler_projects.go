@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
 
 	"github.com/gorilla/mux"
 )
@@ -70,11 +71,14 @@ func removeProject(db *sql.DB, w http.ResponseWriter, r *http.Request, user stri
 
 	fmt.Println("Deleting project with ID:", id)
 
-	deleted, err := deleteProject(db, id)
+	deleted, image, err := deleteProject(db, id)
 	if err != nil {
 		http.Error(w, fmt.Sprintf("Error deleting project: %v", err), http.StatusInternalServerError)
 		return
 	}
+
+	imagePath := "/app/images/" + image
+	_ = os.Remove(imagePath)
 
 	if deleted {
 		w.WriteHeader(http.StatusOK)

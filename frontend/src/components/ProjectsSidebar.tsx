@@ -10,40 +10,16 @@ import SelectContent from './ProjectsSelectContent';
 import MenuContent from './ProjectsMenuContent';
 import OptionsMenu from './ProjectsOptionsMenu';
 import theme from '../theme';
-import { useEffect, useState } from 'react';
-import { authenticatedFetch } from '../utils/authentication';
 import { useNavigate } from 'react-router';
-import { backendURL } from '../utils/defaults';
+import { UserFields } from '../models/User';
 
-type UserFields = "name" | "email";
 
-export default function Sidebar() {
+type SidebarProps = {
+    user: Record<UserFields, string>;
+};
+
+export default function Sidebar({ user }: SidebarProps) {
     let navigate = useNavigate();
-    const [user, setUser] = useState<Record<UserFields, string>>({
-        name: "",
-        email: "",
-    });
-
-    useEffect(() => {
-        authenticatedFetch(backendURL + "/userdata")
-            .then(response => {
-                if (response.status === 401) {
-                    throw new Error("unauthorized");
-                }
-                return response.json();
-            })
-            .then(data => {
-                setUser({
-                    name: data.name,
-                    email: data.email,
-                });
-            })
-            .catch(error => {
-                if (error.message === "unauthorized") {
-                    navigate("/signin");
-                }
-            });
-    }, []);
 
     return (
         <Drawer
