@@ -1,4 +1,4 @@
-import { Grid, Typography, Container, Box, } from "@mui/material";
+import { Grid, Typography, Container, Box, CircularProgress, } from "@mui/material";
 import { Global } from '@emotion/react';
 import { useParams, useNavigate } from "react-router";
 import React, { useEffect, useState } from "react";
@@ -11,7 +11,6 @@ import { Project } from "../models/Project";
 import NoProjectsPlaceholder from "../components/NoProjectsPlaceholder";
 
 const ProjectsPage: React.FC = () => {
-  const { projectid } = useParams();
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(false);
@@ -91,7 +90,17 @@ const ProjectsPage: React.FC = () => {
 
   return (
     <div>
-      {loading ? <div></div> : <Box sx={{ height: "80vh", display: "flex", flexDirection: "column", p: 3 }}>
+      {loading ? <Box
+        sx={{
+          height: '100vh',
+          width: '100vw',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}
+      >
+        <CircularProgress />
+      </Box> : <Box sx={{ height: "80vh", display: "flex", flexDirection: "column", p: 3 }}>
         <NavigationBar />
 
         <Container maxWidth="lg" sx={{ pt: 4, paddingTop: 13, paddingBottom: 3 }} >
