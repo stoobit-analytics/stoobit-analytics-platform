@@ -3,11 +3,11 @@ package main
 import (
 	"database/sql"
 	"fmt"
-	"io"
+	"image"
 	"net/http"
-	"os"
 	"path/filepath"
 
+	"github.com/disintegration/imaging"
 	"github.com/google/uuid"
 	"github.com/gorilla/mux"
 )
@@ -28,9 +28,24 @@ func setImage(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
 	defer file.Close()
 
 	ext := filepath.Ext(handler.Filename)
-
 	imageID := uuid.New().String()
 	fileName := fmt.Sprintf("%s%s", imageID, ext)
+
+	// Store resized Image
+	srcImage, _, err := image.Decode(file)
+	if err != nil {
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+
+	resizedImage := imaging.Resize(srcImage, 360, 360, imaging.Lanczos)
+
+	outputPath := "/app/images/" + fileName
+	err = imaging.Save(resizedImage, outputPath)
+	if err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
 
 	// Store Image ID
 	query := `UPDATE projects SET image = $1 WHERE id = $2`
@@ -40,16 +55,5 @@ func setImage(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
 		return
 	}
 
-	// Store Image
-	dst, err := os.Create("/app/images/" + fileName)
-	if err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
-		return
-	}
-
-	defer dst.Close()
-	io.Copy(dst, file)
-
-	// Write Response
 	w.WriteHeader(http.StatusOK)
 }
