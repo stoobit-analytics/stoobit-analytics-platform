@@ -34,13 +34,22 @@ func createProject(db *sql.DB, name string, userid string, image string, platfor
 	return id, nil
 }
 
-func deleteProject(db *sql.DB, id string) (bool, error) {
-	query := "DELETE FROM PROJECTS WHERE id = $1"
-	err := db.QueryRow(query, id).Err()
+func deleteProject(db *sql.DB, id string) (bool, string, error) {
+	var image string
+
+	selectQuery := "SELECT image FROM projects WHERE id = $1"
+	err := db.QueryRow(selectQuery, id).Scan(&image)
 	if err != nil {
-		return false, err
+		return false, "", err
 	}
-	return true, nil
+
+	query := "DELETE FROM PROJECTS WHERE id = $1"
+	err = db.QueryRow(query, id).Err()
+	if err != nil {
+		return false, "", err
+	}
+
+	return true, image, nil
 }
 
 func getProjects(db *sql.DB, useremail string) ([]Project, error) {
