@@ -195,7 +195,7 @@ export default function DialogCreateProject({
               </Box>
             ) : (
               <Button
-                disabled={name.length === 0 || platformNames.length === 0}
+                disabled={name.length === 0 || platformNames.length === 0 || file === null}
                 type="submit"
                 variant="contained"
                 disableElevation
