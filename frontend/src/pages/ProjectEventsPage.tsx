@@ -12,6 +12,7 @@ import { Event } from "../models/Event";
 import React from "react";
 import PropsGrid from "../components/PropsGrid";
 import NoEventsPlaceholder from "../components/NoEventsPlaceholder";
+import LoadingOverlay from "../components/LoadingOverlay";
 
 const ProjectEventsPage: React.FC = () => {
     const navigate = useNavigate();
@@ -22,6 +23,7 @@ const ProjectEventsPage: React.FC = () => {
         setExpandedRow(expandedRow === rowIndex ? null : rowIndex);
     };
 
+    const [loading, setLoading] = useState(true);
     const [events, setEvents] = useState<Event[]>([])
 
     useEffect(() => {
@@ -34,6 +36,7 @@ const ProjectEventsPage: React.FC = () => {
             })
             .then(data => {
                 setEvents(data);
+                setLoading(false);
             })
             .catch(_ => {
                 navigate("/signin");
@@ -43,6 +46,7 @@ const ProjectEventsPage: React.FC = () => {
     return (
         <div>
             <NavigationBar />
+            {loading && <LoadingOverlay />}
             {events ? <Stack
                 direction="column"
                 alignItems="center"

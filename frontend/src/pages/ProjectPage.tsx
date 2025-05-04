@@ -33,9 +33,7 @@ const ProjectPage: React.FC = () => {
                     email: data.email,
                 });
 
-                setTimeout(() => {
-                    setLoading(false);
-                }, 3000);
+                setLoading(false);
             })
             .catch(error => {
                 if (error.message === "unauthorized") {
