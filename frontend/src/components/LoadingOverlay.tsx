@@ -4,11 +4,16 @@ export default function LoadingOverlay() {
   return (
     <Box
       sx={{
-        height: '100vh',
+        position: 'fixed',
+        top: 0,
+        left: 0,
         width: '100vw',
+        height: '100vh',
+        bgcolor: 'rgba(255, 255, 255, 1)',
+        zIndex: 1300, 
         display: 'flex',
-        justifyContent: 'center',
         alignItems: 'center',
+        justifyContent: 'center',
       }}
     >
       <CircularProgress />
