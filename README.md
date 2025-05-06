@@ -9,7 +9,7 @@ sudo docker compose stop && sudo docker compose up --build  -d
 ```
 
 Log into Database:
-```
+```shell
 sudo psql -h localhost -U postgres -d analytics
 ```
 
