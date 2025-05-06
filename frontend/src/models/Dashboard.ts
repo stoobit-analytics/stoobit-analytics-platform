@@ -1,6 +1,9 @@
+import { Widget } from "./Widget";
+
 export type Dashboard = {
-    name: string
-    widgets: string
-    id: string
-    project_id: string
-}
+    name: string;
+    id: string;
+    project_id: string;
+    
+    widgets: Widget[][];
+};
