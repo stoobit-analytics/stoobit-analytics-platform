@@ -2,6 +2,8 @@ package main
 
 import (
 	"database/sql"
+	"encoding/json"
+	"fmt"
 	"sort"
 
 	"github.com/google/uuid"
@@ -9,10 +11,14 @@ import (
 
 func createDashboard(db *sql.DB, dashboard Dashboard) (string, error) {
 	query := "INSERT INTO dashboards(id, project_id, name, widgets) VALUES($1, $2, $3, $4)"
+
 	id := uuid.New().String()
+	widgets, _ := json.Marshal([][]Widget{})
+
 	if _, err := db.Exec(
-		query, id, dashboard.ProjectId, dashboard.Name, [][]Widget{},
+		query, id, dashboard.ProjectId, dashboard.Name, widgets,
 	); err != nil {
+		fmt.Println(err)
 		return "", err
 	}
 	return id, nil
@@ -64,9 +70,14 @@ func getDashboards(db *sql.DB, projectid string, user string) ([]Dashboard, erro
 
 	for rows.Next() {
 		var dashboard Dashboard
-		if err := rows.Scan(&dashboard.Id, &dashboard.Name, &dashboard.ProjectId, &dashboard.Widgets); err != nil {
+		var widgetsJSON []byte
+
+		if err := rows.Scan(&dashboard.Id, &dashboard.Name, &dashboard.ProjectId, &widgetsJSON); err != nil {
+			fmt.Println(err)
 			return dashboards, err
 		}
+
+		json.Unmarshal(widgetsJSON, &dashboard.Widgets)
 		dashboards = append(dashboards, dashboard)
 	}
 	if err = rows.Err(); err != nil {
