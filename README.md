@@ -1,4 +1,4 @@
-### Support
+## Support
 **Database**
   - [Database Schemes](https://github.com/stoobit-analytics/stoobit-analytics-platform/blob/main/DATABASE%20SCHEMES.md)
 
