@@ -75,3 +75,4 @@ Hat ein User sich mehrmals registriert und angemeldet, so werden alle Events in 
 ```
 
 ## Line Chart
+### Version 1
