@@ -41,7 +41,7 @@ Fügt man den Filtern folgenden Eintrag hinzu, so werden genau drei Sektoren, n�
   "values" : [
     "München", "Berlin", "Hamburg"
   ]
-    }
+}
 ```
 
 ### Version 3
