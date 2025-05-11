@@ -4,7 +4,7 @@
 
 ## Pie Chart
 ### Version 1
-Ein Kreisdiagramm, das die Events `„Sign In“` und `„Register“` anzeigt, gefiltert nach dem Betriebssystem `„Android“` und heruntergebrochen auf alle Städte (Stadt ist eine Default Property; für jede Stadt ein Sektor des Diagramms). 
+Ein Kreisdiagramm, das die Events `„Sign In“` und `„Register“` anzeigt, gefiltert nach dem Betriebssystem `„Android“` und heruntergebrochen auf alle Städte (`city` ist eine Default Property; für jede Stadt ein Sektor des Diagramms). 
 Hat ein User sich mehrmals registriert und angemeldet, so werden alle Events in das Diagramm miteinbezogen (`"uniqueUsers" : false`). Ersetzt man das `false` durch `true` so wird pro User nur ein Event miteinbezogen (auch wenn es sich um mehrere verschiedene Events handelt). 
 
 ```json
