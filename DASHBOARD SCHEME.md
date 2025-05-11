@@ -16,20 +16,21 @@ type Dashboard struct {
 Widget:
 ```go
 type Widget struct {
-	Type string `json:"type"` 
+	Type        string `json:"type"`
+	UniqueUsers bool   `json:"unique_users"`
 
-	Filters   []Tag `json:"filters"`
-	Breakdown Tag   `json:"breakdown"`
+	Breakdown string   `json:"breakdown"`
+	Filters   []Filter `json:"filters"`
 
 	StartTime time.Time `json:"start_time"`
 	EndTime   time.Time `json:"end_time"`
 }
 ```
 
-Tag:
+Filter:
 ```go
-type Tag struct {
-	Key   string `json:"key"`
+type Filter struct {
+	Key    string   `json:"key"`
 	Values []string `json:"values"`
 }
 ```
