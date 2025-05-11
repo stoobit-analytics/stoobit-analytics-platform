@@ -73,3 +73,5 @@ Hat ein User sich mehrmals registriert und angemeldet, so werden alle Events in 
   "uniqueUsers" : false
 }
 ```
+
+## Line Chart
