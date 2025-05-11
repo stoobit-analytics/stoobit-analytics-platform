@@ -39,7 +39,7 @@ Fügt man den Filtern folgenden Eintrag hinzu, so werden genau drei Sektoren, n�
 {
   "key" : "city",
   "values" : [
-    "München", "Berlin" und "Hamburg"
+    "München", "Berlin", "Hamburg"
   ]
     }
 ```
