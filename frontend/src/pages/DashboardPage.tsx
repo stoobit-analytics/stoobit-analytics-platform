@@ -18,6 +18,7 @@ const example: Widget[][] = [
             unique_users: true,
             breakdown: "country",
             filters: [],
+            group: {key: "os", values: ["iOS", "Android"]},
             start_time: "2025-05-01T00:00:00Z",
             end_time: "2025-05-07T23:59:59Z"
         },
@@ -26,6 +27,7 @@ const example: Widget[][] = [
             unique_users: false,
             breakdown: "city",
             filters: [{ key: "os", values: ["iOS", "Android"] }],
+            group: {key: "os", values: ["iOS", "Android"]},
             start_time: "2025-04-01T00:00:00Z",
             end_time: "2025-04-30T23:59:59Z"
         },
@@ -34,6 +36,7 @@ const example: Widget[][] = [
             unique_users: true,
             breakdown: "gender",
             filters: [{ key: "age", values: ["18-24", "25-34"] }],
+            group: {key: "os", values: ["iOS", "Android"]},
             start_time: "2025-05-01T00:00:00Z",
             end_time: "2025-05-10T23:59:59Z"
         },
@@ -44,6 +47,7 @@ const example: Widget[][] = [
             unique_users: false,
             breakdown: "device",
             filters: [],
+            group: {key: "os", values: ["iOS", "Android"]},
             start_time: "2025-03-01T00:00:00Z",
             end_time: "2025-03-31T23:59:59Z"
         }
@@ -54,6 +58,7 @@ const example: Widget[][] = [
             unique_users: false,
             breakdown: "device",
             filters: [],
+            group: {key: "os", values: ["iOS", "Android"]},
             start_time: "2025-03-01T00:00:00Z",
             end_time: "2025-03-31T23:59:59Z"
         },
@@ -62,6 +67,7 @@ const example: Widget[][] = [
             unique_users: false,
             breakdown: "device",
             filters: [],
+            group: {key: "os", values: ["iOS", "Android"]},
             start_time: "2025-03-01T00:00:00Z",
             end_time: "2025-03-31T23:59:59Z"
         }

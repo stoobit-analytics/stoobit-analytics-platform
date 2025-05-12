@@ -3,13 +3,14 @@ export type Widget = {
     unique_users: boolean;
 
     breakdown: string;
-    filters: Filter[];
+    group: Tag;
+    filters: Tag[];
 
     start_time: string;
     end_time: string;
 };
 
-export type Filter = {
+export type Tag = {
     key: string;
     values: string[];
 };

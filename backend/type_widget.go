@@ -6,14 +6,15 @@ type Widget struct {
 	Type        string `json:"type"`
 	UniqueUsers bool   `json:"unique_users"`
 
-	Breakdown string   `json:"breakdown"`
-	Filters   []Filter `json:"filters"`
+	Breakdown string `json:"breakdown"`
+	Group     Tag    `json:"group"`
+	Filters   []Tag  `json:"filters"`
 
 	StartTime time.Time `json:"start_time"`
 	EndTime   time.Time `json:"end_time"`
 }
 
-type Filter struct {
+type Tag struct {
 	Key    string   `json:"key"`
 	Values []string `json:"values"`
 }
