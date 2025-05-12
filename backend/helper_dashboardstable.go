@@ -47,7 +47,7 @@ func validDashboardId(db *sql.DB, dashboard_id string, user string) (bool, error
 
 func getDashboards(db *sql.DB, projectid string, user string) ([]Dashboard, error) {
 	query := `
-	SELECT id, name, project_id, widgets
+	SELECT id, name, project_id
 	FROM dashboards
 	WHERE project_id = $1
   	AND $2 IN
@@ -70,14 +70,11 @@ func getDashboards(db *sql.DB, projectid string, user string) ([]Dashboard, erro
 
 	for rows.Next() {
 		var dashboard Dashboard
-		var widgetsJSON []byte
-
-		if err := rows.Scan(&dashboard.Id, &dashboard.Name, &dashboard.ProjectId, &widgetsJSON); err != nil {
+		if err := rows.Scan(&dashboard.Id, &dashboard.Name, &dashboard.ProjectId); err != nil {
 			fmt.Println(err)
 			return dashboards, err
 		}
 
-		json.Unmarshal(widgetsJSON, &dashboard.Widgets)
 		dashboards = append(dashboards, dashboard)
 	}
 	if err = rows.Err(); err != nil {
