@@ -2,7 +2,7 @@ import { useNavigate, useParams } from "react-router";
 import Sidebar from "../components/ProjectsSidebar";
 import { Box, Stack } from "@mui/material";
 import DashboardUndefinedPage from "./DashboardUndefinedPage";
-import DashboardPage from "./DashboardPage";
+import { DashboardPage } from "./DashboardPage";
 import { useEffect, useState } from "react";
 import LoadingOverlay from "../components/LoadingOverlay";
 import { UserFields } from "../models/User";
