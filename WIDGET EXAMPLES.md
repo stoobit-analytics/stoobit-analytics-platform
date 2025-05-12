@@ -27,7 +27,7 @@ Hat ein User sich mehrmals registriert und angemeldet, so werden alle Events in 
     }
   ],
   "startTime" : "2025-05-03T21:22:21Z",
-  "type" : "piechart",
+  "type" : "pie",
   "uniqueUsers" : false
 }
 ```
@@ -69,7 +69,7 @@ Hat ein User sich mehrmals registriert und angemeldet, so werden alle Events in 
     }
   ],
   "startTime" : "2025-05-04T07:34:11Z",
-  "type" : "piechart",
+  "type" : "pie",
   "uniqueUsers" : false
 }
 ```
