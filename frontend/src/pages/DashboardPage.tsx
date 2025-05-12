@@ -13,7 +13,7 @@ import { WidgetContainer } from '../widgets/WidgetContainer';
 const example: Widget[][] = [
     [
         {
-            type: "bar_chart",
+            type: "bar",
             unique_users: true,
             breakdown: "country",
             filters: [],
@@ -21,7 +21,7 @@ const example: Widget[][] = [
             end_time: "2025-05-07T23:59:59Z"
         },
         {
-            type: "line_chart",
+            type: "line",
             unique_users: false,
             breakdown: "city",
             filters: [{ key: "os", values: ["iOS", "Android"] }],
@@ -29,7 +29,7 @@ const example: Widget[][] = [
             end_time: "2025-04-30T23:59:59Z"
         },
         {
-            type: "pie_chart",
+            type: "pie",
             unique_users: true,
             breakdown: "gender",
             filters: [{ key: "age", values: ["18-24", "25-34"] }],
@@ -39,7 +39,7 @@ const example: Widget[][] = [
     ],
     [
         {
-            type: "table",
+            type: "pie",
             unique_users: false,
             breakdown: "device",
             filters: [],
@@ -49,7 +49,7 @@ const example: Widget[][] = [
     ],
     [
         {
-            type: "table",
+            type: "bar",
             unique_users: false,
             breakdown: "device",
             filters: [],
@@ -57,7 +57,7 @@ const example: Widget[][] = [
             end_time: "2025-03-31T23:59:59Z"
         },
         {
-            type: "table",
+            type: "line",
             unique_users: false,
             breakdown: "device",
             filters: [],
