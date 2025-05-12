@@ -70,9 +70,8 @@ const example: Widget[][] = [
 const DashboardPage: React.FC = () => {
     const navigate = useNavigate();
     const { dashboardid } = useParams();
+    
     const [dashboards, setDashboards] = useState({});
-
-
     useEffect(() => {
         authenticatedFetch(backendURL + "/getdashboards/" + dashboardid,
             {
