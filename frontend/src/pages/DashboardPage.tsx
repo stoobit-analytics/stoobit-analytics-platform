@@ -5,10 +5,11 @@ import { useEffect, useState } from 'react';
 import { authenticatedFetch } from '../utils/authentication';
 import { backendURL } from '../utils/defaults';
 import { Widget } from '../models/Widget';
-import { Stack } from '@mui/material';
+import { Box, Button, Stack } from '@mui/material';
 
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import { WidgetContainer } from '../widgets/WidgetContainer';
+import theme from '../theme';
 
 const example: Widget[][] = [
     [
@@ -67,10 +68,11 @@ const example: Widget[][] = [
     ],
 ];
 
-const DashboardPage: React.FC = () => {
+export const widgetHeight = 300;
+export const DashboardPage: React.FC = () => {
     const navigate = useNavigate();
     const { dashboardid } = useParams();
-    
+
     const [dashboards, setDashboards] = useState({});
     useEffect(() => {
         authenticatedFetch(backendURL + "/getdashboards/" + dashboardid,
@@ -94,33 +96,45 @@ const DashboardPage: React.FC = () => {
     return (
         <Stack direction={"column"} spacing={gridSpacing} style={{
             width: "100%",
-            padding: 26
+            paddingTop: theme.spacing(gridSpacing * 2),
+            paddingLeft: theme.spacing(gridSpacing * 2),
+            paddingRight: theme.spacing(gridSpacing),
+            paddingBottom: theme.spacing(gridSpacing),
         }}>
             {example.map((row, rowIndex) => (
-                <Stack key={rowIndex} direction={"row"} spacing={gridSpacing}>
+                <Stack
+                    key={rowIndex}
+                    direction={"row"}
+                    spacing={gridSpacing}
+                    height={widgetHeight}
+                >
                     {
-                        /*
-                        <Box display="flex" justifyContent="center" alignItems="center">
-                            <AddRoundedIcon />
-                        </Box>
-                        */
+                        row.map((widget, index) => (
+                            <WidgetContainer key={index} widget={widget} />
+                        ))
                     }
 
-                    {row.map((widget, index) => (
-                        <WidgetContainer key={index} widget={widget} />
-                    ))}
+                    < Button style={{
+                        borderRadius: "8px",
+                        width: 30,
+                        height: "100%",
+                        minWidth: 30,
+                        padding: 0,
+                        alignSelf: "stretch",
+                    }}>
+                        <AddRoundedIcon />
+                    </Button>
                 </Stack>
-            ))}
-
-            {
-                /*
-                <Box display="flex" justifyContent="center" alignItems="center">
-                    <AddRoundedIcon />
-                </Box>
-                */
+            ))
             }
-        </Stack>
+
+            <Button style={{
+                borderRadius: "8px",
+                height: 30,
+                width: `calc(100% - ${30 + gridSpacing}pt)`,
+            }}>
+                <AddRoundedIcon />
+            </Button>
+        </Stack >
     );
 }
-
-export default DashboardPage;
