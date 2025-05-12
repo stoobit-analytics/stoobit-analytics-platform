@@ -1,29 +1,87 @@
 import * as React from 'react';
 
 import { useNavigate, useParams } from "react-router";
-import { Box, Stack, Typography } from '@mui/material';
-import { LineChart, BarChart, PieChart, ScatterChart } from '@mui/x-charts';
 import { useEffect, useState } from 'react';
 import { authenticatedFetch } from '../utils/authentication';
 import { backendURL } from '../utils/defaults';
-import DialogCreateElementDashboard from '../components/DialogCreateElementDashboard';
+import { Widget } from '../models/Widget';
+import { Stack } from '@mui/material';
+
+import AddRoundedIcon from '@mui/icons-material/AddRounded';
+import { WidgetContainer } from '../widgets/WidgetContainer';
+
+const example: Widget[][] = [
+    [
+        {
+            type: "bar",
+            unique_users: true,
+            breakdown: "country",
+            filters: [],
+            start_time: "2025-05-01T00:00:00Z",
+            end_time: "2025-05-07T23:59:59Z"
+        },
+        {
+            type: "line",
+            unique_users: false,
+            breakdown: "city",
+            filters: [{ key: "os", values: ["iOS", "Android"] }],
+            start_time: "2025-04-01T00:00:00Z",
+            end_time: "2025-04-30T23:59:59Z"
+        },
+        {
+            type: "pie",
+            unique_users: true,
+            breakdown: "gender",
+            filters: [{ key: "age", values: ["18-24", "25-34"] }],
+            start_time: "2025-05-01T00:00:00Z",
+            end_time: "2025-05-10T23:59:59Z"
+        },
+    ],
+    [
+        {
+            type: "pie",
+            unique_users: false,
+            breakdown: "device",
+            filters: [],
+            start_time: "2025-03-01T00:00:00Z",
+            end_time: "2025-03-31T23:59:59Z"
+        }
+    ],
+    [
+        {
+            type: "bar",
+            unique_users: false,
+            breakdown: "device",
+            filters: [],
+            start_time: "2025-03-01T00:00:00Z",
+            end_time: "2025-03-31T23:59:59Z"
+        },
+        {
+            type: "line",
+            unique_users: false,
+            breakdown: "device",
+            filters: [],
+            start_time: "2025-03-01T00:00:00Z",
+            end_time: "2025-03-31T23:59:59Z"
+        }
+    ],
+];
 
 const DashboardPage: React.FC = () => {
     const navigate = useNavigate();
     const { dashboardid } = useParams();
     const [dashboards, setDashboards] = useState({});
-    const [dialog, setDialog] = useState(false);
-    
+
 
     useEffect(() => {
-        authenticatedFetch(backendURL + "/getdashboards/"+dashboardid,
+        authenticatedFetch(backendURL + "/getdashboards/" + dashboardid,
             {
                 method: "GET",
             }
         ).then(res => {
-            if(res.status === 401) {
+            if (res.status === 401) {
                 navigate("/signin");
-            } else if(res.status != 200) {
+            } else if (res.status != 200) {
                 throw new Error("Problem with fetching dashboards");
             }
             return res.json()
@@ -33,225 +91,37 @@ const DashboardPage: React.FC = () => {
         });
     }, []);
 
+    const gridSpacing = 1.7;
     return (
-    <>
-    <Stack spacing={4} width="100%">
-        <BarChart
-            xAxis={[{ scaleType: 'band', data: ['group A', 'group B', 'group C'] }]}
-            series={[{ data: [4, 3, 5] }, { data: [1, 6, 3] }, { data: [2, 5, 6] }]}
-            height={300}
-        />
-        <LineChart
-            xAxis={[{ data: [1, 2, 3, 5, 8, 10] }]}
-            series={[
-                {
-                    data: [2, 5.5, 2, 8.5, 1.5, 5],
-                },
-            ]}
-            height={300}
-        />
-        <PieChart
-            series={[
-                {
-                    data: [
-                        { id: 0, value: 10, label: 'series A' },
-                        { id: 1, value: 15, label: 'series B' },
-                        { id: 2, value: 20, label: 'series C' },
-                    ],
-                },
-            ]}
-            height={300}
-            width={300}
-        />
-        <ScatterChart
-            height={300}
-            series={[
-                {
-                    label: 'Series A',
-                    data: data.map((v) => ({ x: v.x1, y: v.y1, id: v.id })),
-                },
-                {
-                    label: 'Series B',
-                    data: data.map((v) => ({ x: v.x1, y: v.y2, id: v.id })),
-                },
-            ]}
-        />
-    </Stack>
-    {dialog && <DialogCreateElementDashboard error={false} creating={false} open={dialog} onClose={() => {
-            setDialog(false);
-          }} handleSubmit={() => {}} />}
-    <Box
-            sx={{
-              p: 3,
-              gap: 3,
-              position: 'fixed',
-              bottom: 32,
-              right: 56,
-              background: 'primary.main',
-              borderRadius: '50%',
-              width: 56,
-              height: 56,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer',
-              boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)',
-              transition: 'transform 0.2s ease, background-color 0.2s ease',
-              '&:hover': {
-                transform: 'scale(1.1)',
-                background: 'primary.dark',
-              }
-            }}
-            onClick={() => {setDialog(true)}}
-    
-    
-          >
-            <Typography variant="h4" fontWeight='600' sx={{ color: 'black', mb: 0.5 }}>+</Typography>
-          </Box>
-          </>
+        <Stack direction={"column"} spacing={gridSpacing} style={{
+            width: "100%",
+            padding: 26
+        }}>
+            {example.map((row, rowIndex) => (
+                <Stack key={rowIndex} direction={"row"} spacing={gridSpacing}>
+                    {
+                        /*
+                        <Box display="flex" justifyContent="center" alignItems="center">
+                            <AddRoundedIcon />
+                        </Box>
+                        */
+                    }
+
+                    {row.map((widget, index) => (
+                        <WidgetContainer key={index} widget={widget} />
+                    ))}
+                </Stack>
+            ))}
+
+            {
+                /*
+                <Box display="flex" justifyContent="center" alignItems="center">
+                    <AddRoundedIcon />
+                </Box>
+                */
+            }
+        </Stack>
     );
 }
 
 export default DashboardPage;
-
-// Random Data
-export const data = [
-    {
-        id: 'data-0',
-        x1: 329.39,
-        y1: 443.28,
-        y2: 153.9,
-    },
-    {
-        id: 'data-1',
-        x1: 96.94,
-        y1: 110.5,
-        y2: 217.8,
-    },
-    {
-        id: 'data-2',
-        x1: 336.35,
-        y1: 175.23,
-        y2: 286.32,
-    },
-    {
-        id: 'data-3',
-        x1: 159.44,
-        y1: 195.97,
-        y2: 325.12,
-    },
-    {
-        id: 'data-4',
-        x1: 188.86,
-        y1: 351.77,
-        y2: 144.58,
-    },
-    {
-        id: 'data-5',
-        x1: 143.86,
-        y1: 43.253,
-        y2: 146.51,
-    },
-    {
-        id: 'data-6',
-        x1: 202.02,
-        y1: 376.34,
-        y2: 309.69,
-    },
-    {
-        id: 'data-7',
-        x1: 384.41,
-        y1: 31.514,
-        y2: 236.38,
-    },
-    {
-        id: 'data-8',
-        x1: 256.76,
-        y1: 231.31,
-        y2: 440.72,
-    },
-    {
-        id: 'data-9',
-        x1: 143.79,
-        y1: 108.04,
-        y2: 20.29,
-    },
-    {
-        id: 'data-10',
-        x1: 103.48,
-        y1: 321.77,
-        y2: 484.17,
-    },
-    {
-        id: 'data-11',
-        x1: 272.39,
-        y1: 120.18,
-        y2: 54.962,
-    },
-    {
-        id: 'data-12',
-        x1: 23.57,
-        y1: 366.2,
-        y2: 418.5,
-    },
-    {
-        id: 'data-13',
-        x1: 219.73,
-        y1: 451.45,
-        y2: 181.32,
-    },
-    {
-        id: 'data-14',
-        x1: 54.99,
-        y1: 294.8,
-        y2: 440.9,
-    },
-    {
-        id: 'data-15',
-        x1: 134.13,
-        y1: 121.83,
-        y2: 273.52,
-    },
-    {
-        id: 'data-16',
-        x1: 12.7,
-        y1: 287.7,
-        y2: 346.7,
-    },
-    {
-        id: 'data-17',
-        x1: 176.51,
-        y1: 134.06,
-        y2: 74.528,
-    },
-    {
-        id: 'data-18',
-        x1: 65.05,
-        y1: 104.5,
-        y2: 150.9,
-    },
-    {
-        id: 'data-19',
-        x1: 162.25,
-        y1: 413.07,
-        y2: 26.483,
-    },
-    {
-        id: 'data-20',
-        x1: 68.88,
-        y1: 74.68,
-        y2: 333.2,
-    },
-    {
-        id: 'data-21',
-        x1: 95.29,
-        y1: 360.6,
-        y2: 422.0,
-    },
-    {
-        id: 'data-22',
-        x1: 390.62,
-        y1: 330.72,
-        y2: 488.06,
-    },
-];

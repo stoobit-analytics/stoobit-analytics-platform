@@ -53,17 +53,7 @@ const ProjectPage: React.FC = () => {
                         overflow: 'auto',
                     })}
                 >
-                    <Stack
-                        spacing={2}
-                        sx={{
-                            alignItems: 'center',
-                            mx: 3,
-                            pb: 5,
-                            mt: { xs: 8, md: 0 },
-                        }}
-                    >
-                        {dashboardid === undefined ? <DashboardUndefinedPage /> : <DashboardPage />}
-                    </Stack>
+                    {dashboardid === undefined ? <DashboardUndefinedPage /> : <DashboardPage />}
                 </Box>
             </Box>
             {loading && <LoadingOverlay />}

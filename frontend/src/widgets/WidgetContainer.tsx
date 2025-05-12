@@ -1,0 +1,32 @@
+import { Box } from "@mui/material";
+import { Widget } from "../models/Widget";
+import { PieChartContainer } from "./PieChartContainer";
+import { BarChartContainer } from "./BarChartContainer";
+import { LineChartContainer } from "./LineChartContainer";
+
+type WidgetContainerProps = {
+    widget: Widget;
+    key: number;
+};
+
+export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key }) => {
+    return <Box
+        key={key}
+        style={{
+            border: "1px solid #ddd",
+            borderRadius: "8px",
+            width: "100%",
+            padding: 0
+        }}
+    >
+        {(() => {
+            if (widget.type === "line") {
+                return <LineChartContainer widget={widget}/>
+            } else if (widget.type === "bar") {
+                return <BarChartContainer widget={widget}/>
+            } else if (widget.type === "pie") {
+                return <PieChartContainer widget={widget}/>
+            }
+        })()}
+    </Box>;
+};

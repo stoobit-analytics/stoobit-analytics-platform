@@ -1,4 +1,4 @@
-import { Box, Typography } from "@mui/material";
+import { Box, Stack, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
 import { authenticatedFetch } from "../utils/authentication";
 import { backendURL } from "../utils/defaults";
@@ -26,21 +26,31 @@ const DashboardUndefinedPage: React.FC = () => {
             });
     }, [projectid]);
 
-    return <Box
+    return <Stack
+        spacing={2}
         sx={{
-            position: 'absolute',
-            top: '50%',
-            transform: 'translateY(-50%)',
-            textAlign: 'center',
+            alignItems: 'center',
+            mx: 3,
+            pb: 5,
+            mt: { xs: 8, md: 0 },
         }}
     >
-        <Box textAlign="center">
-            <Typography variant="h4">Welcome to {name}</Typography>
-            <Typography color="textSecondary">
-                Select a dashboard to get started.
-            </Typography>
-        </Box>
-    </Box >;
+        <Box
+            sx={{
+                position: 'absolute',
+                top: '50%',
+                transform: 'translateY(-50%)',
+                textAlign: 'center',
+            }}
+        >
+            <Box textAlign="center">
+                <Typography variant="h4">Welcome to {name}</Typography>
+                <Typography color="textSecondary">
+                    Select a dashboard to get started.
+                </Typography>
+            </Box>
+        </Box >
+    </Stack >;
 }
 
 export default DashboardUndefinedPage;
