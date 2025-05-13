@@ -22,7 +22,7 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key })
         }}
     >
         {(() => {
-            if (widget.type === "line") {
+            if (widget.type === "line" || widget.type === "stackedline") {
                 return <LineChartContainer widget={widget} />
             } else if (widget.type === "bar") {
                 return <BarChartContainer widget={widget} />
