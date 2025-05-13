@@ -3,6 +3,7 @@ import { Widget } from "../models/Widget";
 import { PieChartContainer } from "./PieChartContainer";
 import { BarChartContainer } from "./BarChartContainer";
 import { LineChartContainer } from "./LineChartContainer";
+import { widgetHeight } from "../pages/DashboardPage";
 
 type WidgetContainerProps = {
     widget: Widget;
@@ -12,6 +13,7 @@ type WidgetContainerProps = {
 export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key }) => {
     return <Box
         key={key}
+        height={widgetHeight}
         style={{
             border: "1px solid #ddd",
             borderRadius: "8px",
@@ -21,11 +23,11 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key })
     >
         {(() => {
             if (widget.type === "line") {
-                return <LineChartContainer widget={widget}/>
+                return <LineChartContainer widget={widget} />
             } else if (widget.type === "bar") {
-                return <BarChartContainer widget={widget}/>
+                return <BarChartContainer widget={widget} />
             } else if (widget.type === "pie") {
-                return <PieChartContainer widget={widget}/>
+                return <PieChartContainer widget={widget} />
             }
         })()}
     </Box>;
