@@ -12,6 +12,7 @@ import { WidgetContainer } from '../widgets/WidgetContainer';
 import theme from '../theme';
 import AddWidgetModal from '../widgets/AddWidgetModal';
 import LoadingOverlay from '../components/LoadingOverlay';
+import NoWidgetsPlaceholder from '../components/NoWidgetsPlaceholder';
 
 export const widgetHeight = 300;
 export const DashboardPage: React.FC = () => {
@@ -57,57 +58,60 @@ export const DashboardPage: React.FC = () => {
     const gridSpacing = 1.7;
     return <>
         {loading && <LoadingOverlay showSidebar={true} />}
-        <Stack direction={"column"} spacing={gridSpacing} style={{
-            width: "100%",
-            paddingTop: theme.spacing(gridSpacing * 2),
-            paddingLeft: theme.spacing(gridSpacing * 2),
-            paddingRight: theme.spacing(gridSpacing),
-            paddingBottom: theme.spacing(gridSpacing),
-        }}>
-            {widgets && widgets.map((row, rowIndex) => (
-                <Stack
-                    key={rowIndex}
-                    direction={"row"}
-                    spacing={gridSpacing}
-                    height={widgetHeight}
-                >
-                    {
-                        row.map((widget, columnIndex) => (
-                            <WidgetContainer key={columnIndex} widget={widget} />
-                        ))
-                    }
-
-                    <Button
-                        style={{
-                            borderRadius: "8px",
-                            width: 30,
-                            height: "100%",
-                            minWidth: 30,
-                            padding: 0,
-                            alignSelf: "stretch",
-                        }}
-                        onClick={() => {
-                            handleOpen(rowIndex, row.length);
-                        }}
+        {widgets.length === 0 ? <NoWidgetsPlaceholder onClick={
+            () => handleOpen(0, 0)
+        } /> :
+            <Stack direction={"column"} spacing={gridSpacing} style={{
+                width: "100%",
+                paddingTop: theme.spacing(gridSpacing * 2),
+                paddingLeft: theme.spacing(gridSpacing * 2),
+                paddingRight: theme.spacing(gridSpacing),
+                paddingBottom: theme.spacing(gridSpacing),
+            }}>
+                {widgets.map((row, rowIndex) => (
+                    <Stack
+                        key={rowIndex}
+                        direction={"row"}
+                        spacing={gridSpacing}
+                        height={widgetHeight}
                     >
-                        <AddRoundedIcon />
-                    </Button>
-                </Stack>
-            ))}
+                        {
+                            row.map((widget, columnIndex) => (
+                                <WidgetContainer key={columnIndex} widget={widget} />
+                            ))
+                        }
 
-            <Button
-                style={{
-                    borderRadius: "8px",
-                    height: 30,
-                    width: `calc(100% - ${30 + gridSpacing}pt)`,
-                }}
-                onClick={() => {
-                    handleOpen(widgets.length, 0);
-                }}
-            >
-                <AddRoundedIcon />
-            </Button>
-        </Stack >
+                        <Button
+                            style={{
+                                borderRadius: "8px",
+                                width: 30,
+                                height: "100%",
+                                minWidth: 30,
+                                padding: 0,
+                                alignSelf: "stretch",
+                            }}
+                            onClick={() => {
+                                handleOpen(rowIndex, row.length);
+                            }}
+                        >
+                            <AddRoundedIcon />
+                        </Button>
+                    </Stack>
+                ))}
+
+                <Button
+                    style={{
+                        borderRadius: "8px",
+                        height: 30,
+                        width: `calc(100% - ${30 + gridSpacing}pt)`,
+                    }}
+                    onClick={() => {
+                        handleOpen(widgets.length, 0);
+                    }}
+                >
+                    <AddRoundedIcon />
+                </Button>
+            </Stack >}
 
         <AddWidgetModal open={openAddModal} onClose={() => {
             setOpenAddModal(false);
