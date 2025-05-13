@@ -66,6 +66,7 @@ func main() {
 	router.HandleFunc("/project/data/{id}", withAuthenticatedCORS(projectData, database))
 	router.HandleFunc("/projects/{id}/setimage", withAuthenticatedCORS(setImage, database))
 	router.HandleFunc("/projects/{id}/getimage", withAuthenticatedCORS(getImage, database))
+	router.HandleFunc("/dashboards/{id}/widgets", withAuthenticatedCORS(getImage, database))
 
 	// SDK
 	router.HandleFunc("/track", withEventCORS(track, database))
