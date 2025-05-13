@@ -3,6 +3,7 @@ package main
 import (
 	"database/sql"
 	"encoding/json"
+	"fmt"
 	"net/http"
 
 	"github.com/gorilla/mux"
@@ -75,4 +76,30 @@ func deleteDashboardApi(db *sql.DB, w http.ResponseWriter, r *http.Request, user
 		return
 	}
 	w.WriteHeader(http.StatusOK)
+}
+
+func loadWidgets(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
+	vars := mux.Vars(r)
+	id := vars["id"]
+
+	fmt.Println(id)
+
+	var widgets json.RawMessage
+	query := `
+   	SELECT widgets
+   	FROM dashboards
+   	WHERE id = $1
+	`
+
+	err := db.QueryRow(query, id).Scan(&widgets)
+	if err != nil {
+		w.WriteHeader(http.StatusNotFound)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	if err := json.NewEncoder(w).Encode(widgets); err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+	}
+
 }
