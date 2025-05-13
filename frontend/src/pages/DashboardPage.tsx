@@ -21,6 +21,8 @@ export const DashboardPage: React.FC = () => {
     const [widgets, setWidgets] = useState<Widget[][]>([]);
     const [loading, setLoading] = useState(true);
     useEffect(() => {
+        setLoading(true);
+
         authenticatedFetch(backendURL + `/dashboards/${dashboardid}/widgets`)
             .then(result => {
                 if (result.status === 401) {
@@ -32,7 +34,7 @@ export const DashboardPage: React.FC = () => {
                 setWidgets(data);
                 setLoading(false);
             });
-    }, []);
+    }, [dashboardid]);
 
     { /* Modal Handling */ }
     const [openAddModal, setOpenAddModal] = useState(false);
