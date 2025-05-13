@@ -16,7 +16,18 @@ export const LineChartContainer: React.FC<WidgetContainerProps> = ({ widget }) =
                 data: [2, 5.5, 2, 8.5, 1.5, 5],
                 label: 'Series A',
             },
-            
+            {
+                data: [1, 3, 4, 4, 6, 7],
+                label: 'Series B',
+            },
+            {
+                data: [1, 0, 2, 1, 5, 4],
+                label: 'Series C',
+            },
+            {
+                data: [3, 2, 4, 3, 7, 6],
+                label: 'Series D',
+            },
         ]}
         height={widgetHeight}
     />;
