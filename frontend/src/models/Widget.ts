@@ -1,4 +1,7 @@
 export type Widget = {
+    title: string;
+    description: string;
+
     type: string;
     unique_users: boolean;
 

@@ -3,6 +3,9 @@ package main
 import "time"
 
 type Widget struct {
+	Title       string `json:"title"`
+	Description string `json:"description"`
+
 	Type        string `json:"type"`
 	UniqueUsers bool   `json:"unique_users"`
 
