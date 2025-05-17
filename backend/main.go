@@ -55,7 +55,7 @@ func main() {
 	router.HandleFunc("/verify-token", withAuthenticatedCORS(verifySignIn, database))
 	router.HandleFunc("/projects", withAuthenticatedCORS(projects, database))
 	router.HandleFunc("/userdata", withAuthenticatedCORS(userdata, database))
-	router.HandleFunc("/events/{projectid}", withAuthenticatedCORS(events, database))
+	router.HandleFunc("/events/{projectid}/{index}", withAuthenticatedCORS(events, database))
 	router.HandleFunc("/createdashboard", withAuthenticatedCORS(createDashboardApi, database))
 	router.HandleFunc("/getdashboards/{projectid}", withAuthenticatedCORS(getDashboardsApi, database))
 	router.HandleFunc("/deletedashboard", withAuthenticatedCORS(deleteDashboardApi, database))

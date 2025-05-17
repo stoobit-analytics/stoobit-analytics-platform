@@ -24,10 +24,13 @@ const ProjectEventsPage: React.FC = () => {
     };
 
     const [loading, setLoading] = useState(true);
-    const [events, setEvents] = useState<Event[]>([])
+    const [events, setEvents] = useState<Event[]>([]);
+    const [loadMoreEnabled, setLoadMoreEnabled] = useState(true);
 
-    useEffect(() => {
-        authenticatedFetch(backendURL + `/events/${projectid}`)
+
+const loadMore = () => {
+    console.log("TEst");
+    authenticatedFetch(backendURL + `/events/${projectid}/`+events.length)
             .then(response => {
                 if (response.status === 401) {
                     throw new Error("unauthorized");
@@ -35,12 +38,21 @@ const ProjectEventsPage: React.FC = () => {
                 return response.json();
             })
             .then(data => {
-                setEvents(data);
+                if(data != null) {
+                var temp = events;
+                temp = temp.concat(data);
+                setEvents(temp);
+                } else {
+                    setLoadMoreEnabled(false);
+                }    
                 setLoading(false);
             })
             .catch(_ => {
                 navigate("/signin");
             });
+};
+    useEffect(() => {
+        loadMore();
     }, []);
 
     return (
@@ -128,7 +140,8 @@ const ProjectEventsPage: React.FC = () => {
                     <Button
                         variant="outlined"
                         color="primary"
-                        onClick={() => { }}
+                        onClick={loadMore}
+                        disabled={!loadMoreEnabled}
                         sx={{ borderRadius: 2.4, height: 45, px: 5, }}
                     >Load More...</Button>
                 </Box>

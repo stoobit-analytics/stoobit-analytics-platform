@@ -9,7 +9,9 @@ import (
 )
 
 func events(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
+
 	events, err := getEvents(db, r, user)
+
 	if err != nil {
 		fmt.Println("Error getting events:", err)
 		w.WriteHeader(http.StatusInternalServerError)

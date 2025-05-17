@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"strconv"
 	"strings"
 
 	"github.com/google/uuid"
@@ -15,6 +16,11 @@ import (
 func getEvents(db *sql.DB, r *http.Request, user string) ([]Event, error) {
 	vars := mux.Vars(r)
 	projectid := vars["projectid"]
+	idx := vars["index"]
+	index, err := strconv.Atoi(idx)
+	if idx == "" || err != nil {
+		return nil, err
+	}
 
 	query := `
 	SELECT id, name, defaultprops, customprops, time
@@ -29,8 +35,9 @@ func getEvents(db *sql.DB, r *http.Request, user string) ([]Event, error) {
           WHERE email = $2
 		)
 	)
+	limit $3 offset $4
 	`
-	rows, err := db.Query(query, projectid, user)
+	rows, err := db.Query(query, projectid, user, index+10, index)
 	if err != nil {
 		return nil, err
 	}
