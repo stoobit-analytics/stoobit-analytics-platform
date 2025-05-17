@@ -165,6 +165,7 @@ export default function DialogCreateProject({
               {file === null ? "Select Image" : "Change Selection"}
               <Input
                 type='file'
+                inputProps={{accept: "image/*"}}
                 sx={{ display: "none" }}
                 onChange={(e) => {
                   const files = (e.target as HTMLInputElement).files;
