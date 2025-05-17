@@ -1,6 +1,6 @@
-import { Grid, Typography, Container, Box, CircularProgress, } from "@mui/material";
+import { Grid, Container, Box, } from "@mui/material";
 import { Global } from '@emotion/react';
-import { useParams, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import React, { useEffect, useState } from "react";
 import { authenticatedFetch } from "../utils/authentication";
 import { backendURL } from "../utils/defaults";
@@ -10,6 +10,7 @@ import ProjectCard from "../components/ProjectCard";
 import { Project } from "../models/Project";
 import NoProjectsPlaceholder from "../components/NoProjectsPlaceholder";
 import LoadingOverlay from "../components/LoadingOverlay";
+import { AddRounded, } from "@mui/icons-material";
 
 const ProjectsPage: React.FC = () => {
   const navigate = useNavigate();
@@ -132,6 +133,7 @@ const ProjectsPage: React.FC = () => {
             alignItems: 'center',
             justifyContent: 'center',
             cursor: 'pointer',
+            bgcolor: 'white',
             boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)',
             transition: 'transform 0.2s ease, background-color 0.2s ease',
             '&:hover': {
@@ -140,10 +142,8 @@ const ProjectsPage: React.FC = () => {
             }
           }}
           onClick={() => setDialog(true)}
-
-
         >
-          <Typography variant="h4" fontWeight='600' sx={{ color: 'black', mb: 0.5 }}>+</Typography>
+          <AddRounded style={{ scale: 1.1, fontSize: 28 }} />
         </Box>
         <Global
           styles={`

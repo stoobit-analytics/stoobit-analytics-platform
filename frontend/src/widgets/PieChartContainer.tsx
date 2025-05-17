@@ -1,5 +1,6 @@
 import { PieChart } from "@mui/x-charts";
 import { Widget } from "../models/Widget";
+import { widgetHeight } from "../pages/DashboardPage";
 
 type WidgetContainerProps = {
     widget: Widget;
@@ -16,6 +17,6 @@ export const PieChartContainer: React.FC<WidgetContainerProps> = ({ widget }) =>
                 ],
             },
         ]}
-        height={300}
+        height={widgetHeight}
     />;
 }

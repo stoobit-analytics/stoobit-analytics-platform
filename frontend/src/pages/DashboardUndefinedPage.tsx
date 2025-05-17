@@ -46,7 +46,7 @@ const DashboardUndefinedPage: React.FC = () => {
             <Box textAlign="center">
                 <Typography variant="h4">Welcome to {name}</Typography>
                 <Typography color="textSecondary">
-                    Select a dashboard to get started.
+                   Pick a dashboard or create a new one.
                 </Typography>
             </Box>
         </Box >

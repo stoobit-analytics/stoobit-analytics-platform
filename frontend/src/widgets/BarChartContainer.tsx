@@ -2,6 +2,7 @@ import { BarChart } from "@mui/x-charts";
 import { Widget } from "../models/Widget";
 import { BarChartData } from "../models/BarChartData";
 import { useEffect } from "react";
+import { widgetHeight } from "../pages/DashboardPage";
 
 type WidgetContainerProps = {
     widget: Widget;
@@ -40,7 +41,7 @@ return (
     <BarChart
         xAxis={[{ scaleType: 'band', data: xAxisLabels }]}
         series={series}
-        height={300}
+        height={widgetHeight}
     />
 );
 }

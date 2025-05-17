@@ -1,15 +1,19 @@
 export type Widget = {
+    title: string;
+    description: string;
+
     type: string;
     unique_users: boolean;
 
     breakdown: string;
-    filters: Filter[];
+    group: Tag;
+    filters: Tag[];
 
     start_time: string;
     end_time: string;
 };
 
-export type Filter = {
+export type Tag = {
     key: string;
     values: string[];
 };

@@ -1,13 +1,7 @@
 ## Support
-**Database**
   - [Database Schemes](https://github.com/stoobit-analytics/stoobit-analytics-platform/blob/main/DATABASE%20SCHEMES.md)
-
-**Frontend**
-  - [Dashboard Scheme](https://github.com/stoobit-analytics/stoobit-analytics-platform/blob/main/DASHBOARD%20SCHEME.md)
-  - [Widget Examples](https://github.com/stoobit-analytics/stoobit-analytics-platform/blob/main/WIDGET%20EXAMPLES.md)
-
-**SDK**
   - [Default Properties](https://github.com/stoobit-analytics/stoobit-analytics-platform/blob/main/DEFAULT%20PROPERTIES.md)
+  - [Widget Examples](https://github.com/stoobit-analytics/stoobit-analytics-platform/blob/main/WIDGET%20EXAMPLES.md)
 ---
 Restart Docker to apply changes:
 ```shell

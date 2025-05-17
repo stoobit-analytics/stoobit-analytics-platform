@@ -2,7 +2,7 @@ import { useNavigate, useParams } from "react-router";
 import Sidebar from "../components/ProjectsSidebar";
 import { Box, Stack } from "@mui/material";
 import DashboardUndefinedPage from "./DashboardUndefinedPage";
-import DashboardPage from "./DashboardPage";
+import { DashboardPage } from "./DashboardPage";
 import { useEffect, useState } from "react";
 import LoadingOverlay from "../components/LoadingOverlay";
 import { UserFields } from "../models/User";
@@ -10,7 +10,7 @@ import { authenticatedFetch } from "../utils/authentication";
 import { backendURL } from "../utils/defaults";
 
 const ProjectPage: React.FC = () => {
-    const { dashboardid } = useParams();
+    const { projectid, dashboardid } = useParams();
     const navigate = useNavigate();
 
     const [loading, setLoading] = useState(true);
@@ -20,6 +20,8 @@ const ProjectPage: React.FC = () => {
     });
 
     useEffect(() => {
+        setLoading(true);
+
         authenticatedFetch(backendURL + "/userdata")
             .then(response => {
                 if (response.status === 401) {
@@ -40,7 +42,7 @@ const ProjectPage: React.FC = () => {
                     navigate("/signin");
                 }
             });
-    }, []);
+    }, [projectid]);
 
     return (
         <>
