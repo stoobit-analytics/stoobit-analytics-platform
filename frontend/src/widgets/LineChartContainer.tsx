@@ -14,8 +14,8 @@ export function LineChartContainer({ widget }: WidgetContainerProps): JSX.Elemen
         data: dataArr,
         label: `Series ${String.fromCharCode(65 + i)}`, 
         curve: 'linear',
+        showMark: false,
         strictStepCurve: false,
-        showMark: true,
         area: widget.type === "stackedline" ? true : false,
         stack: widget.type === "stackedline" ? "total" : undefined,
     }));
@@ -29,8 +29,6 @@ export function LineChartContainer({ widget }: WidgetContainerProps): JSX.Elemen
         height={widgetHeight}
     />;
 }
-
-// 'catmullRom' | 'linear' | 'monotoneX' | 'monotoneY' | 'natural' | 'step' | 'stepBefore' | 'stepAfter' | 'bumpY' | 'bumpX';
 
 const exampleData = [
     [2, 5.5, 2, 8.5, 1.5, 5],
