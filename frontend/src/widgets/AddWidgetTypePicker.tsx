@@ -46,7 +46,7 @@ export default function AddWidgetTypePicker({ onChange, selection }: AddWidgetTy
             }}
             sx={{
                 maxHeight: 56,
-                width: 260,
+                width: 310,
                 borderRadius: 2.4,
                 '&.MuiList-root': {
                     p: '8px',

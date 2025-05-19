@@ -14,40 +14,6 @@ import { Dashboard } from '../models/Dashboard';
 
 export default function AddWidgetSettings() {
     const navigate = useNavigate();
-    const { projectid, dashboardid } = useParams();
-
-    const [open, setOpen] = useState(false);
-    const [dashboards, setDashboards] = useState<Dashboard[]>([])
-
-    const itemRefs = useRef<Record<string, HTMLLIElement | null>>({});
-
-    function fetchDashboards() {
-        authenticatedFetch(backendURL + `/getdashboards/${projectid}`)
-            .then(response => {
-                if (response.status === 401) {
-                    throw new Error("unauthorized");
-                }
-                return response.json();
-            })
-            .then(data => {
-                setDashboards(data)
-            })
-    }
-
-    useEffect(() => {
-        fetchDashboards();
-    }, [projectid]);
-
-    useEffect(() => {
-        if (dashboardid) {
-            const selectedRef = itemRefs.current[dashboardid];
-            if (selectedRef) {
-                selectedRef.scrollIntoView(
-                    { behavior: 'smooth', block: 'center' }
-                );
-            }
-        }
-    }, [dashboards]);
 
     return (
         <Stack sx={{ flexGrow: 1, p: 1, justifyContent: 'space-between' }}>
@@ -55,7 +21,7 @@ export default function AddWidgetSettings() {
                 <ListItem key={"events"} disablePadding sx={{ display: 'block' }}>
                     <ListItemButton selected={false}
                         onClick={() => {
-                            navigate(`/projects/${projectid}/events`);
+
                         }}
                         sx={listItem}
                     >
@@ -66,7 +32,7 @@ export default function AddWidgetSettings() {
                 <ListItem key={"settings"} disablePadding sx={{ display: 'block' }}>
                     <ListItemButton selected={false}
                         onClick={() => {
-                            navigate(`/projects/${projectid}/settings`);
+                           
                         }}
                         sx={listItem}
                     >
@@ -81,37 +47,30 @@ export default function AddWidgetSettings() {
             </div>
 
             <List dense>
-                {dashboards && dashboards.length > 0 && dashboards.map((item, index) => (
-                    <ListItem
-                        key={index}
-                        disablePadding
-                        ref={(el) => {
-                            if (el) itemRefs.current[item.id] = el;
-                        }}
-                        sx={{ display: 'block' }}
-                    >
-                        <ListItemButton
-                            selected={item.id === dashboardid}
-                            onClick={() => navigate(`/projects/${projectid}/${item.id}`)}
-                            sx={listItem}
-                        >
-                            <ListItemIcon>
-                                <BarChartRounded />
-                            </ListItemIcon>
-                            <ListItemText primary={item.name} />
-                        </ListItemButton>
-                    </ListItem>
-                ))}
-                <ListItem key={"add dashboard"} disablePadding sx={{ display: 'block' }}>
+                <ListItem key={"events"} disablePadding sx={{ display: 'block' }}>
                     <ListItemButton selected={false}
-                        onClick={() => { setOpen(true); }}
+                        onClick={() => {
+
+                        }}
                         sx={listItem}
                     >
-                        <ListItemIcon>{<AddRounded />}</ListItemIcon>
-                        <ListItemText primary={"Add Dashboard"} />
+                        <ListItemIcon>{<FormatListBulletedRounded />}</ListItemIcon>
+                        <ListItemText primary={"Events"} />
+                    </ListItemButton>
+                </ListItem>
+                <ListItem key={"settings"} disablePadding sx={{ display: 'block' }}>
+                    <ListItemButton selected={false}
+                        onClick={() => {
+
+                        }}
+                        sx={listItem}
+                    >
+                        <ListItemIcon>{<SettingsRounded />}</ListItemIcon>
+                        <ListItemText primary={"Settings"} />
                     </ListItemButton>
                 </ListItem>
             </List>
+
             <Box sx={{ flexGrow: 1, minHeight: 0 }} />
         </Stack>
     );

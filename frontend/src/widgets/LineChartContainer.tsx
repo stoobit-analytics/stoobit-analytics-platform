@@ -1,6 +1,7 @@
 import { LineChart, LineSeriesType } from "@mui/x-charts";
 import { Widget } from "../models/Widget";
 import { MakeOptional } from "@mui/x-internals/types";
+import { useEffect } from "react";
 
 type WidgetContainerProps = {
     widget: Widget;
@@ -8,6 +9,10 @@ type WidgetContainerProps = {
 };
 
 export const LineChartContainer: React.FC<WidgetContainerProps> = ({ widget, height }) => {
+    useEffect(() => {
+
+    }, [widget]);
+
     const series: Readonly<MakeOptional<LineSeriesType, 'type'>[]> = exampleData.map((dataArr, i) => ({
         data: dataArr,
         label: `Series ${String.fromCharCode(65 + i)}`,
