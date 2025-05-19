@@ -17,6 +17,7 @@ export default function AddWidgetSidebar({ }) {
     return (
         <Drawer
             variant="permanent"
+            anchor="right"
             sx={{
                 display: { xs: 'none', md: 'block' },
                 [`& .${drawerClasses.paper}`]: {
@@ -62,10 +63,10 @@ export default function AddWidgetSidebar({ }) {
                 />
                 <Box sx={{ mr: 'auto' }}>
                     <Typography variant="body2" sx={{ fontWeight: 500, lineHeight: '16px' }}>
-                        {}
+                        { }
                     </Typography>
                     <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                        {}
+                        { }
                     </Typography>
                 </Box>
                 <OptionsMenu />
@@ -74,7 +75,7 @@ export default function AddWidgetSidebar({ }) {
     );
 }
 
-const drawerWidth = 260;
+const drawerWidth = 310;
 const Drawer = styled(MuiDrawer)({
     width: drawerWidth,
     flexShrink: 0,
