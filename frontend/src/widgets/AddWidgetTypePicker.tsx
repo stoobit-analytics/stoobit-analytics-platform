@@ -3,11 +3,9 @@ import MuiListItemAvatar from '@mui/material/ListItemAvatar';
 import MenuItem from '@mui/material/MenuItem';
 import ListItemText from '@mui/material/ListItemText';
 import ListSubheader from '@mui/material/ListSubheader';
-import Select, { SelectChangeEvent, selectClasses } from '@mui/material/Select';
+import Select, { selectClasses } from '@mui/material/Select';
 import { styled } from '@mui/material/styles';
 import { BarChartRounded, PieChartRounded, TimelineRounded } from '@mui/icons-material';
-import { useNavigate, useParams } from 'react-router';
-import { useState } from 'react';
 
 const Avatar = styled(MuiAvatar)(({ theme }) => ({
     width: 28,

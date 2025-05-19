@@ -3,12 +3,17 @@ import MuiDrawer, { drawerClasses } from '@mui/material/Drawer';
 import Box from '@mui/material/Box';
 import Divider from '@mui/material/Divider';
 import AddWidgetTypePicker from './AddWidgetTypePicker';
-import { useState } from 'react';
 import AddWidgetSettings from './AddWidgetSettings';
+import { Widget } from '../models/Widget';
 
-export default function AddWidgetSidebar({ }) {
-    const [type, setType] = useState("line");
+type AddWidgetTypePickerProps = {
+    onTypeChange: (value: string) => void;
+    widget: Widget;
+};
 
+export default function AddWidgetSidebar(
+    { onTypeChange, widget}: AddWidgetTypePickerProps
+) {
     return (
         <Drawer
             variant="permanent"
@@ -28,8 +33,8 @@ export default function AddWidgetSidebar({ }) {
                 }}
             >
                 <AddWidgetTypePicker
-                    selection={type}
-                    onChange={(value) => { setType(value) }}
+                    selection={widget.type}
+                    onChange={onTypeChange}
                 />
             </Box>
             <Divider />
