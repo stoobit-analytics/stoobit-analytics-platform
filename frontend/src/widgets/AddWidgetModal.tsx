@@ -1,6 +1,10 @@
-import React from 'react';
-import { Box, Button, Modal, Fade, Stack } from '@mui/material';
+import React, { useEffect, useRef, useState } from 'react';
 import AddWidgetSidebar from './AddWidgetSidebar';
+import { Box, Button, Modal, Fade, Stack } from '@mui/material';
+import { Widget } from '../models/Widget';
+import { LineChartContainer } from './LineChartContainer';
+import { BarChartContainer } from './BarChartContainer';
+import { PieChartContainer } from './PieChartContainer';
 
 interface AddWidgetModalProps {
     open: boolean;
@@ -9,8 +13,28 @@ interface AddWidgetModalProps {
 
 const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose }) => {
     const queryParams = new URLSearchParams(location.search);
+
     const rowIndex = queryParams.get('rowIndex');
     const columnIndex = queryParams.get('columnIndex');
+
+    const [widget, setWidget] = useState<Widget>({
+        title: "", description: "", type: "line",
+        unique_users: false, breakdown: "",
+        group: undefined, filters: [],
+        start_time: "default_days", end_time: "now",
+    });
+
+    const [height, setHeight] = useState<number>(0);
+    useEffect(() => {
+        const updateHeight = () => {
+            const screenHeight = window.innerHeight;
+            setHeight(screenHeight * 0.5);
+        };
+
+        updateHeight();
+        window.addEventListener('resize', updateHeight);
+        return () => window.removeEventListener('resize', updateHeight);
+    }, []);
 
     return (
         <Modal
@@ -23,15 +47,10 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose }) => {
                 <Box
                     sx={{
                         position: 'fixed',
-                        top: 0,
-                        left: 0,
-                        width: '100vw',
-                        height: '100vh',
-                        bgcolor: 'white',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        zIndex: 1300,
+                        top: 0, left: 0, zIndex: 1300,
+                        width: '100vw', height: '100vh',
+                        bgcolor: 'white', display: 'flex',
+                        alignItems: 'center', justifyContent: 'center',
                     }}
                 >
 
@@ -42,6 +61,26 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose }) => {
                         padding={3}
                     >
 
+                        <Box flexGrow={1} />
+
+                        {(() => {
+                            if (widget.type === "line" || widget.type === "stackedline") {
+                                return <LineChartContainer
+                                    widget={widget}
+                                    height={height}
+                                />
+                            } else if (widget.type === "bar") {
+                                return <BarChartContainer
+                                    widget={widget}
+                                    height={height}
+                                />
+                            } else if (widget.type === "pie") {
+                                return <PieChartContainer
+                                    widget={widget}
+                                    height={height}
+                                />
+                            }
+                        })()}
 
                         <Box flexGrow={1} />
                         <Stack direction="row" width="100%">

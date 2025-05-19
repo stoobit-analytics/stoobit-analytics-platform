@@ -6,7 +6,7 @@ export type Widget = {
     unique_users: boolean;
 
     breakdown: string;
-    group: Tag;
+    group: Tag | undefined;
     filters: Tag[];
 
     start_time: string;
