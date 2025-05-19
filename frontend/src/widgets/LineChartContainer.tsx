@@ -1,18 +1,21 @@
-import React, { JSX } from "react";
-
 import { LineChart, LineSeriesType } from "@mui/x-charts";
 import { Widget } from "../models/Widget";
-import { widgetHeight } from "../pages/DashboardPage";
 import { MakeOptional } from "@mui/x-internals/types";
+import { useEffect } from "react";
 
 type WidgetContainerProps = {
     widget: Widget;
+    height: number | undefined
 };
 
-export function LineChartContainer({ widget }: WidgetContainerProps): JSX.Element {
+export const LineChartContainer: React.FC<WidgetContainerProps> = ({ widget, height }) => {
+    useEffect(() => {
+
+    }, [widget]);
+
     const series: Readonly<MakeOptional<LineSeriesType, 'type'>[]> = exampleData.map((dataArr, i) => ({
         data: dataArr,
-        label: `Series ${String.fromCharCode(65 + i)}`, 
+        label: `Series ${String.fromCharCode(65 + i)}`,
         curve: 'linear',
         showMark: false,
         strictStepCurve: false,
@@ -23,10 +26,10 @@ export function LineChartContainer({ widget }: WidgetContainerProps): JSX.Elemen
 
     return <LineChart
         margin={{ left: 0, right: 30, top: 30, bottom: 15, }}
-        sx={{ maxHeight: widgetHeight }}
+        sx={{ maxHeight: height }}
         xAxis={[{ data: [1, 2, 3, 5, 8, 10] }]}
         series={series}
-        height={widgetHeight}
+        height={height}
     />;
 }
 

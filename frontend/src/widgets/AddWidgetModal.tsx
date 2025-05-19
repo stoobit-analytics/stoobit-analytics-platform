@@ -1,5 +1,11 @@
-import React from 'react';
-import { Box, Button, Modal, Fade } from '@mui/material';
+import React, { useEffect, useRef, useState } from 'react';
+import AddWidgetSidebar from './AddWidgetSidebar';
+import { Box, Button, Modal, Fade, Stack } from '@mui/material';
+import { Widget } from '../models/Widget';
+import { LineChartContainer } from './LineChartContainer';
+import { BarChartContainer } from './BarChartContainer';
+import { PieChartContainer } from './PieChartContainer';
+import { TimeRangeSelector } from './TimeRangeSelector';
 
 interface AddWidgetModalProps {
     open: boolean;
@@ -8,8 +14,28 @@ interface AddWidgetModalProps {
 
 const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose }) => {
     const queryParams = new URLSearchParams(location.search);
+
     const rowIndex = queryParams.get('rowIndex');
     const columnIndex = queryParams.get('columnIndex');
+
+    const [widget, setWidget] = useState<Widget>({
+        title: "", description: "", type: "line",
+        unique_users: false, breakdown: "",
+        group: undefined, filters: [],
+        start_time: "default_days", end_time: "now",
+    });
+
+    const [height, setHeight] = useState<number>(0);
+    useEffect(() => {
+        const updateHeight = () => {
+            const screenHeight = window.innerHeight;
+            setHeight(screenHeight * 0.6);
+        };
+
+        updateHeight();
+        window.addEventListener('resize', updateHeight);
+        return () => window.removeEventListener('resize', updateHeight);
+    }, []);
 
     return (
         <Modal
@@ -22,22 +48,75 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose }) => {
                 <Box
                     sx={{
                         position: 'fixed',
-                        top: 0,
-                        left: 0,
-                        width: '100vw',
-                        height: '100vh',
-                        bgcolor: 'white',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        zIndex: 1300,
+                        top: 0, left: 0, zIndex: 1300,
+                        width: '100vw', height: '100vh',
+                        bgcolor: 'white', display: 'flex',
+                        alignItems: 'center', justifyContent: 'center',
                     }}
                 >
-                    <Button onClick={() => onClose()} variant="outlined">
-                        Close
-                    </Button>
-                    <p>Row Index: {rowIndex}</p>
-                    <p>Column Index: {columnIndex}</p>
+
+                    <Stack
+                        direction="column"
+                        width="100%"
+                        height="100%"
+                        padding={3}
+                    >
+                        <TimeRangeSelector onChange={(start, end) => {
+                            setWidget({
+                                ...widget,
+                                start_time: start,
+                                end_time: end
+                            });
+                        }} />
+
+                        <Box flexGrow={1} />
+
+                        {(() => {
+                            if (widget.type === "line" || widget.type === "stackedline") {
+                                return <LineChartContainer
+                                    widget={widget}
+                                    height={height}
+                                />
+                            } else if (widget.type === "bar") {
+                                return <BarChartContainer
+                                    widget={widget}
+                                    height={height}
+                                />
+                            } else if (widget.type === "pie") {
+                                return <PieChartContainer
+                                    widget={widget}
+                                    height={height}
+                                />
+                            }
+                        })()}
+
+                        <Box flexGrow={1} />
+                        <Stack direction="row" width="100%">
+                            <Button
+                                variant="outlined"
+                                color="error"
+                                disableElevation
+                                onClick={() => onClose()}
+                                sx={{ width: 87, height: 45, borderRadius: 2.4 }}
+                            >
+                                Cancel
+                            </Button>
+                            <Box flexGrow={1} />
+                            <Button
+                                variant="contained"
+                                disableElevation
+                                onClick={() => onClose()}
+                                sx={{ width: 87, height: 45, borderRadius: 2.4 }}
+                            >
+                                Create
+                            </Button>
+                        </Stack>
+                    </Stack>
+
+                    <AddWidgetSidebar
+                        widget={widget}
+                        setWidget={setWidget}
+                    />
                 </Box>
             </Fade>
         </Modal>

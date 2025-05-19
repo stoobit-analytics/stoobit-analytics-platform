@@ -35,6 +35,7 @@ func getEvents(db *sql.DB, r *http.Request, user string) ([]Event, error) {
           WHERE email = $2
 		)
 	)
+	ORDER BY time DESC
 	limit $3 offset $4
 	`
 	rows, err := db.Query(query, projectid, user, index+10, index)

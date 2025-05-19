@@ -7,7 +7,7 @@ import { widgetHeight } from "../pages/DashboardPage";
 
 type WidgetContainerProps = {
     widget: Widget;
-    key: number;
+    key: string;
 };
 
 export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key }) => {
@@ -23,11 +23,11 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key })
     >
         {(() => {
             if (widget.type === "line" || widget.type === "stackedline") {
-                return <LineChartContainer widget={widget} />
+                return <LineChartContainer widget={widget} height={widgetHeight} />
             } else if (widget.type === "bar") {
-                return <BarChartContainer widget={widget} />
+                return <BarChartContainer widget={widget} height={widgetHeight} />
             } else if (widget.type === "pie") {
-                return <PieChartContainer widget={widget} />
+                return <PieChartContainer widget={widget} height={widgetHeight} />
             }
         })()}
     </Box>;
