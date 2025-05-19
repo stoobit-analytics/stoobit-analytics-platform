@@ -3,13 +3,19 @@ import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import theme from '../theme';
 import { useState } from 'react';
 
+type WidgetContainerProps = {
+  onChange: (start: string, end: string) => void;
+};
 
-export default function TimeRangeSelector() {
+export const TimeRangeSelector: React.FC<WidgetContainerProps> = ({ onChange }) => {
   const ranges = ['Today', 'Yesterday', '7D', '30D', '3M', '6M', '12M'];
 
   const [range, setRange] = useState<string | null>('7D');
   const handleChange = (newRange: string | null) => {
-    if (newRange !== null) { setRange(newRange) }
+    if (newRange !== null) {
+      setRange(newRange)
+      onChange("now", newRange)
+    }
   };
 
   return (

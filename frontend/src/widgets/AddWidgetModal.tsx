@@ -5,7 +5,7 @@ import { Widget } from '../models/Widget';
 import { LineChartContainer } from './LineChartContainer';
 import { BarChartContainer } from './BarChartContainer';
 import { PieChartContainer } from './PieChartContainer';
-import TimeRangeSelector from './TimeRangeSelector';
+import { TimeRangeSelector } from './TimeRangeSelector';
 
 interface AddWidgetModalProps {
     open: boolean;
@@ -61,7 +61,13 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose }) => {
                         height="100%"
                         padding={3}
                     >
-                        <TimeRangeSelector />
+                        <TimeRangeSelector onChange={(start, end) => {
+                            setWidget({
+                                ...widget,
+                                start_time: start,
+                                end_time: end
+                            });
+                        }} />
 
                         <Box flexGrow={1} />
 
@@ -109,7 +115,9 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose }) => {
 
                     <AddWidgetSidebar
                         widget={widget}
-                        onTypeChange={(type) => { setWidget({ ...widget, type: type }); }}
+                        onTypeChange={(type) => {
+                            setWidget({ ...widget, type: type });
+                        }}
                     />
                 </Box>
             </Fade>
