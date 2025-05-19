@@ -16,58 +16,48 @@ export default function AddWidgetSettings(
     const navigate = useNavigate();
 
     return (
-       <Stack direction="column" spacing={2.2}>
-                <Box
-                    sx={{
-                        p: 1.5,
-                        paddingBottom: 0,
-                        paddingTop: 2
-                    }}
-                >
-                    <Typography
-                        fontWeight={"bold"}
-                        color='gray'
-                    >
-                        Data
-                    </Typography>
-                </Box>
+        <Stack direction="column" spacing={1.5} sx={{ px: 1.5 }}>
+            <Typography
+                variant="h5"
+                component="h1"
+                fontWeight={700}
+                sx={{ pt: 3, pb: 0 }}
+            >
+                Add Widget
+            </Typography>
 
-                <Box
-                    sx={{
-                        display: 'flex',
-                        mt: 'calc(var(--template-frame-height, 0px) + 4px)',
-                        p: 1.5,
-                        paddingTop: 2,
-                        paddingBottom: 0
-                    }}
-                >
-                    <SATextField
-                        id="title"
-                        label="Title"
-                        variant="outlined"
-                        style={{ width: "100%" }}
-                        value={widget.title}
-                        onChange={(e) => setWidget({ ...widget, title: e.target.value })}
-                    />
-                </Box>
+            <Typography
+                fontWeight="bold"
+                color="gray"
+                sx={{ pt: 1.5, pb: 0 }}
+            >
+                Chart
+            </Typography>
 
-                <Box
-                    sx={{
-                        display: 'flex',
-                        mt: 'calc(var(--template-frame-height, 0px) + 4px)',
-                        p: 1.5,
-                        paddingTop: 0,
-                        paddingBottom: 2
-                    }}
-                >
-                    <AddWidgetTypePicker
-                        selection={widget.type}
-                        onChange={(value) => {
-                            setWidget({ ...widget, type: value });
-                        }}
-                    />
-                </Box>
-            </Stack>
+            <SATextField
+                id="title"
+                label="Title"
+                variant="outlined"
+                fullWidth
+                value={widget.title}
+                onChange={(e) => setWidget({ ...widget, title: e.target.value })}
+            />
+
+            <AddWidgetTypePicker
+                selection={widget.type}
+                onChange={(value) => {
+                    setWidget({ ...widget, type: value });
+                }}
+            />
+
+            <Typography
+                fontWeight="bold"
+                color="gray"
+                sx={{ pt: 1.5, pb: 0 }}
+            >
+                Data
+            </Typography>
+        </Stack>
     );
 }
 

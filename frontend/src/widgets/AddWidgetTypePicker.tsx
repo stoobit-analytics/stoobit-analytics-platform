@@ -5,7 +5,7 @@ import ListItemText from '@mui/material/ListItemText';
 import ListSubheader from '@mui/material/ListSubheader';
 import Select, { selectClasses } from '@mui/material/Select';
 import { styled } from '@mui/material/styles';
-import { BarChartRounded, PieChartRounded, TimelineRounded } from '@mui/icons-material';
+import { AreaChartRounded, BarChartRounded, PieChartRounded, TimelineRounded } from '@mui/icons-material';
 
 const Avatar = styled(MuiAvatar)(({ theme }) => ({
     width: 28,
@@ -21,8 +21,8 @@ const ListItemAvatar = styled(MuiListItemAvatar)({
 });
 
 type AddWidgetTypePickerProps = {
-  onChange: (value: string) => void;
-  selection: string;
+    onChange: (value: string) => void;
+    selection: string;
 };
 
 export default function AddWidgetTypePicker({ onChange, selection }: AddWidgetTypePickerProps) {
@@ -31,7 +31,7 @@ export default function AddWidgetTypePicker({ onChange, selection }: AddWidgetTy
             labelId="project-select"
             id="project-select"
             value={selection}
-            onChange={ (event) => { onChange(event.target.value) }}
+            onChange={(event) => { onChange(event.target.value) }}
             displayEmpty
             inputProps={{ 'aria-label': 'Select Project' }}
             fullWidth
@@ -46,7 +46,7 @@ export default function AddWidgetTypePicker({ onChange, selection }: AddWidgetTy
             }}
             sx={{
                 maxHeight: 56,
-                width: 310,
+                width: "100%",
                 borderRadius: 2.4,
                 '&.MuiList-root': {
                     p: '8px',
@@ -59,7 +59,7 @@ export default function AddWidgetTypePicker({ onChange, selection }: AddWidgetTy
                 },
             }}
         >
-            <ListSubheader sx={{ pt: 0 }}>Types</ListSubheader>
+            <ListSubheader sx={{ pt: 0 }}>Charts</ListSubheader>
 
             <MenuItem key="line" value="line">
                 <ListItemAvatar>
@@ -67,7 +67,16 @@ export default function AddWidgetTypePicker({ onChange, selection }: AddWidgetTy
                         <TimelineRounded sx={{ fontSize: '1rem' }} />
                     </Avatar>
                 </ListItemAvatar>
-                <ListItemText primary={"Line Chart"} />
+                <ListItemText primary={"Line"} />
+            </MenuItem>
+
+            <MenuItem key="area" value="stackedline">
+                <ListItemAvatar>
+                    <Avatar alt={"Area Chart"}>
+                        <AreaChartRounded sx={{ fontSize: '1rem' }} />
+                    </Avatar>
+                </ListItemAvatar>
+                <ListItemText primary={"Area"} />
             </MenuItem>
 
             <MenuItem key="bar" value="bar">
@@ -76,7 +85,7 @@ export default function AddWidgetTypePicker({ onChange, selection }: AddWidgetTy
                         <BarChartRounded sx={{ fontSize: '1rem' }} />
                     </Avatar>
                 </ListItemAvatar>
-                <ListItemText primary={"Bar Chart"} />
+                <ListItemText primary={"Bar"} />
             </MenuItem>
 
             <MenuItem key="pie" value="pie">
@@ -85,7 +94,7 @@ export default function AddWidgetTypePicker({ onChange, selection }: AddWidgetTy
                         <PieChartRounded sx={{ fontSize: '1rem' }} />
                     </Avatar>
                 </ListItemAvatar>
-                <ListItemText primary={"Pie Chart"} />
+                <ListItemText primary={"Pie"} />
             </MenuItem>
 
         </Select>
