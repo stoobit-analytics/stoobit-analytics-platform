@@ -1,18 +1,13 @@
 import { styled } from '@mui/material/styles';
-import Avatar from '@mui/material/Avatar';
 import MuiDrawer, { drawerClasses } from '@mui/material/Drawer';
 import Box from '@mui/material/Box';
 import Divider from '@mui/material/Divider';
-import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
-import SelectContent from '../components/ProjectsSelectContent';
-import MenuContent from '../components/ProjectsMenuContent';
-import OptionsMenu from '../components/ProjectsOptionsMenu';
-import theme from '../theme';
-import { useNavigate } from 'react-router';
+import AddWidgetTypePicker from './AddWidgetTypePicker';
+import { useState } from 'react';
+import AddWidgetSettings from './AddWidgetSettings';
 
 export default function AddWidgetSidebar({ }) {
-    let navigate = useNavigate();
+    const [type, setType] = useState("line");
 
     return (
         <Drawer
@@ -32,7 +27,10 @@ export default function AddWidgetSidebar({ }) {
                     p: 1.5,
                 }}
             >
-                <SelectContent />
+                <AddWidgetTypePicker
+                    selection={type}
+                    onChange={(value) => { setType(value) }}
+                />
             </Box>
             <Divider />
             <Box
@@ -43,34 +41,9 @@ export default function AddWidgetSidebar({ }) {
                     flexDirection: 'column',
                 }}
             >
-                <MenuContent />
+                <AddWidgetSettings />
             </Box>
-            <Stack
-                direction="row"
-                sx={{
-                    p: 2,
-                    gap: 1,
-                    alignItems: 'center',
-                    borderTop: '1px solid',
-                    borderColor: 'divider',
-                }}
-            >
-                <Avatar
-                    onClick={() => navigate("/profile")}
-                    sizes="small"
-                    src="/static/images/avatar/7.jpg"
-                    sx={{ width: 36, height: 36, backgroundColor: theme.palette.primary.main }}
-                />
-                <Box sx={{ mr: 'auto' }}>
-                    <Typography variant="body2" sx={{ fontWeight: 500, lineHeight: '16px' }}>
-                        { }
-                    </Typography>
-                    <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                        { }
-                    </Typography>
-                </Box>
-                <OptionsMenu />
-            </Stack>
+
         </Drawer>
     );
 }
