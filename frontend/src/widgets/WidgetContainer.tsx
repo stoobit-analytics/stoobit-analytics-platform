@@ -7,7 +7,7 @@ import { widgetHeight } from "../pages/DashboardPage";
 
 type WidgetContainerProps = {
     widget: Widget;
-    key: string;
+    key: string | number;
 };
 
 export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key }) => {
