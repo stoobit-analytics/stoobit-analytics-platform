@@ -115,9 +115,7 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose }) => {
 
                     <AddWidgetSidebar
                         widget={widget}
-                        onTypeChange={(type) => {
-                            setWidget({ ...widget, type: type });
-                        }}
+                        setWidget={setWidget}
                     />
                 </Box>
             </Fade>

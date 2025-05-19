@@ -7,12 +7,12 @@ import AddWidgetSettings from './AddWidgetSettings';
 import { Widget } from '../models/Widget';
 
 type AddWidgetTypePickerProps = {
-    onTypeChange: (value: string) => void;
     widget: Widget;
+    setWidget: React.Dispatch<React.SetStateAction<Widget>>;
 };
 
 export default function AddWidgetSidebar(
-    { onTypeChange, widget}: AddWidgetTypePickerProps
+    { widget, setWidget }: AddWidgetTypePickerProps
 ) {
     return (
         <Drawer
@@ -34,7 +34,9 @@ export default function AddWidgetSidebar(
             >
                 <AddWidgetTypePicker
                     selection={widget.type}
-                    onChange={onTypeChange}
+                    onChange={(value) => {
+                        setWidget({...widget,  type: value});
+                    }}
                 />
             </Box>
             <Divider />
