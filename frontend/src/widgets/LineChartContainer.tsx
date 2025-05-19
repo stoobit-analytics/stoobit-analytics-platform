@@ -1,5 +1,3 @@
-import React, { JSX } from "react";
-
 import { LineChart, LineSeriesType } from "@mui/x-charts";
 import { Widget } from "../models/Widget";
 import { widgetHeight } from "../pages/DashboardPage";
@@ -9,7 +7,7 @@ type WidgetContainerProps = {
     widget: Widget;
 };
 
-export function LineChartContainer({ widget }: WidgetContainerProps): JSX.Element {
+export const LineChartContainer: React.FC<WidgetContainerProps> = ({ widget }) => {
     const series: Readonly<MakeOptional<LineSeriesType, 'type'>[]> = exampleData.map((dataArr, i) => ({
         data: dataArr,
         label: `Series ${String.fromCharCode(65 + i)}`, 

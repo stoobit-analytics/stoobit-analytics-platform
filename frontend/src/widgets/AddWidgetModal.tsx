@@ -1,5 +1,6 @@
 import React from 'react';
 import { Box, Button, Modal, Fade } from '@mui/material';
+import AddWidgetSidebar from './AddWidgetSidebar';
 
 interface AddWidgetModalProps {
     open: boolean;
@@ -36,8 +37,8 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose }) => {
                     <Button onClick={() => onClose()} variant="outlined">
                         Close
                     </Button>
-                    <p>Row Index: {rowIndex}</p>
-                    <p>Column Index: {columnIndex}</p>
+                  
+                  <AddWidgetSidebar />
                 </Box>
             </Fade>
         </Modal>
