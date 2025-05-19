@@ -5,6 +5,8 @@ import Divider from '@mui/material/Divider';
 import AddWidgetTypePicker from './AddWidgetTypePicker';
 import AddWidgetSettings from './AddWidgetSettings';
 import { Widget } from '../models/Widget';
+import SATextField from '../components/TextField';
+import { Stack, Typography } from '@mui/material';
 
 type AddWidgetTypePickerProps = {
     widget: Widget;
@@ -25,20 +27,58 @@ export default function AddWidgetSidebar(
                 },
             }}
         >
-            <Box
-                sx={{
-                    display: 'flex',
-                    mt: 'calc(var(--template-frame-height, 0px) + 4px)',
-                    p: 1.5,
-                }}
-            >
-                <AddWidgetTypePicker
-                    selection={widget.type}
-                    onChange={(value) => {
-                        setWidget({...widget,  type: value});
+            <Stack direction="column" spacing={2.2}>
+                <Box
+                    sx={{
+                        p: 1.5,
+                        paddingBottom: 0,
+                        paddingTop: 2
                     }}
-                />
-            </Box>
+                >
+                    <Typography
+                        fontWeight={"bold"}
+                        color='gray'
+                    >
+                        Chart
+                    </Typography>
+                </Box>
+
+                <Box
+                    sx={{
+                        display: 'flex',
+                        mt: 'calc(var(--template-frame-height, 0px) + 4px)',
+                        p: 1.5,
+                        paddingTop: 2,
+                        paddingBottom: 0
+                    }}
+                >
+                    <SATextField
+                        id="title"
+                        label="Title"
+                        variant="outlined"
+                        style={{ width: "100%" }}
+                        value={widget.title}
+                        onChange={(e) => setWidget({ ...widget, title: e.target.value })}
+                    />
+                </Box>
+
+                <Box
+                    sx={{
+                        display: 'flex',
+                        mt: 'calc(var(--template-frame-height, 0px) + 4px)',
+                        p: 1.5,
+                        paddingTop: 0,
+                        paddingBottom: 2
+                    }}
+                >
+                    <AddWidgetTypePicker
+                        selection={widget.type}
+                        onChange={(value) => {
+                            setWidget({ ...widget, type: value });
+                        }}
+                    />
+                </Box>
+            </Stack>
             <Divider />
             <Box
                 sx={{
@@ -48,10 +88,10 @@ export default function AddWidgetSidebar(
                     flexDirection: 'column',
                 }}
             >
-                <AddWidgetSettings />
+                <AddWidgetSettings widget={widget} setWidget={setWidget}/>
             </Box>
 
-        </Drawer>
+        </Drawer >
     );
 }
 

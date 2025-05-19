@@ -1,78 +1,73 @@
-import List from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
-import ListItemButton from '@mui/material/ListItemButton';
-import ListItemIcon from '@mui/material/ListItemIcon';
-import ListItemText from '@mui/material/ListItemText';
 import Stack from '@mui/material/Stack';
-import { Box, Divider } from '@mui/material';
+import { Box, Divider, Typography } from '@mui/material';
 import { useNavigate, useParams } from "react-router";
-import { AddRounded, AutoFixNormal, BarChartRounded, FormatListBulletedRounded, SettingsRounded } from '@mui/icons-material';
-import { useEffect, useRef, useState } from 'react';
-import { authenticatedFetch } from '../utils/authentication';
-import { backendURL } from '../utils/defaults';
-import { Dashboard } from '../models/Dashboard';
+import AddWidgetTypePicker from './AddWidgetTypePicker';
+import { Widget } from '../models/Widget';
+import SATextField from '../components/TextField';
 
-export default function AddWidgetSettings() {
+type AddWidgetTypePickerProps = {
+    widget: Widget;
+    setWidget: React.Dispatch<React.SetStateAction<Widget>>;
+};
+
+export default function AddWidgetSettings(
+    { widget, setWidget }: AddWidgetTypePickerProps
+) {
     const navigate = useNavigate();
 
     return (
-        <Stack sx={{ flexGrow: 1, p: 1, justifyContent: 'space-between' }}>
-            <List dense>
-                <ListItem key={"events"} disablePadding sx={{ display: 'block' }}>
-                    <ListItemButton selected={false}
-                        onClick={() => {
-
-                        }}
-                        sx={listItem}
+       <Stack direction="column" spacing={2.2}>
+                <Box
+                    sx={{
+                        p: 1.5,
+                        paddingBottom: 0,
+                        paddingTop: 2
+                    }}
+                >
+                    <Typography
+                        fontWeight={"bold"}
+                        color='gray'
                     >
-                        <ListItemIcon>{<FormatListBulletedRounded />}</ListItemIcon>
-                        <ListItemText primary={"Events"} />
-                    </ListItemButton>
-                </ListItem>
-                <ListItem key={"settings"} disablePadding sx={{ display: 'block' }}>
-                    <ListItemButton selected={false}
-                        onClick={() => {
-                           
+                        Data
+                    </Typography>
+                </Box>
+
+                <Box
+                    sx={{
+                        display: 'flex',
+                        mt: 'calc(var(--template-frame-height, 0px) + 4px)',
+                        p: 1.5,
+                        paddingTop: 2,
+                        paddingBottom: 0
+                    }}
+                >
+                    <SATextField
+                        id="title"
+                        label="Title"
+                        variant="outlined"
+                        style={{ width: "100%" }}
+                        value={widget.title}
+                        onChange={(e) => setWidget({ ...widget, title: e.target.value })}
+                    />
+                </Box>
+
+                <Box
+                    sx={{
+                        display: 'flex',
+                        mt: 'calc(var(--template-frame-height, 0px) + 4px)',
+                        p: 1.5,
+                        paddingTop: 0,
+                        paddingBottom: 2
+                    }}
+                >
+                    <AddWidgetTypePicker
+                        selection={widget.type}
+                        onChange={(value) => {
+                            setWidget({ ...widget, type: value });
                         }}
-                        sx={listItem}
-                    >
-                        <ListItemIcon>{<SettingsRounded />}</ListItemIcon>
-                        <ListItemText primary={"Settings"} />
-                    </ListItemButton>
-                </ListItem>
-            </List>
-
-            <div style={{ paddingLeft: 12, paddingRight: 12 }}>
-                <Divider />
-            </div>
-
-            <List dense>
-                <ListItem key={"events"} disablePadding sx={{ display: 'block' }}>
-                    <ListItemButton selected={false}
-                        onClick={() => {
-
-                        }}
-                        sx={listItem}
-                    >
-                        <ListItemIcon>{<FormatListBulletedRounded />}</ListItemIcon>
-                        <ListItemText primary={"Events"} />
-                    </ListItemButton>
-                </ListItem>
-                <ListItem key={"settings"} disablePadding sx={{ display: 'block' }}>
-                    <ListItemButton selected={false}
-                        onClick={() => {
-
-                        }}
-                        sx={listItem}
-                    >
-                        <ListItemIcon>{<SettingsRounded />}</ListItemIcon>
-                        <ListItemText primary={"Settings"} />
-                    </ListItemButton>
-                </ListItem>
-            </List>
-
-            <Box sx={{ flexGrow: 1, minHeight: 0 }} />
-        </Stack>
+                    />
+                </Box>
+            </Stack>
     );
 }
 

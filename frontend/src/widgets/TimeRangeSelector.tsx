@@ -32,6 +32,7 @@ export const TimeRangeSelector: React.FC<WidgetContainerProps> = ({ onChange }) 
             value={label}
             aria-label={label}
             sx={{
+              textTransform: 'none',
               borderRadius: 2.4,
               color: '#aaa',
               '&.Mui-selected': {
@@ -57,6 +58,7 @@ export const TimeRangeSelector: React.FC<WidgetContainerProps> = ({ onChange }) 
         }} />}
         sx={{
           borderRadius: 2.4,
+          textTransform: 'none',
         }}
       >
         Custom
