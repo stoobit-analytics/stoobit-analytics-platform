@@ -59,7 +59,7 @@ export default function AddWidgetTypePicker({ onChange, selection }: AddWidgetTy
                 },
             }}
         >
-            <ListSubheader sx={{ pt: 0 }}>Charts</ListSubheader>
+            <ListSubheader sx={{ pt: 0 }}>Chart Types</ListSubheader>
 
             <MenuItem key="line" value="line">
                 <ListItemAvatar>
