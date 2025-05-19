@@ -5,6 +5,7 @@ import { Widget } from '../models/Widget';
 import { LineChartContainer } from './LineChartContainer';
 import { BarChartContainer } from './BarChartContainer';
 import { PieChartContainer } from './PieChartContainer';
+import TimeRangeSelector from './TimeRangeSelector';
 
 interface AddWidgetModalProps {
     open: boolean;
@@ -28,7 +29,7 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose }) => {
     useEffect(() => {
         const updateHeight = () => {
             const screenHeight = window.innerHeight;
-            setHeight(screenHeight * 0.5);
+            setHeight(screenHeight * 0.6);
         };
 
         updateHeight();
@@ -60,6 +61,7 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose }) => {
                         height="100%"
                         padding={3}
                     >
+                        <TimeRangeSelector />
 
                         <Box flexGrow={1} />
 
