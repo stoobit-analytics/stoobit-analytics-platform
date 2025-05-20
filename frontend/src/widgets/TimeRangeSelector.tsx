@@ -14,7 +14,7 @@ export const TimeRangeSelector: React.FC<WidgetContainerProps> = ({ onChange }) 
   const handleChange = (newRange: string | null) => {
     if (newRange !== null) {
       setRange(newRange)
-      onChange("now", newRange)
+      onChange(newRange, "now")
     }
   };
 

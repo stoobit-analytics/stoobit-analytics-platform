@@ -27,7 +27,7 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose }) => {
                 values: []
             }
         ],
-        start_time: "default_days", end_time: "now",
+        start_time: "7D", end_time: "now",
     });
 
     const [height, setHeight] = useState<number>(0);
