@@ -42,6 +42,25 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose }) => {
         return () => window.removeEventListener('resize', updateHeight);
     }, []);
 
+    function createWidget() {
+
+    }
+
+    function cancel() {
+        onClose()
+        setWidget({
+            title: "", description: "", type: "line",
+            unique_users: false, breakdown: "",
+            group: undefined, filters: [
+                {
+                    key: "",
+                    values: []
+                }
+            ],
+            start_time: "7D", end_time: "now",
+        })
+    }
+
     return (
         <Modal
             open={open}
@@ -101,7 +120,7 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose }) => {
                                 variant="outlined"
                                 color="error"
                                 disableElevation
-                                onClick={() => onClose()}
+                                onClick={() => cancel()}
                                 sx={{ width: 87, height: 45, borderRadius: 2.4 }}
                             >
                                 Cancel
@@ -110,8 +129,9 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose }) => {
                             <Button
                                 variant="contained"
                                 disableElevation
-                                onClick={() => onClose()}
+                                onClick={() => createWidget()}
                                 sx={{ width: 87, height: 45, borderRadius: 2.4 }}
+                                disabled={widget.title === "" || widget.breakdown === ""}
                             >
                                 Create
                             </Button>
