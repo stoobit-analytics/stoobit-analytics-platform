@@ -21,8 +21,13 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose }) => {
     const [widget, setWidget] = useState<Widget>({
         title: "", description: "", type: "line",
         unique_users: false, breakdown: "",
-        group: undefined, filters: [],
-        start_time: "default_days", end_time: "now",
+        group: undefined, filters: [
+            {
+                key: "",
+                values: []
+            }
+        ],
+        start_time: "7D", end_time: "now",
     });
 
     const [height, setHeight] = useState<number>(0);
@@ -36,6 +41,25 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose }) => {
         window.addEventListener('resize', updateHeight);
         return () => window.removeEventListener('resize', updateHeight);
     }, []);
+
+    function createWidget() {
+
+    }
+
+    function cancel() {
+        onClose()
+        setWidget({
+            title: "", description: "", type: "line",
+            unique_users: false, breakdown: "",
+            group: undefined, filters: [
+                {
+                    key: "",
+                    values: []
+                }
+            ],
+            start_time: "7D", end_time: "now",
+        })
+    }
 
     return (
         <Modal
@@ -96,7 +120,7 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose }) => {
                                 variant="outlined"
                                 color="error"
                                 disableElevation
-                                onClick={() => onClose()}
+                                onClick={() => cancel()}
                                 sx={{ width: 87, height: 45, borderRadius: 2.4 }}
                             >
                                 Cancel
@@ -105,8 +129,9 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose }) => {
                             <Button
                                 variant="contained"
                                 disableElevation
-                                onClick={() => onClose()}
+                                onClick={() => createWidget()}
                                 sx={{ width: 87, height: 45, borderRadius: 2.4 }}
+                                disabled={widget.title === "" || widget.breakdown === ""}
                             >
                                 Create
                             </Button>
