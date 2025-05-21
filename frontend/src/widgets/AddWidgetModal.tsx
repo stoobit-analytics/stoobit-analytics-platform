@@ -21,12 +21,16 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose }) => {
     const [widget, setWidget] = useState<Widget>({
         title: "", description: "", type: "line",
         unique_users: false, breakdown: "",
-        group: undefined, filters: [
+        filters: [
             {
                 key: "",
                 values: []
             }
         ],
+        group: {
+            key: "",
+            values: []
+        },
         start_time: "7D", end_time: "now",
     });
 

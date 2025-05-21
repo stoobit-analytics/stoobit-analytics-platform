@@ -21,6 +21,22 @@ export default function AddWidgetSettingsData(
             >
                 Metrics
             </Typography>
+            <SATextField
+                id="metrics.key"
+                label="Key"
+                variant="outlined"
+                fullWidth
+                value={widget.breakdown}
+                onChange={(e) => setWidget({ ...widget, breakdown: e.target.value })}
+                slotProps={{
+                    input: {
+                        sx: {
+                            borderRadius: 2.4,
+                            fontFamily: 'monospace'
+                        },
+                    }
+                }}
+            />
 
             <Box
                 sx={{
@@ -70,6 +86,27 @@ export default function AddWidgetSettingsData(
                         >
                             Groups
                         </Typography>
+                        <SATextField
+                            id="groups.key"
+                            label="Key"
+                            variant="outlined"
+                            fullWidth
+                            value={widget.group?.key}
+                            onChange={(e) => setWidget({
+                                ...widget, group: {
+                                    key: e.target.value,
+                                    values: widget.group?.values || []
+                                }
+                            })}
+                            slotProps={{
+                                input: {
+                                    sx: {
+                                        borderRadius: 2.4,
+                                        fontFamily: 'monospace'
+                                    },
+                                }
+                            }}
+                        />
                     </>
                 }
             })()}
