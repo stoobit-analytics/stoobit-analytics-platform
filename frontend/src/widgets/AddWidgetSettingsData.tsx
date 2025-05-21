@@ -37,7 +37,6 @@ export default function AddWidgetSettingsData(
                     }
                 }}
             />
-
             <Box
                 sx={{
                     display: 'flex',
@@ -76,6 +75,37 @@ export default function AddWidgetSettingsData(
                 </Button>
             </Stack>
 
+            {widget.filters && widget.filters.map((filter, index) => (
+                <Box
+                    onClick={() => {
+
+                    }}
+                    sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        border: '1px solid #C4C4C4',
+                        borderRadius: 2.4,
+                        padding: '3.5px 5px',
+                        minHeight: '56px',
+                        cursor: 'pointer',
+                    }}
+                >
+                    <Typography sx={{
+                        marginLeft: 1,
+                        fontFamily: 'monospace'
+                    }}>
+                        {filter.key}
+                    </Typography>
+                    <Box flexGrow={1} />
+                    <Typography sx={{
+                        marginRight: 1,
+                        color: "gray"
+                    }}>
+                        {filter.values.length}
+                    </Typography>
+                </Box>
+            ))}
+
             {(() => {
                 if (widget.type !== "pie") {
                     return <>
@@ -110,5 +140,6 @@ export default function AddWidgetSettingsData(
                     </>
                 }
             })()}
-        </Stack>);
+        </Stack>
+    );
 }
