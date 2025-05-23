@@ -1,9 +1,17 @@
 import { Box, Typography } from "@mui/material";
 import NavigationBar from "../components/NavigationBar";
 
+import BlurText from "../components/BlurText";
+
 const LandingPage: React.FC = () => {
+
+  const handleAnimationComplete = () => {
+    console.log('Animation completed!');
+  };
+
   return (
-    <Box sx={{ height: "100vh", display: "flex", flexDirection: "column", p: 3 }}>
+    <Box sx={{ height: "100vh", display: "flex", flexDirection: "column", p: 3, position: "relative" }}>
+     
       <NavigationBar />
       <Box
         sx={{
@@ -13,19 +21,25 @@ const LandingPage: React.FC = () => {
           justifyContent: "center",
           alignItems: "center",
           textAlign: "center",
-          p: 2,
+          p: 1,
+          position: "relative", // Ensure content stays above background
+          zIndex: 1,
         }}
-      >
-        <Typography
-          sx={{
-            fontSize: { xs: "48px", sm: "60px", md: "80px" },
+      > 
+        <BlurText
+          text="Build better apps with data."
+          delay={150}
+          animateBy="words"
+          direction="top"
+          onAnimationComplete={handleAnimationComplete}
+          style={{
+            fontSize: '80px',
             fontWeight: 800,
+            fontFamily: `'Plus Jakarta Sans', sans-serif`,
             lineHeight: 1.2,
-            mb: 2,
           }}
-        >
-          Build better apps with data.
-        </Typography>
+        />
+        
       </Box>
     </Box>
   );
