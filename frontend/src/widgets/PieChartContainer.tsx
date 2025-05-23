@@ -30,7 +30,6 @@ authenticatedFetch(backendURL + `/widgets/loadData`,
             ).then((d: PieChartRes[]) => {
                 var ds = [];
 
-                console.log(d);
                 for (let index = 0; index < d.length; index++) {
                     const element = d[index];
                     var value: PieChartValues = {label:"", value: 0, id: index};

@@ -57,23 +57,6 @@ export const DashboardPage: React.FC = () => {
 
     const gridSpacing = 1.7;
     return <>
-    <WidgetContainer key={500} widget={{
-                    project_id: "269c24a5-2af0-4174-88f7-e061d6faf037",
-                    end_time: "2025-05-21T21:22:21Z",
-                    start_time: "2025-05-01T21:22:21Z",
-                    title: "Test",
-                    description: "Test",
-                    type: "pie",
-                    unique_users: false,
-                    breakdown: "name",
-                    group: undefined,
-                    filters: [
-                        {
-                            key: "name",
-                            values: ["App Crash"]
-                        }
-                    ]
-                }}/>
         {loading && <LoadingOverlay showSidebar={true} />}
         {widgets.length === 0 ? <NoWidgetsPlaceholder onClick={
             () => handleOpen(0, 0)
