@@ -2,7 +2,7 @@ export type Widget = {
     title: string;
     description: string;
 
-    project_id: string;
+    project_id: string | undefined;
 
     type: string;
     unique_users: boolean;

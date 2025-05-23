@@ -63,6 +63,9 @@ export default function AddWidgetSettingsData(
                 <Button
                     disableRipple
                     style={{ backgroundColor: 'transparent' }}
+                    onClick={ () => {
+
+                    }}
                     sx={{
                         minWidth: 0,
                         padding: 0,
@@ -75,7 +78,7 @@ export default function AddWidgetSettingsData(
                 </Button>
             </Stack>
 
-            {widget.filters && widget.filters.map((filter, index) => (
+            {widget.filters.map((filter, index) => (
                 <Box
                     onClick={() => {
 
