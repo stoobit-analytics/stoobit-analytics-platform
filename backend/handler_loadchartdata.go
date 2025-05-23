@@ -176,5 +176,5 @@ func isValidColumn(s string) bool {
 
 type PieChartRes struct {
 	Name  string `json:"name"`
-	Count string `json:"count"`
+	Count int    `json:"count"`
 }

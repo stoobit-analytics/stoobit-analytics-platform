@@ -2,6 +2,8 @@ export type Widget = {
     title: string;
     description: string;
 
+    project_id: string;
+
     type: string;
     unique_users: boolean;
 
