@@ -6,6 +6,7 @@ import { LineChartContainer } from './LineChartContainer';
 import { BarChartContainer } from './BarChartContainer';
 import { PieChartContainer } from './PieChartContainer';
 import { TimeRangeSelector } from './TimeRangeSelector';
+import { useParams } from 'react-router';
 
 interface AddWidgetModalProps {
     open: boolean;
@@ -14,11 +15,13 @@ interface AddWidgetModalProps {
 
 const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose }) => {
     const queryParams = new URLSearchParams(location.search);
+    const { projectid } = useParams();
 
     const rowIndex = queryParams.get('rowIndex');
     const columnIndex = queryParams.get('columnIndex');
 
     const [widget, setWidget] = useState<Widget>({
+        project_id: projectid,
         title: "", description: "", type: "line",
         unique_users: false, breakdown: "",
         filters: [],
@@ -48,6 +51,7 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose }) => {
     function cancel() {
         onClose()
         setWidget({
+            project_id: projectid,
             title: "", description: "", type: "line",
             unique_users: false, breakdown: "",
             group: undefined, filters: [
