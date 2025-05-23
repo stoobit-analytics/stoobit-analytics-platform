@@ -1,7 +1,8 @@
-import { Box, Stack, Typography } from "@mui/material";
+import { Box, Button, Stack, Typography } from "@mui/material";
 import { SACheckbox } from "../components/SACheckbox";
 import { Widget } from "../models/Widget";
 import SATextField from "../components/TextField";
+import { AddRounded } from "@mui/icons-material";
 
 type AddWidgetTypePickerProps = {
     widget: Widget;
@@ -21,14 +22,6 @@ export default function AddWidgetSettingsData(
                 Metrics
             </Typography>
 
-            <SATextField
-                id="metric"
-                label="Metric"
-                variant="outlined"
-                fullWidth
-                value={widget.title}
-                onChange={(e) => setWidget({ ...widget, title: e.target.value })}
-            />
             <Box
                 sx={{
                     display: 'flex',
@@ -46,21 +39,27 @@ export default function AddWidgetSettingsData(
                     onChange={(e) => setWidget({ ...widget, unique_users: e.target.checked })}
                 />
             </Box>
-            <Typography
-                fontWeight="bold"
-                color="gray"
-                sx={{ pt: 2, pb: 0 }}
-            >
-                Filters
-            </Typography>
-            <SATextField
-                id="filters"
-                label="Filters"
-                variant="outlined"
-                fullWidth
-                value={widget.title}
-                onChange={(e) => setWidget({ ...widget, title: e.target.value })}
-            />
+
+            <Stack direction="row" alignItems="center" sx={{ pt: 2, pb: 0 }}>
+                <Typography fontWeight="bold" color="gray">
+                    Filters
+                </Typography>
+                <Box flexGrow={1} />
+                <Button
+                    disableRipple
+                    style={{ backgroundColor: 'transparent' }}
+                    sx={{
+                        minWidth: 0,
+                        padding: 0,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                    }}
+                >
+                    <AddRounded sx={{ color: "gray" }} />
+                </Button>
+            </Stack>
+
             {(() => {
                 if (widget.type !== "pie") {
                     return <>
@@ -71,14 +70,6 @@ export default function AddWidgetSettingsData(
                         >
                             Groups
                         </Typography>
-                        <SATextField
-                            id="groups"
-                            label="Groups"
-                            variant="outlined"
-                            fullWidth
-                            value={widget.title}
-                            onChange={(e) => setWidget({ ...widget, title: e.target.value })}
-                        />
                     </>
                 }
             })()}
