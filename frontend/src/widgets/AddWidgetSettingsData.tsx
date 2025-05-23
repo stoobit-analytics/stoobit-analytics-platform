@@ -21,7 +21,22 @@ export default function AddWidgetSettingsData(
             >
                 Metrics
             </Typography>
-
+            <SATextField
+                id="metrics.key"
+                label="Key"
+                variant="outlined"
+                fullWidth
+                value={widget.breakdown}
+                onChange={(e) => setWidget({ ...widget, breakdown: e.target.value })}
+                slotProps={{
+                    input: {
+                        sx: {
+                            borderRadius: 2.4,
+                            fontFamily: 'monospace'
+                        },
+                    }
+                }}
+            />
             <Box
                 sx={{
                     display: 'flex',
@@ -60,6 +75,37 @@ export default function AddWidgetSettingsData(
                 </Button>
             </Stack>
 
+            {widget.filters && widget.filters.map((filter, index) => (
+                <Box
+                    onClick={() => {
+
+                    }}
+                    sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        border: '1px solid #C4C4C4',
+                        borderRadius: 2.4,
+                        padding: '3.5px 5px',
+                        minHeight: '56px',
+                        cursor: 'pointer',
+                    }}
+                >
+                    <Typography sx={{
+                        marginLeft: 1,
+                        fontFamily: 'monospace'
+                    }}>
+                        {filter.key}
+                    </Typography>
+                    <Box flexGrow={1} />
+                    <Typography sx={{
+                        marginRight: 1,
+                        color: "gray"
+                    }}>
+                        {filter.values.length}
+                    </Typography>
+                </Box>
+            ))}
+
             {(() => {
                 if (widget.type !== "pie") {
                     return <>
@@ -70,8 +116,30 @@ export default function AddWidgetSettingsData(
                         >
                             Groups
                         </Typography>
+                        <SATextField
+                            id="groups.key"
+                            label="Key"
+                            variant="outlined"
+                            fullWidth
+                            value={widget.group?.key}
+                            onChange={(e) => setWidget({
+                                ...widget, group: {
+                                    key: e.target.value,
+                                    values: widget.group?.values || []
+                                }
+                            })}
+                            slotProps={{
+                                input: {
+                                    sx: {
+                                        borderRadius: 2.4,
+                                        fontFamily: 'monospace'
+                                    },
+                                }
+                            }}
+                        />
                     </>
                 }
             })()}
-        </Stack>);
+        </Stack>
+    );
 }
