@@ -22,8 +22,8 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose }) => {
 
     const [widget, setWidget] = useState<Widget>({
         project_id: projectid,
-        title: "", description: "", type: "line",
-        unique_users: false, breakdown: "",
+        title: "", description: "", type: "pie",
+        unique_users: false, breakdown: "defaultos",
         filters: [],
         group: {
             key: "",
