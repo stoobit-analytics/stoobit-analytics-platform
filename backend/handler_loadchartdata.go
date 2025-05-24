@@ -12,9 +12,15 @@ func loadChartData(db *sql.DB, w http.ResponseWriter, r *http.Request, user stri
 	var widget Widget
 
 	err := json.NewDecoder(r.Body).Decode(&widget)
+
 	if err != nil {
 		http.Error(w, "Invalid JSON", http.StatusBadRequest)
 		fmt.Print(err)
+		return
+	}
+	ok, _ := validProjectId(db, widget.ProjectId.String(), user)
+	if !ok {
+		w.WriteHeader(http.StatusUnauthorized)
 		return
 	}
 	data, _ := getChartData(widget, db)
