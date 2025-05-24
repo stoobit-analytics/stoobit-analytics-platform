@@ -6,6 +6,7 @@ import { PieChartRes, PieChartValues } from "../models/PieChartResult";
 import { backendURL } from "../utils/defaults";
 import { useNavigate } from "react-router";
 import { getStartTime } from "./TimeRangeSelector";
+import { Box, CircularProgress, Typography } from "@mui/material";
 
 type WidgetContainerProps = {
     widget: Widget;
@@ -14,9 +15,12 @@ type WidgetContainerProps = {
 
 export const PieChartContainer: React.FC<WidgetContainerProps> = ({ widget, height }) => {
     const [data, setData] = useState<PieChartValues[]>([]);
+    const [isLoading, setLoading] = useState(true);
+
     const navigate = useNavigate();
     useEffect(() => {
-        setData([])
+        setLoading(true);
+        setData([]);
 
         const sendable = { ...widget };
         sendable.end_time = new Date().toISOString();
@@ -35,6 +39,7 @@ export const PieChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
                 if (result.status === 401) {
                     navigate("/signin");
                 }
+                setLoading(false);
                 return result.json()
             }
             ).then((d: PieChartRes[]) => {
@@ -51,13 +56,16 @@ export const PieChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
             });
     }, [widget]);
 
-    return <PieChart
-
-        series={[
-            {
-                data: data,
-            },
-        ]}
-        height={height}
-    />;
+    return <Box display="flex" justifyContent="center">
+        {isLoading ? (
+            <CircularProgress />
+        ) : data.length === 0 ? (
+            <Typography>No Data to Display</Typography>
+        ) : (
+            <PieChart
+                series={[{ data: data }]}
+                height={height}
+            />
+        )}
+    </Box>;
 }

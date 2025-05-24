@@ -3,7 +3,7 @@ export type PieChartRes = {
   count: number;
 };
 export type PieChartValues = {
-    label: string;
+  label: string;
   value: number;
   id: number;
 }
