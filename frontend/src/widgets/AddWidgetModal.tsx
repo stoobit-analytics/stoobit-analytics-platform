@@ -52,7 +52,7 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose }) => {
         onClose()
         setWidget({
             project_id: projectid,
-            title: "", description: "", type: "line",
+            title: "", description: "", type: "pie",
             unique_users: false, breakdown: "",
             group: undefined, filters: [
                 {
