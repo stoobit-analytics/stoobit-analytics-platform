@@ -67,3 +67,27 @@ export const TimeRangeSelector: React.FC<WidgetContainerProps> = ({ onChange }) 
     </Stack>
   );
 }
+
+export function getStartTime(range: string): Date {
+  const now = new Date();
+  let start = new Date(now); // clone
+
+  if (range === 'Today') {
+    start.setHours(0, 0, 0, 0);
+  } else if (range === 'Yesterday') {
+    start.setDate(now.getDate() - 1);
+    start.setHours(0, 0, 0, 0);
+  } else if (range === '7D') {
+    start.setDate(now.getDate() - 7);
+  } else if (range === '30D') {
+    start.setDate(now.getDate() - 30);
+  } else if (range === '3M') {
+    start.setMonth(now.getMonth() - 3);
+  } else if (range === '6M') {
+    start.setMonth(now.getMonth() - 6);
+  } else if (range === '12M') {
+    start.setFullYear(now.getFullYear() - 1);
+  }
+
+  return start;
+}

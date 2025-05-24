@@ -17,10 +17,9 @@ func loadChartData(db *sql.DB, w http.ResponseWriter, r *http.Request, user stri
 		fmt.Print(err)
 		return
 	}
-	data, err := getChartData(widget, db)
+	data, _ := getChartData(widget, db)
 	fmt.Println(data)
 	json.NewEncoder(w).Encode(data)
-	return
 }
 
 func getChartData(widget Widget, db *sql.DB) ([]PieChartRes, error) {
@@ -167,8 +166,8 @@ func getChartData(widget Widget, db *sql.DB) ([]PieChartRes, error) {
 
 func isValidColumn(s string) bool {
 	var c = map[string]struct{}{
-		"name": struct{}{},
-		"time": struct{}{},
+		"name": {},
+		"time": {},
 	}
 	_, ok := c[s]
 	return ok
