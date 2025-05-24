@@ -54,12 +54,11 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose }) => {
             project_id: projectid,
             title: "", description: "", type: "pie",
             unique_users: false, breakdown: "",
-            group: undefined, filters: [
-                {
-                    key: "",
-                    values: []
-                }
-            ],
+            filters: [],
+            group: {
+                key: "",
+                values: []
+            },
             start_time: "7D", end_time: "now",
         })
     }
