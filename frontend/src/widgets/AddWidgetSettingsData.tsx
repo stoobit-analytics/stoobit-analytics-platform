@@ -1,8 +1,9 @@
-import { Box, Button, Stack, Typography } from "@mui/material";
+import { Box, Button, FormControl, InputLabel, MenuItem, Select, Stack, Typography } from "@mui/material";
 import { SACheckbox } from "../components/SACheckbox";
 import { Widget } from "../models/Widget";
 import SATextField from "../components/TextField";
 import { AddRounded } from "@mui/icons-material";
+import { useState } from "react";
 
 type AddWidgetTypePickerProps = {
     widget: Widget;
@@ -12,6 +13,27 @@ type AddWidgetTypePickerProps = {
 export default function AddWidgetSettingsData(
     { widget, setWidget }: AddWidgetTypePickerProps
 ) {
+    const [type, setType] = useState<string | undefined>();
+
+    function breakdownChange(newType: string) {
+        setType(newType);
+
+        let newBreakdown = "";
+
+        if (newType === "name") {
+            newBreakdown = newType;
+        } else if (widget.breakdown.startsWith("default")) {
+            newBreakdown = widget.breakdown.replace("default", "custom");
+        } else if (widget.breakdown.startsWith("custom")) {
+            newBreakdown = widget.breakdown.replace("custom", "default");
+        } else {
+            newBreakdown = newType;
+        }
+
+        setWidget({ ...widget, breakdown: newBreakdown });
+    }
+
+
     return (
         <Stack direction="column" spacing={2} sx={{ px: 2, pb: 3 }}>
             <Typography
@@ -21,22 +43,50 @@ export default function AddWidgetSettingsData(
             >
                 Metrics
             </Typography>
-            <SATextField
-                id="metrics.key"
-                label="Key"
-                variant="outlined"
-                fullWidth
-                value={widget.breakdown}
-                onChange={(e) => setWidget({ ...widget, breakdown: e.target.value })}
-                slotProps={{
-                    input: {
-                        sx: {
-                            borderRadius: 2.4,
-                            fontFamily: 'monospace'
+            <FormControl fullWidth>
+                <InputLabel id="demo-simple-select-label">Type</InputLabel>
+                <Select
+                    labelId="demo-simple-select-label"
+                    id="demo-simple-select"
+                    MenuProps={{
+                        PaperProps: {
+                            sx: {
+                                borderRadius: 2,
+                                mt: 0.5,
+                                boxShadow: '0 2px 6px rgba(0, 0, 0, 0.1)',
+                            },
                         },
-                    }
-                }}
-            />
+                    }}
+                    sx={{ borderRadius: 2.4, }}
+                    value={type}
+                    label="Type"
+                    onChange={(event) => {breakdownChange(event.target.value) }}
+                >
+                    <MenuItem value={"name"}>Event</MenuItem>
+                    <MenuItem value={"default"}>Default Property</MenuItem>
+                    <MenuItem value={"custom"}>Custom Property</MenuItem>
+                </Select>
+            </FormControl>
+
+            {(widget.breakdown.startsWith("default") || widget.breakdown.startsWith("custom")) && (
+                <SATextField
+                    id="metrics.key"
+                    label="Key"
+                    variant="outlined"
+                    fullWidth
+                    value={widget.breakdown.replace(/^(custom|default)/, "")}
+                    onChange={(e) => setWidget({ ...widget, breakdown: type! + e.target.value })}
+                    slotProps={{
+                        input: {
+                            sx: {
+                                borderRadius: 2.4,
+                                fontFamily: 'monospace'
+                            },
+                        }
+                    }}
+                />
+            )}
+
             <Box
                 sx={{
                     display: 'flex',
@@ -63,7 +113,7 @@ export default function AddWidgetSettingsData(
                 <Button
                     disableRipple
                     style={{ backgroundColor: 'transparent' }}
-                    onClick={ () => {
+                    onClick={() => {
 
                     }}
                     sx={{
@@ -78,71 +128,75 @@ export default function AddWidgetSettingsData(
                 </Button>
             </Stack>
 
-            {widget.filters.map((filter, index) => (
-                <Box
-                    onClick={() => {
+            {
+                widget.filters.map((filter, index) => (
+                    <Box
+                        onClick={() => {
 
-                    }}
-                    sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        border: '1px solid #C4C4C4',
-                        borderRadius: 2.4,
-                        padding: '3.5px 5px',
-                        minHeight: '56px',
-                        cursor: 'pointer',
-                    }}
-                >
-                    <Typography sx={{
-                        marginLeft: 1,
-                        fontFamily: 'monospace'
-                    }}>
-                        {filter.key}
-                    </Typography>
-                    <Box flexGrow={1} />
-                    <Typography sx={{
-                        marginRight: 1,
-                        color: "gray"
-                    }}>
-                        {filter.values.length}
-                    </Typography>
-                </Box>
-            ))}
-
-            {(() => {
-                if (widget.type !== "pie") {
-                    return <>
-                        <Typography
-                            fontWeight="bold"
-                            color="gray"
-                            sx={{ pt: 2, pb: 0 }}
-                        >
-                            Groups
+                        }}
+                        sx={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            border: '1px solid #C4C4C4',
+                            borderRadius: 2.4,
+                            padding: '3.5px 5px',
+                            minHeight: '56px',
+                            cursor: 'pointer',
+                        }}
+                    >
+                        <Typography sx={{
+                            marginLeft: 1,
+                            fontFamily: 'monospace'
+                        }}>
+                            {filter.key}
                         </Typography>
-                        <SATextField
-                            id="groups.key"
-                            label="Key"
-                            variant="outlined"
-                            fullWidth
-                            value={widget.group?.key}
-                            onChange={(e) => setWidget({
-                                ...widget, group: {
-                                    key: e.target.value,
-                                    values: widget.group?.values || []
-                                }
-                            })}
-                            slotProps={{
-                                input: {
-                                    sx: {
-                                        borderRadius: 2.4,
-                                        fontFamily: 'monospace'
-                                    },
-                                }
-                            }}
-                        />
-                    </>
-                }
-            })()}
-        </Stack>
+                        <Box flexGrow={1} />
+                        <Typography sx={{
+                            marginRight: 1,
+                            color: "gray"
+                        }}>
+                            {filter.values.length}
+                        </Typography>
+                    </Box>
+                ))
+            }
+
+            {
+                (() => {
+                    if (widget.type !== "pie") {
+                        return <>
+                            <Typography
+                                fontWeight="bold"
+                                color="gray"
+                                sx={{ pt: 2, pb: 0 }}
+                            >
+                                Groups
+                            </Typography>
+                            <SATextField
+                                id="groups.key"
+                                label="Key"
+                                variant="outlined"
+                                fullWidth
+                                value={widget.group?.key}
+                                onChange={(e) => setWidget({
+                                    ...widget, group: {
+                                        key: e.target.value,
+                                        values: widget.group?.values || []
+                                    }
+                                })}
+                                slotProps={{
+                                    input: {
+                                        sx: {
+                                            borderRadius: 2.4,
+                                            fontFamily: 'monospace'
+                                        },
+                                    }
+                                }}
+                            />
+                        </>
+                    }
+                })()
+            }
+        </Stack >
     );
 }
