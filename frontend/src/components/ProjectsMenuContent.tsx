@@ -4,21 +4,24 @@ import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import Stack from '@mui/material/Stack';
-import { Box, Divider } from '@mui/material';
+import { Box, Divider, IconButton } from '@mui/material';
 import { useNavigate, useParams } from "react-router";
-import { AddRounded, AutoFixNormal, BarChartRounded, FormatListBulletedRounded, SettingsRounded } from '@mui/icons-material';
+import { AddRounded, AutoFixNormal, BarChartRounded, FormatListBulletedRounded, Padding, Scale, SettingsRounded } from '@mui/icons-material';
 import { useEffect, useRef, useState } from 'react';
 import AddDashboardSheet from './DialogAddDashboard';
 import { authenticatedFetch } from '../utils/authentication';
 import { backendURL } from '../utils/defaults';
 import { Dashboard } from '../models/Dashboard';
+import DeleteIcon from '@mui/icons-material/Delete';
+import { transform } from 'framer-motion';
 
 export default function MenuContent() {
     const navigate = useNavigate();
     const { projectid, dashboardid } = useParams();
 
     const [open, setOpen] = useState(false);
-    const [dashboards, setDashboards] = useState<Dashboard[]>([])
+    const [dashboards, setDashboards] = useState<Dashboard[]>([]);
+    const [showDelete, setShowDelete] = useState<number[]>([]);
 
     const itemRefs = useRef<Record<string, HTMLLIElement | null>>({});
 
@@ -33,6 +36,20 @@ export default function MenuContent() {
             .then(data => {
                 setDashboards(data)
             })
+    }
+    function handleDelete() {
+        authenticatedFetch(backendURL + `/deletedashboard?`+`dashboard_id=${dashboardid}`,
+            {
+                method: "DELETE"
+            }
+        )
+            .then(response => {
+                if (response.status === 401) {
+                    throw new Error("unauthorized");
+                }
+                fetchDashboards();
+            });
+            
     }
 
     useEffect(() => {
@@ -88,27 +105,58 @@ export default function MenuContent() {
             </div>
 
             <List dense>
-                {dashboards && dashboards.length > 0 && dashboards.map((item, index) => (
-                    <ListItem
+                {dashboards && dashboards.length > 0 && dashboards.map((item, index) => {
+
+                    return (<ListItem
                         key={index}
                         disablePadding
                         ref={(el) => {
                             if (el) itemRefs.current[item.id] = el;
                         }}
                         sx={{ display: 'block' }}
+                        
                     >
-                        <ListItemButton
+                        <Stack
+                        direction={"row"}
+                        spacing={2}
+                        
+                        >
+                            <ListItemButton
                             selected={item.id === dashboardid}
                             onClick={() => navigate(`/projects/${projectid}/${item.id}`)}
                             sx={listItem}
+                            onMouseEnter={() => {
+                            setShowDelete(prev => {
+        if (!prev.includes(index)) {
+            return [...prev, index]; // neue Kopie mit zusätzlichem index
+        }
+        return prev; // keine Änderung nötig
+    });
+                        }}
+                        onMouseLeave={() => {
+                                setShowDelete(prev => prev.filter(i => i !== index)); // neue Kopie ohne diesen index
+                        }}
+                                                       
                         >
                             <ListItemIcon>
                                 <BarChartRounded />
                             </ListItemIcon>
                             <ListItemText primary={item.name} />
+                            {showDelete.includes(index) && <IconButton
+                            onClick={(e) => {
+                                e.preventDefault();
+                                handleDelete();
+                                }}
+                                sx={{padding: 0.5}}>
+                                <DeleteIcon fontSize='small' />
+                            </IconButton>
+                            }
+                            
+
                         </ListItemButton>
-                    </ListItem>
-                ))}
+                        </Stack>
+                    </ListItem>);
+})}
                 <ListItem key={"add dashboard"} disablePadding sx={{ display: 'block' }}>
                     <ListItemButton selected={false}
                         onClick={() => { setOpen(true); }}
