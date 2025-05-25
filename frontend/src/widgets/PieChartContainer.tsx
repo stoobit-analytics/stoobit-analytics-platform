@@ -61,7 +61,12 @@ export const PieChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
         widget.unique_users
     ]);
 
-    return <Box display="flex" justifyContent="center">
+    return <Box
+        display="flex"
+        justifyContent="center"
+        alignItems="center"
+        height="100%"
+    >
         {isLoading ? (
             <CircularProgress />
         ) : data.length === 0 ? (
