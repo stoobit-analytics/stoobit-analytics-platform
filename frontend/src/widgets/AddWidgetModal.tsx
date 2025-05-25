@@ -48,7 +48,7 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose }) => {
     function createWidget() {
         var w = widget;
         w.end_time = new Date().toISOString();
-                w.start_time = getStartTime(widget.start_time).toISOString();
+        w.start_time = getStartTime(widget.start_time).toISOString();
 
         authenticatedFetch(
             backendURL + "/" + dashboardid + "/" + "newWidget",
@@ -57,7 +57,7 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose }) => {
                 body: JSON.stringify(w)
             }
         ).then((res) => {
-            if(res.status == 200) {
+            if (res.status == 200) {
                 onClose();
             }
         });
@@ -148,7 +148,13 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose }) => {
                                 disableElevation
                                 onClick={() => createWidget()}
                                 sx={{ width: 87, height: 45, borderRadius: 2.4 }}
-                                disabled={widget.title === "" || widget.breakdown === ""}
+                                disabled={
+                                    widget.title === "" ||
+                                    widget.breakdown === "" ||
+                                    widget.breakdown === "name" ||
+                                    widget.breakdown === "custom" ||
+                                    widget.breakdown === "default"
+                                }
                             >
                                 Create
                             </Button>
