@@ -23,10 +23,10 @@ export const PieChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
         setData([]);
 
         const sendable = { ...widget };
-        if(!isIsoDate(sendable.end_time))
-        sendable.end_time = new Date().toISOString();
-    if(!isIsoDate(sendable.start_time))
-        sendable.start_time = getStartTime(widget.start_time).toISOString();
+        if (!isIsoDate(sendable.end_time))
+            sendable.end_time = new Date().toISOString();
+        if (!isIsoDate(sendable.start_time))
+            sendable.start_time = getStartTime(widget.start_time).toISOString();
 
         console.log(sendable.start_time)
         console.log(sendable.end_time)
@@ -45,20 +45,24 @@ export const PieChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
                 return result.json()
             }
             ).then((d: PieChartRes[]) => {
-                if(d != null) {
-                var ds = [];
+                if (d != null) {
+                    var ds = [];
 
-                for (let index = 0; index < d.length; index++) {
-                    const element = d[index];
-                    var value: PieChartValues = { label: "", value: 0, id: index };
-                    value.label = element.name;
-                    value.value = element.count;
-                    ds.push(value);
+                    for (let index = 0; index < d.length; index++) {
+                        const element = d[index];
+                        var value: PieChartValues = { label: "", value: 0, id: index };
+                        value.label = element.name;
+                        value.value = element.count;
+                        ds.push(value);
+                    }
+                    setData(ds);
                 }
-                setData(ds);
-            }
             });
-    }, [widget]);
+    }, [
+        widget.breakdown, widget.group, widget.filters,
+        widget.start_time, widget.end_time,
+        widget.unique_users
+    ]);
 
     return <Box display="flex" justifyContent="center">
         {isLoading ? (
@@ -74,7 +78,7 @@ export const PieChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
     </Box>;
 };
 function isIsoDate(str: string) {
-  if (!/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}.\d{3}Z/.test(str)) return false;
-  const d = new Date(str); 
-  return !isNaN(d.getTime()) && d.toISOString()===str; // valid date 
+    if (!/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}.\d{3}Z/.test(str)) return false;
+    const d = new Date(str);
+    return !isNaN(d.getTime()) && d.toISOString() === str; // valid date 
 };
