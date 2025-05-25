@@ -66,6 +66,7 @@ export const PieChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
         justifyContent="center"
         alignItems="center"
         height="100%"
+paddingLeft={4}
     >
         {isLoading ? (
             <CircularProgress />
@@ -79,7 +80,6 @@ export const PieChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
                     {
                         data: data,
                         innerRadius: 16,
-                        outerRadius: 101,
                         paddingAngle: 1,
                         cornerRadius: 5,
                         startAngle: -45,

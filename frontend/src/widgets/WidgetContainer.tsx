@@ -1,4 +1,4 @@
-import { Box } from "@mui/material";
+import { Box, Divider, Stack, Typography } from "@mui/material";
 import { Widget } from "../models/Widget";
 import { PieChartContainer } from "./PieChartContainer";
 import { BarChartContainer } from "./BarChartContainer";
@@ -11,8 +11,9 @@ type WidgetContainerProps = {
 };
 
 export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key }) => {
-    return <Box
+    return <Stack
         key={key}
+        direction="column"
         height={widgetHeight}
         style={{
             border: "1px solid #ddd",
@@ -21,14 +22,21 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key })
             padding: 0
         }}
     >
+        <Typography
+            sx={{ padding: 1.5 }}
+            fontWeight={"bold"}
+        >{widget.title}</Typography>
+
+        <Divider sx={{ my: 0 }} />
+
         {(() => {
             if (widget.type === "line" || widget.type === "stackedline") {
-                return <LineChartContainer widget={widget} height={widgetHeight} />
+                return <LineChartContainer widget={widget} height={widgetHeight - 100} />
             } else if (widget.type === "bar") {
-                return <BarChartContainer widget={widget} height={widgetHeight} />
+                return <BarChartContainer widget={widget} height={widgetHeight - 100} />
             } else if (widget.type === "pie") {
-                return <PieChartContainer widget={widget} height={widgetHeight} />
+                return <PieChartContainer widget={widget} height={widgetHeight - 100} />
             }
         })()}
-    </Box>;
+    </Stack>;
 };
