@@ -20,8 +20,8 @@ interface AddWidgetModalProps {
 const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets }) => {
     const queryParams = new URLSearchParams(location.search);
     const { projectid, dashboardid } = useParams();
-    const rowIndex = queryParams.get('rowIndex');
-    const columnIndex = queryParams.get('columnIndex');
+    const rowIndex = Number(queryParams.get('rowIndex'));
+    const columnIndex = Number(queryParams.get('columnIndex'));
 
     const [widget, setWidget] = useState<Widget>({
         project_id: projectid,
@@ -48,10 +48,10 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets 
     }, []);
 
     function createWidget() {
-        if (columnIndex === "0" && rowIndex === "0") {
-            widgets.push([widget])
+        if (widgets.length === rowIndex) {
+            widgets.push([widget]);
         } else {
-            
+            widgets[rowIndex].splice(columnIndex, 0, widget);
         }
 
         authenticatedFetch(
@@ -63,12 +63,17 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets 
         ).then((res) => {
             if (res.status == 200) {
                 onClose();
+                reset();
             }
         });
     }
 
     function cancel() {
-        onClose()
+        onClose();
+        reset();
+    }
+
+    function reset() {
         setWidget({
             project_id: projectid,
             title: "", description: "", type: "pie",
