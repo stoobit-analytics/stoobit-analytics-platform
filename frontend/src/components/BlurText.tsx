@@ -103,7 +103,7 @@ const BlurText: React.FC<BlurTextProps> = ({
       style={{ 
         display: 'flex', 
         flexWrap: 'wrap',
-        ...style // Add this line to spread custom styles
+        ...style 
       }}
     >
       {elements.map((segment, index) => {

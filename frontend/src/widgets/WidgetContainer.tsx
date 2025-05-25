@@ -1,9 +1,10 @@
-import { Box } from "@mui/material";
+import { Box, Divider, Stack, Typography } from "@mui/material";
 import { Widget } from "../models/Widget";
 import { PieChartContainer } from "./PieChartContainer";
 import { BarChartContainer } from "./BarChartContainer";
 import { LineChartContainer } from "./LineChartContainer";
 import { widgetHeight } from "../pages/DashboardPage";
+import WidgetOptionsMenu from "./WidgetOptionsMenu";
 
 type WidgetContainerProps = {
     widget: Widget;
@@ -11,8 +12,9 @@ type WidgetContainerProps = {
 };
 
 export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key }) => {
-    return <Box
+    return <Stack
         key={key}
+        direction="column"
         height={widgetHeight}
         style={{
             border: "1px solid #ddd",
@@ -21,14 +23,26 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key })
             padding: 0
         }}
     >
+        <Stack width="100%" direction="row">
+            <Typography
+                sx={{ padding: 1.5 }}
+                fontWeight={"bold"}
+            >{widget.title}</Typography>
+            
+            <Box flexGrow={1} />
+            <WidgetOptionsMenu />
+        </Stack>
+
+        <Divider sx={{ my: 0 }} />
+
         {(() => {
             if (widget.type === "line" || widget.type === "stackedline") {
-                return <LineChartContainer widget={widget} height={widgetHeight} />
+                return <LineChartContainer widget={widget} height={widgetHeight - 100} />
             } else if (widget.type === "bar") {
-                return <BarChartContainer widget={widget} height={widgetHeight} />
+                return <BarChartContainer widget={widget} height={widgetHeight - 100} />
             } else if (widget.type === "pie") {
-                return <PieChartContainer widget={widget} height={widgetHeight} />
+                return <PieChartContainer widget={widget} height={widgetHeight - 100} />
             }
         })()}
-    </Box>;
+    </Stack>;
 };

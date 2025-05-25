@@ -3,7 +3,7 @@ import { SACheckbox } from "../components/SACheckbox";
 import { Widget } from "../models/Widget";
 import SATextField from "../components/TextField";
 import { AddRounded } from "@mui/icons-material";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type AddWidgetTypePickerProps = {
     widget: Widget;
@@ -13,11 +13,7 @@ type AddWidgetTypePickerProps = {
 export default function AddWidgetSettingsData(
     { widget, setWidget }: AddWidgetTypePickerProps
 ) {
-    const [type, setType] = useState<string | undefined>();
-
     function breakdownChange(newType: string) {
-        setType(newType);
-
         let newBreakdown = "";
 
         if (newType === "name") {
@@ -33,6 +29,12 @@ export default function AddWidgetSettingsData(
         setWidget({ ...widget, breakdown: newBreakdown });
     }
 
+    const type = (() => {
+        if (widget.breakdown === "name") return "name";
+        if (widget.breakdown.startsWith("default")) return "default";
+        if (widget.breakdown.startsWith("custom")) return "custom";
+        return undefined;
+    })();
 
     return (
         <Stack direction="column" spacing={2} sx={{ px: 2, pb: 3 }}>
@@ -60,7 +62,7 @@ export default function AddWidgetSettingsData(
                     sx={{ borderRadius: 2.4, }}
                     value={type}
                     label="Type"
-                    onChange={(event) => {breakdownChange(event.target.value) }}
+                    onChange={(event) => { breakdownChange(event.target.value) }}
                 >
                     <MenuItem value={"name"}>Event</MenuItem>
                     <MenuItem value={"default"}>Default Property</MenuItem>

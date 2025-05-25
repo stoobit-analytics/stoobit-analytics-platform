@@ -6,14 +6,12 @@ import ListItemText from '@mui/material/ListItemText';
 import Stack from '@mui/material/Stack';
 import { Box, Divider, IconButton } from '@mui/material';
 import { useNavigate, useParams } from "react-router";
-import { AddRounded, AutoFixNormal, BarChartRounded, FormatListBulletedRounded, Padding, Scale, SettingsRounded } from '@mui/icons-material';
+import { AddRounded, BarChartRounded, DeleteRounded, FormatListBulletedRounded, SettingsRounded } from '@mui/icons-material';
 import { useEffect, useRef, useState } from 'react';
 import AddDashboardSheet from './DialogAddDashboard';
 import { authenticatedFetch } from '../utils/authentication';
 import { backendURL } from '../utils/defaults';
 import { Dashboard } from '../models/Dashboard';
-import DeleteIcon from '@mui/icons-material/Delete';
-import { transform } from 'framer-motion';
 
 export default function MenuContent() {
     const navigate = useNavigate();
@@ -38,7 +36,7 @@ export default function MenuContent() {
             })
     }
     function handleDelete() {
-        authenticatedFetch(backendURL + `/deletedashboard?`+`dashboard_id=${dashboardid}`,
+        authenticatedFetch(backendURL + `/deletedashboard?` + `dashboard_id=${dashboardid}`,
             {
                 method: "DELETE"
             }
@@ -48,8 +46,8 @@ export default function MenuContent() {
                     throw new Error("unauthorized");
                 }
                 fetchDashboards();
+                navigate(`/projects/${projectid}`)
             });
-            
     }
 
     useEffect(() => {
@@ -114,49 +112,49 @@ export default function MenuContent() {
                             if (el) itemRefs.current[item.id] = el;
                         }}
                         sx={{ display: 'block' }}
-                        
+
                     >
                         <Stack
-                        direction={"row"}
-                        spacing={2}
-                        
+                            direction={"row"}
+                            spacing={2}
+
                         >
                             <ListItemButton
-                            selected={item.id === dashboardid}
-                            onClick={() => navigate(`/projects/${projectid}/${item.id}`)}
-                            sx={listItem}
-                            onMouseEnter={() => {
-                            setShowDelete(prev => {
-        if (!prev.includes(index)) {
-            return [...prev, index]; // neue Kopie mit zusätzlichem index
-        }
-        return prev; // keine Änderung nötig
-    });
-                        }}
-                        onMouseLeave={() => {
-                                setShowDelete(prev => prev.filter(i => i !== index)); // neue Kopie ohne diesen index
-                        }}
-                                                       
-                        >
-                            <ListItemIcon>
-                                <BarChartRounded />
-                            </ListItemIcon>
-                            <ListItemText primary={item.name} />
-                            {showDelete.includes(index) && <IconButton
-                            onClick={(e) => {
-                                e.preventDefault();
-                                handleDelete();
+                                selected={item.id === dashboardid}
+                                onClick={() => navigate(`/projects/${projectid}/${item.id}`)}
+                                sx={listItem}
+                                onMouseEnter={() => {
+                                    setShowDelete(prev => {
+                                        if (!prev.includes(index)) {
+                                            return [...prev, index]; // neue Kopie mit zusätzlichem index
+                                        }
+                                        return prev; // keine Änderung nötig
+                                    });
                                 }}
-                                sx={{padding: 0.5}}>
-                                <DeleteIcon fontSize='small' />
-                            </IconButton>
-                            }
-                            
+                                onMouseLeave={() => {
+                                    setShowDelete(prev => prev.filter(i => i !== index)); // neue Kopie ohne diesen index
+                                }}
 
-                        </ListItemButton>
+                            >
+                                <ListItemIcon>
+                                    <BarChartRounded />
+                                </ListItemIcon>
+                                <ListItemText primary={item.name} />
+                                {showDelete.includes(index) && <IconButton
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        handleDelete();
+                                    }}
+                                    sx={{ padding: 0.5 }}>
+                                    <DeleteRounded fontSize='small' />
+                                </IconButton>
+                                }
+
+
+                            </ListItemButton>
                         </Stack>
                     </ListItem>);
-})}
+                })}
                 <ListItem key={"add dashboard"} disablePadding sx={{ display: 'block' }}>
                     <ListItemButton selected={false}
                         onClick={() => { setOpen(true); }}
