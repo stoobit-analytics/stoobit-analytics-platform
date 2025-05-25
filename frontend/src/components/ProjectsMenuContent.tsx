@@ -46,8 +46,8 @@ export default function MenuContent() {
                     throw new Error("unauthorized");
                 }
                 fetchDashboards();
+                navigate(`/projects/${projectid}`)
             });
-
     }
 
     useEffect(() => {

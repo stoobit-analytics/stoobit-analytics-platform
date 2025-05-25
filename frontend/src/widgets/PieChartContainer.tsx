@@ -28,9 +28,6 @@ export const PieChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
         if (!isIsoDate(sendable.start_time))
             sendable.start_time = getStartTime(widget.start_time).toISOString();
 
-        console.log(sendable.start_time)
-        console.log(sendable.end_time)
-
         authenticatedFetch(backendURL + `/widgets/loadData`,
             {
                 method: "POST",
