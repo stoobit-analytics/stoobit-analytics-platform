@@ -23,8 +23,10 @@ export const PieChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
         setData([]);
 
         const sendable = { ...widget };
+        if(!isIsoDate(sendable.end_time))
         sendable.end_time = new Date().toISOString();
-        sendable.start_time = getStartTime(widget.start_time).toISOString()
+    if(!isIsoDate(sendable.start_time))
+        sendable.start_time = getStartTime(widget.start_time).toISOString();
 
         console.log(sendable.start_time)
         console.log(sendable.end_time)
@@ -43,6 +45,7 @@ export const PieChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
                 return result.json()
             }
             ).then((d: PieChartRes[]) => {
+                if(d != null) {
                 var ds = [];
 
                 for (let index = 0; index < d.length; index++) {
@@ -53,6 +56,7 @@ export const PieChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
                     ds.push(value);
                 }
                 setData(ds);
+            }
             });
     }, [widget]);
 
@@ -68,4 +72,9 @@ export const PieChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
             />
         )}
     </Box>;
-}
+};
+function isIsoDate(str: string) {
+  if (!/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}.\d{3}Z/.test(str)) return false;
+  const d = new Date(str); 
+  return !isNaN(d.getTime()) && d.toISOString()===str; // valid date 
+};

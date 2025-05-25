@@ -5,8 +5,10 @@ import { Widget } from '../models/Widget';
 import { LineChartContainer } from './LineChartContainer';
 import { BarChartContainer } from './BarChartContainer';
 import { PieChartContainer } from './PieChartContainer';
-import { TimeRangeSelector } from './TimeRangeSelector';
-import { useParams } from 'react-router';
+import { getStartTime, TimeRangeSelector } from './TimeRangeSelector';
+import { useNavigate, useParams } from 'react-router';
+import { authenticatedFetch } from '../utils/authentication';
+import { backendURL } from '../utils/defaults';
 
 interface AddWidgetModalProps {
     open: boolean;
@@ -15,8 +17,7 @@ interface AddWidgetModalProps {
 
 const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose }) => {
     const queryParams = new URLSearchParams(location.search);
-    const { projectid } = useParams();
-
+    const { projectid, dashboardid } = useParams();
     const rowIndex = queryParams.get('rowIndex');
     const columnIndex = queryParams.get('columnIndex');
 
@@ -45,7 +46,21 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose }) => {
     }, []);
 
     function createWidget() {
+        var w = widget;
+        w.end_time = new Date().toISOString();
+                w.start_time = getStartTime(widget.start_time).toISOString();
 
+        authenticatedFetch(
+            backendURL + "/" + dashboardid + "/" + "newWidget",
+            {
+                method: "POST",
+                body: JSON.stringify(w)
+            }
+        ).then((res) => {
+            if(res.status == 200) {
+                onClose();
+            }
+        });
     }
 
     function cancel() {

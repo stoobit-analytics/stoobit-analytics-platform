@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { authenticatedFetch } from '../utils/authentication';
 import { backendURL } from '../utils/defaults';
 import { Widget } from '../models/Widget';
-import { Button, Stack } from '@mui/material';
+import { Button, Stack, Typography } from '@mui/material';
 
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import { WidgetContainer } from '../widgets/WidgetContainer';
@@ -21,6 +21,9 @@ export const DashboardPage: React.FC = () => {
 
     const [widgets, setWidgets] = useState<Widget[][]>([]);
     const [loading, setLoading] = useState(true);
+    const [openAddModal, setOpenAddModal] = useState(false);
+
+
     useEffect(() => {
         setLoading(true);
 
@@ -35,10 +38,9 @@ export const DashboardPage: React.FC = () => {
                 setWidgets(data);
                 setLoading(false);
             });
-    }, [dashboardid]);
+    }, [dashboardid, openAddModal]);
 
     { /* Modal Handling */ }
-    const [openAddModal, setOpenAddModal] = useState(false);
     const handleOpen = (rowIndex: number, columnIndex: number) => {
         setOpenAddModal(true);
         navigate(`?rowIndex=${rowIndex}&columnIndex=${columnIndex}`);
@@ -53,7 +55,6 @@ export const DashboardPage: React.FC = () => {
             window.removeEventListener('popstate', handlePopState);
         };
     }, []);
-    { /*  */ }
 
     const gridSpacing = 1.7;
     return <>
@@ -68,9 +69,9 @@ export const DashboardPage: React.FC = () => {
                 paddingRight: theme.spacing(gridSpacing),
                 paddingBottom: theme.spacing(gridSpacing),
             }}>
+                {widgets.map((row, rowIndex) => {
 
-                {widgets.map((row, rowIndex) => (
-                    <Stack
+                    return (<Stack
                         key={rowIndex}
                         direction={"row"}
                         spacing={gridSpacing}
@@ -98,7 +99,8 @@ export const DashboardPage: React.FC = () => {
                             <AddRoundedIcon />
                         </Button>
                     </Stack>
-                ))}
+                ); 
+            })}
 
                 <Button
                     style={{

@@ -28,11 +28,11 @@ func createDashboardApi(db *sql.DB, w http.ResponseWriter, r *http.Request, user
 		w.WriteHeader(http.StatusUnauthorized)
 		return
 	}
-
 	if id, err := createDashboard(db, dashboard); err == nil {
 		response := map[string]string{
 			"id": id,
 		}
+		fmt.Print(err)
 
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(response)
@@ -92,6 +92,8 @@ func loadWidgets(db *sql.DB, w http.ResponseWriter, r *http.Request, user string
 	`
 
 	err := db.QueryRow(query, id).Scan(&widgets)
+	fmt.Print(string(widgets))
+
 	if err != nil {
 		w.WriteHeader(http.StatusNotFound)
 		return

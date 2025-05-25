@@ -13,10 +13,10 @@ func createDashboard(db *sql.DB, dashboard Dashboard) (string, error) {
 	query := "INSERT INTO dashboards(id, project_id, name, widgets) VALUES($1, $2, $3, $4)"
 
 	id := uuid.New().String()
-	widgets, _ := json.Marshal([][]Widget{})
+	fmt.Print(dashboard)
 
 	if _, err := db.Exec(
-		query, id, dashboard.ProjectId, dashboard.Name, widgets,
+		query, id, dashboard.ProjectId, dashboard.Name, "[]",
 	); err != nil {
 		fmt.Println(err)
 		return "", err
@@ -43,6 +43,33 @@ func validDashboardId(db *sql.DB, dashboard_id string, user string) (bool, error
 	}
 
 	return exists, nil
+}
+
+func getDashboard(db *sql.DB, dashboardid string, user string) (Dashboard, error) {
+	query := `
+	SELECT id, name, project_id, widgets
+	FROM dashboards
+	WHERE id = $1
+  	AND project_id IN
+    (SELECT id
+     FROM projects
+     WHERE user_id =
+         (SELECT id
+          FROM users
+          WHERE email = $2
+		)
+	)
+	`
+	var dashboard Dashboard
+	var j json.RawMessage
+
+	err := db.QueryRow(query, dashboardid, user).Scan(&dashboard.Id, &dashboard.Name, &dashboard.ProjectId, &j)
+	err2 := json.Unmarshal(j, &dashboard.Widgets)
+	if err != nil && err2 != nil {
+		return dashboard, err
+	}
+
+	return dashboard, nil
 }
 
 func getDashboards(db *sql.DB, projectid string, user string) ([]Dashboard, error) {
