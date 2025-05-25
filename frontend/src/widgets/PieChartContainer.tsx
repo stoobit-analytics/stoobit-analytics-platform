@@ -66,7 +66,8 @@ export const PieChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
         justifyContent="center"
         alignItems="center"
         height="100%"
-paddingLeft={4}
+        paddingLeft={3}
+        paddingRight={3}
     >
         {isLoading ? (
             <CircularProgress />
@@ -75,7 +76,7 @@ paddingLeft={4}
         ) : (
 
             <PieChart
-                sx={{ maxWidth: "400px" }}
+                sx={{ maxWidth: "380px" }}
                 series={[
                     {
                         data: data,

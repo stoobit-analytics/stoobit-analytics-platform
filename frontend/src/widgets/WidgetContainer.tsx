@@ -4,6 +4,7 @@ import { PieChartContainer } from "./PieChartContainer";
 import { BarChartContainer } from "./BarChartContainer";
 import { LineChartContainer } from "./LineChartContainer";
 import { widgetHeight } from "../pages/DashboardPage";
+import WidgetOptionsMenu from "./WidgetOptionsMenu";
 
 type WidgetContainerProps = {
     widget: Widget;
@@ -22,10 +23,15 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key })
             padding: 0
         }}
     >
-        <Typography
-            sx={{ padding: 1.5 }}
-            fontWeight={"bold"}
-        >{widget.title}</Typography>
+        <Stack width="100%" direction="row">
+            <Typography
+                sx={{ padding: 1.5 }}
+                fontWeight={"bold"}
+            >{widget.title}</Typography>
+            
+            <Box flexGrow={1} />
+            <WidgetOptionsMenu />
+        </Stack>
 
         <Divider sx={{ my: 0 }} />
 
