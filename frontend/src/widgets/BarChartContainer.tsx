@@ -42,6 +42,7 @@ export const BarChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
             xAxis={[{ scaleType: 'band', data: xAxisLabels }]}
             series={series}
             height={height}
+            borderRadius={8}
         />
     );
 }

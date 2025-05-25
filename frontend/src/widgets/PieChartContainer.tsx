@@ -43,9 +43,19 @@ authenticatedFetch(backendURL + `/widgets/loadData`,
     return <PieChart
         series={[
             {
-                data: data,
-            },
+            data: data,
+            innerRadius: 16,
+            outerRadius: 101,
+            paddingAngle: 1,
+            cornerRadius: 5,
+            startAngle: -45,
+            endAngle: 320,
+            cx: 150,
+            cy: 150,
+            highlightScope: { fade: 'global', highlight: 'item' },
+            faded: { innerRadius: 30, additionalRadius: -30, color: 'gray' },
+           
+            }
         ]}
-        height={height}
-    />;
+        />
 }
