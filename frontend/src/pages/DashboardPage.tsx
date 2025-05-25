@@ -116,7 +116,7 @@ export const DashboardPage: React.FC = () => {
                 </Button>
             </Stack >}
 
-        <AddWidgetModal open={openAddModal} onClose={() => {
+        <AddWidgetModal open={openAddModal} widgets={widgets} onClose={() => {
             setOpenAddModal(false);
         }} />
     </>;
