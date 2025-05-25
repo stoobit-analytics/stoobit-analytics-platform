@@ -2,16 +2,25 @@ import { Box, Typography } from "@mui/material";
 import NavigationBar from "../components/NavigationBar";
 
 import BlurText from "../components/BlurText";
+import { useEffect } from "react";
+import checkIfSignedIn from "../utils/authentication";
+import { useNavigate } from "react-router";
 
 const LandingPage: React.FC = () => {
-
+  let navigate = useNavigate();
   const handleAnimationComplete = () => {
     console.log('Animation completed!');
   };
 
+  useEffect(() => {
+    if (checkIfSignedIn()) {
+      navigate("/projects");
+    }
+  }, []);
+
   return (
     <Box sx={{ height: "100vh", display: "flex", flexDirection: "column", p: 3, position: "relative" }}>
-     
+
       <NavigationBar />
       <Box
         sx={{
@@ -25,7 +34,7 @@ const LandingPage: React.FC = () => {
           position: "relative", // Ensure content stays above background
           zIndex: 1,
         }}
-      > 
+      >
         <BlurText
           text="Build better apps with data."
           delay={150}
@@ -39,7 +48,7 @@ const LandingPage: React.FC = () => {
             lineHeight: 1.2,
           }}
         />
-        
+
       </Box>
     </Box>
   );
