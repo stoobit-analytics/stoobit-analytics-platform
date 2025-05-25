@@ -151,7 +151,6 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose }) => {
                                 disabled={
                                     widget.title === "" ||
                                     widget.breakdown === "" ||
-                                    widget.breakdown === "name" ||
                                     widget.breakdown === "custom" ||
                                     widget.breakdown === "default"
                                 }
