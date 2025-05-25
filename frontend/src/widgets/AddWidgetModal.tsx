@@ -5,21 +5,23 @@ import { Widget } from '../models/Widget';
 import { LineChartContainer } from './LineChartContainer';
 import { BarChartContainer } from './BarChartContainer';
 import { PieChartContainer } from './PieChartContainer';
-import { getStartTime, TimeRangeSelector } from './TimeRangeSelector';
-import { useNavigate, useParams } from 'react-router';
+import { TimeRangeSelector } from './TimeRangeSelector';
+import { useParams } from 'react-router';
 import { authenticatedFetch } from '../utils/authentication';
 import { backendURL } from '../utils/defaults';
 
 interface AddWidgetModalProps {
     open: boolean;
     onClose: () => void;
+
+    widgets: Widget[][]
 }
 
-const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose }) => {
+const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets }) => {
     const queryParams = new URLSearchParams(location.search);
     const { projectid, dashboardid } = useParams();
-    const rowIndex = queryParams.get('rowIndex');
-    const columnIndex = queryParams.get('columnIndex');
+    const rowIndex = Number(queryParams.get('rowIndex'));
+    const columnIndex = Number(queryParams.get('columnIndex'));
 
     const [widget, setWidget] = useState<Widget>({
         project_id: projectid,
@@ -46,25 +48,32 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose }) => {
     }, []);
 
     function createWidget() {
-        var w = widget;
-        w.end_time = new Date().toISOString();
-        w.start_time = getStartTime(widget.start_time).toISOString();
+        if (widgets.length === rowIndex) {
+            widgets.push([widget]);
+        } else {
+            widgets[rowIndex].splice(columnIndex, 0, widget);
+        }
 
         authenticatedFetch(
             backendURL + "/" + dashboardid + "/" + "newWidget",
             {
                 method: "POST",
-                body: JSON.stringify(w)
+                body: JSON.stringify(widgets)
             }
         ).then((res) => {
             if (res.status == 200) {
                 onClose();
+                reset();
             }
         });
     }
 
     function cancel() {
-        onClose()
+        onClose();
+        reset();
+    }
+
+    function reset() {
         setWidget({
             project_id: projectid,
             title: "", description: "", type: "pie",

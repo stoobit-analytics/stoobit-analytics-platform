@@ -1,8 +1,6 @@
 package main
 
 import (
-	"time"
-
 	"github.com/google/uuid"
 )
 
@@ -19,8 +17,8 @@ type Widget struct {
 	Group     Tag    `json:"group"`
 	Filters   []Tag  `json:"filters"`
 
-	StartTime time.Time `json:"start_time"`
-	EndTime   time.Time `json:"end_time"`
+	StartTime string `json:"start_time"`
+	EndTime   string `json:"end_time"`
 }
 
 type Tag struct {
