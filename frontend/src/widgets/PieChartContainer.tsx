@@ -5,57 +5,91 @@ import { authenticatedFetch } from "../utils/authentication";
 import { PieChartRes, PieChartValues } from "../models/PieChartResult";
 import { backendURL } from "../utils/defaults";
 import { useNavigate } from "react-router";
+import { getStartTime } from "./TimeRangeSelector";
+import { Box, CircularProgress, Typography } from "@mui/material";
 
 type WidgetContainerProps = {
     widget: Widget;
-    height: number | undefined
+    height: number | undefined;
 };
 
 export const PieChartContainer: React.FC<WidgetContainerProps> = ({ widget, height }) => {
     const [data, setData] = useState<PieChartValues[]>([]);
+    const [isLoading, setLoading] = useState(true);
+
     const navigate = useNavigate();
     useEffect(() => {
-authenticatedFetch(backendURL + `/widgets/loadData`,
-    {
-        method: "POST",
-        body: JSON.stringify(widget)
-    }
-)
+        setLoading(true);
+        setData([]);
+
+        const sendable = { ...widget };
+        if (!isIsoDate(sendable.end_time))
+            sendable.end_time = new Date().toISOString();
+        if (!isIsoDate(sendable.start_time))
+            sendable.start_time = getStartTime(widget.start_time).toISOString();
+
+        authenticatedFetch(backendURL + `/widgets/loadData`, {
+            method: "POST",
+            body: JSON.stringify(sendable)
+        })
             .then(result => {
                 if (result.status === 401) {
                     navigate("/signin");
                 }
-                return result.json()
-            }
-            ).then((d: PieChartRes[]) => {
-                var ds = [];
-
-                for (let index = 0; index < d.length; index++) {
-                    const element = d[index];
-                    var value: PieChartValues = {label:"", value: 0, id: index};
-                    value.label = element.name;
-                    value.value = element.count;
-                    ds.push(value);
+                setLoading(false);
+                return result.json();
+            })
+            .then((d: PieChartRes[]) => {
+                if (d != null) {
+                    const ds = d.map((element, index) => ({
+                        label: element.name,
+                        value: element.count,
+                        id: index
+                    }));
+                    setData(ds);
                 }
-                setData(ds);
             });
-    }, []);
-    return <PieChart
-        series={[
-            {
-            data: data,
-            innerRadius: 16,
-            outerRadius: 101,
-            paddingAngle: 1,
-            cornerRadius: 5,
-            startAngle: -45,
-            endAngle: 320,
-            cx: 150,
-            cy: 150,
-            highlightScope: { fade: 'global', highlight: 'item' },
-            faded: { innerRadius: 30, additionalRadius: -30, color: 'gray' },
-           
-            }
-        ]}
-        />
+    }, [
+        widget.breakdown,
+        widget.group,
+        widget.filters,
+        widget.start_time,
+        widget.end_time,
+        widget.unique_users
+    ]);
+
+    return (
+        <Box display="flex" justifyContent="center">
+            {isLoading ? (
+                <CircularProgress />
+            ) : data.length === 0 ? (
+                <Typography>No Data to Display</Typography>
+            ) : (
+                <PieChart
+                    series={[
+                        {
+                            data: data,
+                            innerRadius: 16,
+                            outerRadius: 101,
+                            paddingAngle: 1,
+                            cornerRadius: 5,
+                            startAngle: -45,
+                            endAngle: 320,
+                            cx: 150,
+                            cy: 150,
+                            highlightScope: { fade: 'global', highlight: 'item' },
+                            faded: { innerRadius: 30, additionalRadius: -30, color: 'gray' },
+                        }
+                    ]}
+                    height={height}
+                />
+            )}
+        </Box>
+    );
+};
+
+function isIsoDate(str: string) {
+    if (!/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}.\d{3}Z/.test(str)) return false;
+    const d = new Date(str);
+    return !isNaN(d.getTime()) && d.toISOString() === str;
 }
