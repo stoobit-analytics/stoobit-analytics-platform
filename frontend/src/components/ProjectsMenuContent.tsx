@@ -121,7 +121,9 @@ export default function MenuContent() {
                         >
                             <ListItemButton
                                 selected={item.id === dashboardid}
-                                onClick={() => navigate(`/projects/${projectid}/${item.id}`)}
+                                onClick={() => {
+                                    navigate(`/projects/${projectid}/${item.id}?title=${item.name}`)
+                                }}
                                 sx={listItem}
                                 onMouseEnter={() => {
                                     setShowDelete(prev => {

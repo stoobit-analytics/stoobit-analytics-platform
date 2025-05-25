@@ -19,6 +19,9 @@ export const DashboardPage: React.FC = () => {
     const navigate = useNavigate();
     const { dashboardid } = useParams();
 
+    const queryParams = new URLSearchParams(location.search);
+    const title = queryParams.get('title');
+
     const [widgets, setWidgets] = useState<Widget[][]>([]);
     const [loading, setLoading] = useState(true);
     const [openAddModal, setOpenAddModal] = useState(false);
@@ -43,7 +46,7 @@ export const DashboardPage: React.FC = () => {
     { /* Modal Handling */ }
     const handleOpen = (rowIndex: number, columnIndex: number) => {
         setOpenAddModal(true);
-        navigate(`?rowIndex=${rowIndex}&columnIndex=${columnIndex}`);
+        navigate(`?rowIndex=${rowIndex}&columnIndex=${columnIndex}&title=${title}`);
     };
     useEffect(() => {
         const handlePopState = () => {
@@ -69,8 +72,16 @@ export const DashboardPage: React.FC = () => {
                 paddingRight: theme.spacing(gridSpacing),
                 paddingBottom: theme.spacing(gridSpacing),
             }}>
-                {widgets.map((row, rowIndex) => {
+                <Typography
+                    variant="h4"
+                    component="h1"
+                    fontWeight={700}
+                    sx={{ pb: 3, pt: 1 }}
+                >
+                    {title}
+                </Typography>
 
+                {widgets.map((row, rowIndex) => {
                     return (<Stack
                         key={rowIndex}
                         direction={"row"}
@@ -99,8 +110,8 @@ export const DashboardPage: React.FC = () => {
                             <AddRoundedIcon />
                         </Button>
                     </Stack>
-                ); 
-            })}
+                    );
+                })}
 
                 <Button
                     style={{

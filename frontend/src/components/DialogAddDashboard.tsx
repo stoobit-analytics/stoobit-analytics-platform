@@ -19,7 +19,7 @@ export default function AddDashboardSheet({
     width = 500,
     ...rest
 }: CenterSheetProps) {
-    const navigete = useNavigate();
+    const navigate = useNavigate();
 
     const [error, setError] = useState(false);
     const [loading, setLoading] = useState(false);
@@ -51,7 +51,7 @@ export default function AddDashboardSheet({
                 setTitle("");
 
                 onSuccess();
-                navigete(`/projects/${projectid}/${json.id}`)
+                navigate(`/projects/${projectid}/${json.id}?title=${title}`)
             })
             .catch(_ => {
                 setLoading(false);
