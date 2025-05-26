@@ -28,7 +28,12 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key })
                 sx={{ padding: 1.5 }}
                 fontWeight={"bold"}
             >{widget.title}</Typography>
-            
+
+            <Typography
+                sx={{ padding: 1.5, paddingLeft: 0 }}
+                color="grey"
+            >({widget.start_time})</Typography>
+
             <Box flexGrow={1} />
             <WidgetOptionsMenu />
         </Stack>
