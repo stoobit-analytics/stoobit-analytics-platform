@@ -5,7 +5,8 @@ import ListItemText from '@mui/material/ListItemText';
 import ListSubheader from '@mui/material/ListSubheader';
 import Select, { selectClasses } from '@mui/material/Select';
 import { styled } from '@mui/material/styles';
-import { AreaChartRounded, BarChartRounded, PieChartRounded, TimelineRounded } from '@mui/icons-material';
+import { AreaChartRounded, BarChartRounded, PieChartRounded, PublicRounded, TableChartRounded, TagRounded, TimelineRounded } from '@mui/icons-material';
+import { Divider } from '@mui/material';
 
 const Avatar = styled(MuiAvatar)(({ theme }) => ({
     width: 28,
@@ -59,7 +60,7 @@ export default function AddWidgetTypePicker({ onChange, selection }: AddWidgetTy
                 },
             }}
         >
-            <ListSubheader sx={{ pt: 0 }}>Types</ListSubheader>
+            <ListSubheader sx={{ pt: 0 }}>Charts</ListSubheader>
 
             <MenuItem key="line" value="line">
                 <ListItemAvatar>
@@ -97,6 +98,36 @@ export default function AddWidgetTypePicker({ onChange, selection }: AddWidgetTy
                 <ListItemText primary={"Pie"} />
             </MenuItem>
 
+            <Divider />
+
+            <ListSubheader sx={{ pt: 0 }}>Others</ListSubheader>
+
+            <MenuItem key="number" value="number">
+                <ListItemAvatar>
+                    <Avatar alt={"Number"}>
+                        <TagRounded sx={{ fontSize: '1rem' }} />
+                    </Avatar>
+                </ListItemAvatar>
+                <ListItemText primary={"Number"} />
+            </MenuItem>
+
+             <MenuItem key="table" value="table">
+                <ListItemAvatar>
+                    <Avatar alt={"Table"}>
+                        <TableChartRounded sx={{ fontSize: '1rem' }} />
+                    </Avatar>
+                </ListItemAvatar>
+                <ListItemText primary={"Table"} />
+            </MenuItem>
+
+             <MenuItem key="map" value="map">
+                <ListItemAvatar>
+                    <Avatar alt={"Map Chart"}>
+                        <PublicRounded sx={{ fontSize: '1rem' }} />
+                    </Avatar>
+                </ListItemAvatar>
+                <ListItemText primary={"Map"} />
+            </MenuItem>
         </Select>
     );
 }
