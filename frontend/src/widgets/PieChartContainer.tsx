@@ -85,7 +85,7 @@ export const PieChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
                         cornerRadius: 5,
                         startAngle: -45,
                         endAngle: 320,
-                        highlightScope: { fade: 'global', highlight: 'item' },
+                        highlightScope: { fade: 'global' },
                         faded: { innerRadius: 30, additionalRadius: -30, color: 'gray' },
 
                     }
