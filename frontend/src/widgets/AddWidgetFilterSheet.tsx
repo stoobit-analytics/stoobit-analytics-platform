@@ -21,13 +21,25 @@ export default function AddFilterSheet({
 }: CenterSheetProps) {
 
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault()
+        setWidget(prev => ({
+            ...prev,
+            filters: [...prev.filters, filter],
+        }));
 
+        onClose();
+        setValues("");
+        setFilter({
+            key: "",
+            values: []
+        });
     }
 
+    const [values, setValues] = useState("");
     const [filter, setFilter] = useState<Tag>({
         key: "",
         values: []
-    })
+    });
 
     function breakdownChange(newType: string) {
         let newKey = "";
@@ -139,24 +151,22 @@ export default function AddFilterSheet({
                         />
                     </Stack>
 
-                    <Autocomplete
-                        multiple
-                        id="tags-filled"
-                        options={[]}
-                        defaultValue={filter.values}
-                        freeSolo
-                        renderInput={(params) => (
-                            <SATextField
-                                {...params}
-                                helperText={"Enter each value separated by a comma."}
-                                variant="filled"
-                                label="Values"
-                                value={""}
-                                onChange={(e) => {
+                    <SATextField
+                        helperText={"Enter each value separated by a comma."}
+                        variant="filled"
+                        label="Values"
+                        value={values}
+                        onChange={(e) => {
+                            setValues(e.target.value)
+                            const tags = e.target.value
+                                .split(',')
+                                .map(s => s.trim())
+                                .filter(s => s.length > 0);
 
-                                }}
-                            />
-                        )}
+                            setFilter(prev => ({
+                                ...prev, values: tags,
+                            }));
+                        }}
                     />
 
                     <Stack direction="row" alignItems="center" paddingTop="27px" height="45px">
@@ -165,6 +175,7 @@ export default function AddFilterSheet({
                             disableElevation
                             onClick={() => {
                                 onClose();
+                                setValues("");
                                 setFilter({
                                     key: "",
                                     values: []
