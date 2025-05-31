@@ -19,7 +19,7 @@ export default function AddWidgetSettingsChart(
                 color="gray"
                 sx={{ pt: 2, pb: 0 }}
             >
-                Chart
+                Type
             </Typography>
 
 
