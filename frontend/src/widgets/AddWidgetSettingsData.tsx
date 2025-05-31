@@ -4,6 +4,7 @@ import { Widget } from "../models/Widget";
 import SATextField from "../components/TextField";
 import { AddRounded } from "@mui/icons-material";
 import { useEffect, useState } from "react";
+import AddFilterSheet from "./AddWidgetFilterSheet";
 
 type AddWidgetTypePickerProps = {
     widget: Widget;
@@ -35,6 +36,8 @@ export default function AddWidgetSettingsData(
         if (widget.breakdown.startsWith("custom")) return "custom";
         return undefined;
     })();
+
+    const [addFilter, setAddFilter] = useState(false);
 
     return (
         <Stack direction="column" spacing={2} sx={{ px: 2, pb: 3 }}>
@@ -116,7 +119,7 @@ export default function AddWidgetSettingsData(
                     disableRipple
                     style={{ backgroundColor: 'transparent' }}
                     onClick={() => {
-
+                        setAddFilter(true)
                     }}
                     sx={{
                         minWidth: 0,
@@ -129,6 +132,12 @@ export default function AddWidgetSettingsData(
                     <AddRounded sx={{ color: "gray" }} />
                 </Button>
             </Stack>
+
+            <AddFilterSheet
+                open={addFilter}
+                onClose={() => setAddFilter(false)}
+                widget={widget} setWidget={setWidget}
+            />
 
             {
                 widget.filters.map((filter, index) => (
