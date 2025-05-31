@@ -165,7 +165,7 @@ export default function AddWidgetSettingsData(
                             marginLeft: 1,
                             fontFamily: 'monospace'
                         }}>
-                            {filter.key === "name" ? "Event" : filter.key}
+                            {filter.key === "name" ? "Event" : filter.key.replace(/^(custom|default)/, "")}
                         </Typography>
                         <Box flexGrow={1} />
                         <Typography sx={{
