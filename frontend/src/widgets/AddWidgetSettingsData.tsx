@@ -159,7 +159,7 @@ export default function AddWidgetSettingsData(
                             marginLeft: 1,
                             fontFamily: 'monospace'
                         }}>
-                            {filter.key}
+                            {filter.key === "name" ? "Event": filter.key}
                         </Typography>
                         <Box flexGrow={1} />
                         <Typography sx={{
