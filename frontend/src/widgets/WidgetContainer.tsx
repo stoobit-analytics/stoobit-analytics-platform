@@ -25,14 +25,25 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key })
     >
         <Stack width="100%" direction="row">
             <Typography
-                sx={{ padding: 1.5 }}
+                sx={{
+                    padding: 1.5,
+                   
+                }}
                 fontWeight={"bold"}
             >{widget.title}</Typography>
 
             <Typography
-                sx={{ padding: 1.5, paddingLeft: 0 }}
+                sx={{
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    padding: 1.5,
+                    paddingLeft: 0
+                }}
                 color="grey"
-            >({widget.start_time})</Typography>
+            >
+                ({widget.start_time + (widget.unique_users ? ", Unique Users" : "")})
+            </Typography>
 
             <Box flexGrow={1} />
             <WidgetOptionsMenu />
