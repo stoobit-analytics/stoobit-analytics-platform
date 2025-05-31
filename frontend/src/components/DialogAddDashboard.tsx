@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Popover, PopoverProps, Box, Stack, Typography, Button, CircularProgress, Dialog } from '@mui/material';
+import React, { useState } from 'react';
+import { Box, Stack, Typography, Button, CircularProgress, Dialog } from '@mui/material';
 import SATextField from './TextField';
 import { useNavigate, useParams } from 'react-router';
 import { authenticatedFetch } from '../utils/authentication';

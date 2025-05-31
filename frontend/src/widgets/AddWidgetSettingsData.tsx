@@ -1,9 +1,10 @@
 import { Box, Button, FormControl, InputLabel, MenuItem, Select, Stack, Typography } from "@mui/material";
 import { SACheckbox } from "../components/SACheckbox";
-import { Widget } from "../models/Widget";
+import { Tag, Widget } from "../models/Widget";
 import SATextField from "../components/TextField";
 import { AddRounded } from "@mui/icons-material";
 import { useEffect, useState } from "react";
+import AddFilterSheet from "./AddWidgetFilterSheet";
 
 type AddWidgetTypePickerProps = {
     widget: Widget;
@@ -35,6 +36,9 @@ export default function AddWidgetSettingsData(
         if (widget.breakdown.startsWith("custom")) return "custom";
         return undefined;
     })();
+
+    const [addFilter, setAddFilter] = useState(false);
+    const [selectedFilter, setSelectedFilter] = useState<Tag | undefined>();
 
     return (
         <Stack direction="column" spacing={2} sx={{ px: 2, pb: 3 }}>
@@ -116,7 +120,7 @@ export default function AddWidgetSettingsData(
                     disableRipple
                     style={{ backgroundColor: 'transparent' }}
                     onClick={() => {
-
+                        setAddFilter(true)
                     }}
                     sx={{
                         minWidth: 0,
@@ -130,11 +134,22 @@ export default function AddWidgetSettingsData(
                 </Button>
             </Stack>
 
+            <AddFilterSheet
+                open={addFilter}
+                onClose={() => {
+                    setAddFilter(false);
+                    setSelectedFilter(undefined);
+                }}
+                widget={widget} setWidget={setWidget}
+                defaultFilter={selectedFilter}
+            />
+
             {
                 widget.filters.map((filter, index) => (
                     <Box
                         onClick={() => {
-
+                            setSelectedFilter(filter);
+                            setAddFilter(true);
                         }}
                         sx={{
                             display: 'flex',
@@ -150,7 +165,7 @@ export default function AddWidgetSettingsData(
                             marginLeft: 1,
                             fontFamily: 'monospace'
                         }}>
-                            {filter.key}
+                            {filter.key === "name" ? "Event" : filter.key}
                         </Typography>
                         <Box flexGrow={1} />
                         <Typography sx={{
