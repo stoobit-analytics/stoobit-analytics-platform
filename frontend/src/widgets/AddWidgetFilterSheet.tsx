@@ -1,8 +1,5 @@
-import React, { useState } from 'react';
-import { Box, Stack, Typography, Button, CircularProgress, Dialog, FormControl, InputLabel, MenuItem, Select, Autocomplete } from '@mui/material';
-import { useNavigate, useParams } from 'react-router';
-import { authenticatedFetch } from '../utils/authentication';
-import { backendURL } from '../utils/defaults';
+import React, { useEffect, useState } from 'react';
+import { Box, Stack, Typography, Button, Dialog, FormControl, InputLabel, MenuItem, Select } from '@mui/material';
 import SATextField from '../components/TextField';
 import { Tag, Widget } from '../models/Widget';
 
@@ -12,27 +9,33 @@ interface CenterSheetProps {
 
     widget: Widget;
     setWidget: React.Dispatch<React.SetStateAction<Widget>>;
+
+    defaultFilter?: Tag;
 }
 
 export default function AddFilterSheet({
     open, onClose,
-    setWidget,
+    widget, setWidget,
+    defaultFilter,
     width = 500, ...rest
+
 }: CenterSheetProps) {
 
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
+        if (defaultFilter) {
+            setWidget(prev => ({
+                ...prev,
+                filters: prev.filters.filter(f => f.key !== defaultFilter.key)
+            }));
+        }
+
         setWidget(prev => ({
             ...prev,
             filters: [...prev.filters, filter],
         }));
 
         onClose();
-        setValues("");
-        setFilter({
-            key: "",
-            values: []
-        });
     }
 
     const [values, setValues] = useState("");
@@ -64,6 +67,19 @@ export default function AddFilterSheet({
 
         return undefined;
     })();
+
+    useEffect(() => {
+        if (defaultFilter) {
+            setFilter(defaultFilter);
+            setValues(defaultFilter.values.join(", "));
+        } else {
+            setValues("");
+            setFilter({
+                key: "",
+                values: []
+            });
+        }
+    }, [defaultFilter, open])
 
     return (
         <Dialog
@@ -103,7 +119,7 @@ export default function AddFilterSheet({
                         paddingTop={(theme) => theme.spacing(0.7)}
                         paddingBottom={(theme) => theme.spacing(2)}
                     >
-                        Add Filter
+                        {!defaultFilter ? "Add Filter" : "Edit Filter"}
                     </Typography>
 
                     <Stack direction="row" alignItems="center" spacing={2}>
@@ -172,32 +188,36 @@ export default function AddFilterSheet({
                     <Stack direction="row" alignItems="center" paddingTop="27px" height="45px">
                         <Button
                             variant="outlined"
+                            color={defaultFilter ? "error" : "primary"}
                             disableElevation
                             onClick={() => {
+                                if (defaultFilter) {
+                                    setWidget(prev => ({
+                                        ...prev,
+                                        filters: prev.filters.filter(f => f.key !== defaultFilter.key)
+                                    }));
+                                }
+
                                 onClose();
-                                setValues("");
-                                setFilter({
-                                    key: "",
-                                    values: []
-                                });
                             }}
                             sx={{
                                 height: 45,
                                 borderRadius: 2.4,
                             }}
                         >
-                            Cancel
+                            {defaultFilter ? "Delete" : "Cancel"}
                         </Button>
 
                         <Box flexGrow={1} />
 
                         <Button
-                            variant="contained"
+                            variant={defaultFilter ? "outlined" : "contained"}
                             disableElevation
                             disabled={
                                 filter.key === "" ||
                                 filter.key === "custom" ||
-                                filter.key === "default"
+                                filter.key === "default" ||
+                                filter.values.length === 0
                             }
                             type="submit"
                             sx={{
@@ -206,7 +226,7 @@ export default function AddFilterSheet({
                                 borderRadius: 2.4,
                             }}
                         >
-                            Add
+                            {defaultFilter ? "Edit" : "Add"}
                         </Button>
                     </Stack>
                 </Stack>
