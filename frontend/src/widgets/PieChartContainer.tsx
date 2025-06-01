@@ -6,19 +6,25 @@ import { PieChartRes, PieChartValues } from "../models/PieChartResult";
 import { backendURL } from "../utils/defaults";
 import { useNavigate } from "react-router";
 import { getStartTime } from "./TimeRangeSelector";
-import { Box, CircularProgress, Typography } from "@mui/material";
+import { Box, CircularProgress, Stack, Typography } from "@mui/material";
+import { green } from "@mui/material/colors";
+import SyncIcon from '@mui/icons-material/Sync';
+import { Status } from "./WidgetContainer";
 
 type WidgetContainerProps = {
     widget: Widget;
-    height: number | undefined
+    height: number | undefined;
+    onStatusChanged: (status: Status) => void;
+    retrigger: Boolean;
+    onUpdateRetrigger: (b: boolean) => void;
 };
 
-export const PieChartContainer: React.FC<WidgetContainerProps> = ({ widget, height }) => {
+export const PieChartContainer: React.FC<WidgetContainerProps> = ({ widget, height, onStatusChanged, onUpdateRetrigger, retrigger }) => {
     const [data, setData] = useState<PieChartValues[]>([]);
     const [isLoading, setLoading] = useState(true);
 
-    const navigate = useNavigate();
-    useEffect(() => {
+    const fetchData = () => {
+    onStatusChanged('loading');
         setLoading(true);
         setData([]);
 
@@ -28,6 +34,7 @@ export const PieChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
         if (!isIsoDate(sendable.start_time))
             sendable.start_time = getStartTime(widget.start_time).toISOString();
 
+    
         authenticatedFetch(backendURL + `/widgets/loadData`,
             {
                 method: "POST",
@@ -53,15 +60,32 @@ export const PieChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
                         ds.push(value);
                     }
                     setData(ds);
+                    onStatusChanged('ok');
+                } else {
+                    onStatusChanged('error');
                 }
             });
+};
+    const navigate = useNavigate();
+    useEffect(() => {
+        fetchData();
     }, [
         widget.breakdown, widget.group, widget.filters,
         widget.start_time, widget.end_time,
-        widget.unique_users
+        widget.unique_users,
     ]);
 
-    return <Box
+    useEffect(() => {
+        if(retrigger) {
+        fetchData();
+        onUpdateRetrigger(!retrigger);
+        }
+    }, [
+        retrigger
+    ]);
+
+    return (<>
+    <Box
         display="flex"
         justifyContent="center"
         alignItems="center"
@@ -93,9 +117,10 @@ export const PieChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
                 height={height}
             />
         )}
-    </Box>;
+    </Box>
+    </>);
 };
-function isIsoDate(str: string) {
+export function isIsoDate(str: string) {
     if (!/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}.\d{3}Z/.test(str)) return false;
     const d = new Date(str);
     return !isNaN(d.getTime()) && d.toISOString() === str; // valid date 
