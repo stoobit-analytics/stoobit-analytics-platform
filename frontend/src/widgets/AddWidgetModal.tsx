@@ -136,6 +136,9 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets 
                                 return <PieChartContainer
                                     widget={widget}
                                     height={height}
+                                    onStatusChanged={() => {}}
+                                    onUpdateRetrigger={() => {}}
+                                    retrigger={false}
                                 />
                             }
                         })()}
