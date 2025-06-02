@@ -2,6 +2,7 @@ import { alpha, Box, Button, Stack, ToggleButton, ToggleButtonGroup, Typography 
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import theme from '../theme';
 import { useState } from 'react';
+import AddWidgetCustomTimeRangeSheet from './AddWidgetCustomTimeRangeSheet';
 
 type WidgetContainerProps = {
   onChange: (start: string, end: string) => void;
@@ -9,6 +10,7 @@ type WidgetContainerProps = {
 
 export const TimeRangeSelector: React.FC<WidgetContainerProps> = ({ onChange }) => {
   const ranges = ['Today', 'Yesterday', '7D', '30D', '3M', '6M', '12M'];
+  const [showRangeDialog, setShowRangeDialog] = useState(false);
 
   const [range, setRange] = useState<string | null>('7D');
   const handleChange = (newRange: string | null) => {
@@ -60,9 +62,11 @@ export const TimeRangeSelector: React.FC<WidgetContainerProps> = ({ onChange }) 
           borderRadius: 2.4,
           textTransform: 'none',
         }}
+        onClick={() => setShowRangeDialog(true)}
       >
         Custom
       </Button>
+      <AddWidgetCustomTimeRangeSheet onClose={() => setShowRangeDialog(false)} open={showRangeDialog} onSubmit={() => {}}/>
       <Box flexGrow={1} />
     </Stack>
   );
