@@ -1,11 +1,9 @@
-import React, { useEffect, useState } from 'react';
-import { Box, Stack, Typography, Button, Dialog, FormControl, InputLabel, MenuItem, Select } from '@mui/material';
-import SATextField from '../components/TextField';
-import { Tag, Widget } from '../models/Widget';
-import { DateRange } from '@mui/icons-material';
+import React, { useState } from 'react';
+import { Box, Stack, Typography, Button, Dialog, FormControl, InputLabel, MenuItem, Select, dividerClasses, listClasses, paperClasses } from '@mui/material';
 import { DatePicker, LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import dayjs, { Dayjs } from 'dayjs';
+import { CalendarMonthRounded, CalendarTodayRounded } from '@mui/icons-material';
 
 interface CenterSheetProps {
     open: boolean;
@@ -68,22 +66,77 @@ export default function AddWidgetCustomTimeRangeSheet({
                         paddingTop={(theme) => theme.spacing(0.7)}
                         paddingBottom={(theme) => theme.spacing(2)}
                     >
-Select Date Range                    </Typography>
+                        Select Date Range                    </Typography>
 
                     <Stack direction="row" alignItems="center" spacing={2}>
                         <LocalizationProvider dateAdapter={AdapterDayjs}>
-        <DatePicker label="From"
-        value={fromValue}
-        onChange={(v) => setFromValue(v)}
-        maxDate={toValue !== null ? toValue : dayjs()}
-         />
-        <DatePicker label="From"
-        value={toValue}
-                onChange={(v) => setToValue(v)}
-                        minDate={fromValue !== null ? fromValue : dayjs()}
-
- />
-    </LocalizationProvider>  
+                            <DatePicker label="From"
+                                value={fromValue}
+                                onChange={(v) => setFromValue(v)}
+                                maxDate={toValue !== null ? toValue : dayjs()}
+                                slots={{
+                                    openPickerIcon: CalendarTodayRounded,
+                                }}
+                                slotProps={{
+                                    textField: {
+                                        InputProps: {
+                                            sx: { borderRadius: 2.4 },
+                                        },
+                                    },
+                                      popper: {
+                                        sx: {
+                                            [`& .${listClasses.root}`]: {
+                                                padding: '4px',
+                                            },
+                                            [`& .${paperClasses.root}`]: {
+                                                padding: 0,
+                                            },
+                                            [`& .${dividerClasses.root}`]: {
+                                                margin: '4px -4px',
+                                            },
+                                            '& .MuiPaper-root': {
+                                                boxShadow: '0 2px 6px rgba(0, 0, 0, 0.1)',
+                                                borderRadius: 2,
+                                                mt: 0.5,
+                                            },
+                                        },
+                                    },
+                                }}
+                            />
+                            <DatePicker label="To"
+                                value={toValue}
+                                onChange={(v) => setToValue(v)}
+                                minDate={fromValue !== null ? fromValue : dayjs()}
+                                slots={{
+                                    openPickerIcon: CalendarTodayRounded,
+                                }}
+                                slotProps={{
+                                    textField: {
+                                        InputProps: {
+                                            sx: { borderRadius: 2.4 },
+                                        },
+                                    },
+                                    popper: {
+                                        sx: {
+                                            [`& .${listClasses.root}`]: {
+                                                padding: '4px',
+                                            },
+                                            [`& .${paperClasses.root}`]: {
+                                                padding: 0,
+                                            },
+                                            [`& .${dividerClasses.root}`]: {
+                                                margin: '4px -4px',
+                                            },
+                                            '& .MuiPaper-root': {
+                                                boxShadow: '0 2px 6px rgba(0, 0, 0, 0.1)',
+                                                borderRadius: 2,
+                                                mt: 0.5,
+                                            },
+                                        },
+                                    },
+                                }}
+                            />
+                        </LocalizationProvider>
                     </Stack>
 
                     <Stack direction="row" alignItems="center" paddingTop="27px" height="45px">
@@ -91,7 +144,7 @@ Select Date Range                    </Typography>
                             variant="outlined"
                             color={"primary"}
                             disableElevation
-                            onClick={() => {                              
+                            onClick={() => {
                                 onClose();
                             }}
                             sx={{
@@ -103,7 +156,7 @@ Select Date Range                    </Typography>
                         </Button>
 
                         <Box flexGrow={1} />
-                      <Button
+                        <Button
                             variant={"outlined"}
                             disableElevation
                             disabled={false}
