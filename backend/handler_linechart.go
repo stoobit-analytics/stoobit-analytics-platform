@@ -12,8 +12,8 @@ import (
 )
 
 type DataPoint struct {
-	Count int    `json:"count"`
-	Date  string `json:"date"`
+	Count int       `json:"count"`
+	Date  time.Time `json:"date"`
 }
 
 func linechartData(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
@@ -105,37 +105,44 @@ func aggregate(events []Event, breakdown string, start, end time.Time) map[strin
 
 	switch {
 	case duration.Hours() <= 72:
-		// Pro Stunde
-		for t := start; t.Before(end); t = t.Add(time.Hour) {
+		// Per hour
+		for t := start; !t.After(end); t = t.Add(time.Hour) {
 			points = append(points, DataPoint{
 				Count: 0,
-				Date:  t.Format(time.RFC3339),
+				Date:  t.Truncate(time.Hour),
 			})
 		}
 	case duration.Hours() <= 24*30:
-		// Pro Tag
-		for t := start; t.Before(end); t = t.AddDate(0, 0, 1) {
+		// Per day
+		for t := start; !t.After(end); t = t.AddDate(0, 0, 1) {
 			points = append(points, DataPoint{
 				Count: 0,
-				Date:  t.Format("2006-01-02"),
+				Date:  time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, t.Location()),
 			})
 		}
 	case duration.Hours() <= 24*30*6:
-		// Pro Woche
-		for t := start; t.Before(end); t = t.AddDate(0, 0, 7) {
+		// Per week (starting on the same day as start)
+		for t := start; !t.After(end); t = t.AddDate(0, 0, 7) {
 			points = append(points, DataPoint{
 				Count: 0,
-				Date:  t.Format("2006-01-02"),
+				Date:  time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, t.Location()),
 			})
 		}
 	default:
-		// Pro Monat
-		for t := start; t.Before(end); t = t.AddDate(0, 1, 0) {
+		// Per month (set day=1)
+		for t := start; !t.After(end); t = t.AddDate(0, 1, 0) {
 			points = append(points, DataPoint{
 				Count: 0,
-				Date:  t.Format("2006-01"),
+				Date:  time.Date(t.Year(), t.Month(), 1, 0, 0, 0, 0, t.Location()),
 			})
 		}
+	}
+
+	dat, err := json.MarshalIndent(points, "", "  ")
+	if err != nil {
+		fmt.Println("error:", err)
+	} else {
+		fmt.Println(string(dat))
 	}
 
 	grouped := make(map[string][]Event)
@@ -177,10 +184,50 @@ func aggregate(events []Event, breakdown string, start, end time.Time) map[strin
 	}
 
 	data := make(map[string][]DataPoint)
-	for key := range grouped {
-		data[key] = points
+	for key, events := range grouped {
+		eventpoints := make([]DataPoint, len(points))
+		copy(eventpoints, points)
+
+		for i := range eventpoints {
+			for j := range events {
+				switch {
+				case duration.Hours() <= 72:
+					if eventpoints[i].Date.Year() == events[j].Time.Year() &&
+						eventpoints[i].Date.Month() == events[j].Time.Month() &&
+						eventpoints[i].Date.Day() == events[j].Time.Day() &&
+						eventpoints[i].Date.Hour() == events[j].Time.Hour() {
+
+						eventpoints[i].Count += 1
+					}
+
+				case duration.Hours() <= 24*30:
+					if eventpoints[i].Date.Year() == events[j].Time.Year() &&
+						eventpoints[i].Date.Month() == events[j].Time.Month() &&
+						eventpoints[i].Date.Day() == events[j].Time.Day() {
+
+						eventpoints[i].Count += 1
+					}
+
+				case duration.Hours() <= 24*30*6:
+					year1, week1 := eventpoints[i].Date.ISOWeek()
+					year2, week2 := events[j].Time.ISOWeek()
+
+					if year1 == year2 && week1 == week2 {
+						eventpoints[i].Count += 1
+					}
+
+				default:
+					if eventpoints[i].Date.Year() == events[j].Time.Year() &&
+						eventpoints[i].Date.Month() == events[j].Time.Month() {
+
+						eventpoints[i].Count += 1
+					}
+				}
+			}
+		}
+
+		data[key] = eventpoints
 	}
 
-	print(data)
 	return data
 }
