@@ -138,13 +138,6 @@ func aggregate(events []Event, breakdown string, start, end time.Time) map[strin
 		}
 	}
 
-	dat, err := json.MarshalIndent(points, "", "  ")
-	if err != nil {
-		fmt.Println("error:", err)
-	} else {
-		fmt.Println(string(dat))
-	}
-
 	grouped := make(map[string][]Event)
 
 	switch {
