@@ -11,6 +11,11 @@ import (
 	"github.com/lib/pq"
 )
 
+type Result struct {
+	DataPoints map[string][]DataPoint `json:"data_points"`
+	Format     string                 `json:"format"`
+}
+
 type DataPoint struct {
 	Count int       `json:"count"`
 	Date  time.Time `json:"date"`
@@ -93,16 +98,16 @@ func linechartData(db *sql.DB, w http.ResponseWriter, r *http.Request, user stri
 	startTime, _ := time.Parse(time.RFC3339, widget.StartTime)
 	endTime, _ := time.Parse(time.RFC3339, widget.EndTime)
 
-	result := aggregate(events, widget.Breakdown, startTime, endTime)
+	result, format := aggregate(events, widget.Breakdown, startTime, endTime)
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(result)
+	json.NewEncoder(w).Encode(Result{DataPoints: result, Format: format})
 }
 
-func aggregate(events []Event, breakdown string, start, end time.Time) map[string][]DataPoint {
+func aggregate(events []Event, breakdown string, start, end time.Time) (map[string][]DataPoint, string) {
 	duration := end.Sub(start)
 
-	points := dataPoints(start, end, duration)
+	points, format := dataPoints(start, end, duration)
 	grouped := make(map[string][]Event)
 
 	switch {
@@ -116,7 +121,7 @@ func aggregate(events []Event, breakdown string, start, end time.Time) map[strin
 		for _, e := range events {
 			var props map[string]any
 			if err := json.Unmarshal(e.DefaultProps, &props); err != nil {
-				return nil
+				return nil, ""
 			}
 			value := fmt.Sprintf("%v", props[key])
 			if value != "<nil>" {
@@ -129,7 +134,7 @@ func aggregate(events []Event, breakdown string, start, end time.Time) map[strin
 		for _, e := range events {
 			var props map[string]any
 			if err := json.Unmarshal(e.CustomProps, &props); err != nil {
-				return nil
+				return nil, ""
 			}
 			value := fmt.Sprintf("%v", props[key])
 			if value != "<nil>" {
@@ -138,7 +143,7 @@ func aggregate(events []Event, breakdown string, start, end time.Time) map[strin
 		}
 
 	default:
-		return nil
+		return nil, format
 	}
 
 	data := make(map[string][]DataPoint)
@@ -165,11 +170,12 @@ func aggregate(events []Event, breakdown string, start, end time.Time) map[strin
 		data[key] = eventpoints
 	}
 
-	return data
+	return data, format
 }
 
-func dataPoints(start, end time.Time, duration time.Duration) []DataPoint {
+func dataPoints(start, end time.Time, duration time.Duration) ([]DataPoint, string) {
 	var points []DataPoint
+	var format string
 
 	start = start.Truncate(time.Hour)
 	end = end.Truncate(time.Second)
@@ -177,6 +183,7 @@ func dataPoints(start, end time.Time, duration time.Duration) []DataPoint {
 	switch {
 	case duration.Hours() <= 72:
 		// Per hour
+		format = "hour"
 		for t := start; !t.After(end); t = t.Add(time.Hour) {
 			points = append(points, DataPoint{
 				Count: 0,
@@ -186,9 +193,10 @@ func dataPoints(start, end time.Time, duration time.Duration) []DataPoint {
 
 	case duration.Hours() <= 24*30:
 		// Per day
+		format = "day"
+
 		start = time.Date(start.Year(), start.Month(), start.Day(), 0, 0, 0, 0, start.Location())
 		end = time.Date(end.Year(), end.Month(), end.Day(), 23, 59, 59, int(time.Second-time.Nanosecond), end.Location())
-
 		for t := start; !t.After(end); t = t.AddDate(0, 0, 1) {
 			points = append(points, DataPoint{
 				Count: 0,
@@ -197,10 +205,11 @@ func dataPoints(start, end time.Time, duration time.Duration) []DataPoint {
 		}
 
 	case duration.Hours() <= 24*30*6:
-		// Per week (same weekday as start)
+		// Per week
+		format = "week"
+
 		start = time.Date(start.Year(), start.Month(), start.Day(), 0, 0, 0, 0, start.Location())
 		end = time.Date(end.Year(), end.Month(), end.Day(), 23, 59, 59, int(time.Second-time.Nanosecond), end.Location())
-
 		for t := start; !t.After(end); t = t.AddDate(0, 0, 7) {
 			points = append(points, DataPoint{
 				Count: 0,
@@ -209,10 +218,10 @@ func dataPoints(start, end time.Time, duration time.Duration) []DataPoint {
 		}
 
 	default:
-		// Per month
+		format = "month"
+
 		start = time.Date(start.Year(), start.Month(), 1, 0, 0, 0, 0, start.Location())
 		end = time.Date(end.Year(), end.Month(), 1, 0, 0, 0, 0, end.Location())
-
 		for t := start; !t.After(end); t = t.AddDate(0, 1, 0) {
 			points = append(points, DataPoint{
 				Count: 0,
@@ -221,7 +230,7 @@ func dataPoints(start, end time.Time, duration time.Duration) []DataPoint {
 		}
 	}
 
-	return points
+	return points, format
 }
 
 func matchTime(a, b time.Time, duration time.Duration) bool {
