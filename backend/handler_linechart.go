@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"sort"
 	"strings"
 	"time"
 
@@ -13,9 +12,8 @@ import (
 )
 
 type DataPoint struct {
-	Label string `json:"label"`
 	Count int    `json:"count"`
-	Date  string `json:"date"` // für Sortierung
+	Date  string `json:"date"`
 }
 
 func linechartData(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
@@ -102,118 +100,87 @@ func linechartData(db *sql.DB, w http.ResponseWriter, r *http.Request, user stri
 }
 
 func aggregate(events []Event, breakdown string, start, end time.Time) map[string][]DataPoint {
-	result := make(map[string]map[string]int)
-
+	var points []DataPoint
 	duration := end.Sub(start)
-	var layout string
-	var bucketFunc func(t time.Time) string
 
 	switch {
-	case duration.Hours() <= 72: // ≤ 3 Tage
-		layout = "Jan 2 15h"
-		bucketFunc = func(t time.Time) string {
-			return t.Format(layout)
-		}
-	case duration.Hours() <= 24*30: // ≤ 30 Tage
-		layout = "Jan 2"
-		bucketFunc = func(t time.Time) string {
-			return t.Format(layout)
-		}
-	case duration.Hours() <= 24*30*6: // ≤ 6 Monate
-		bucketFunc = func(t time.Time) string {
-			year, week := t.ISOWeek()
-			return fmt.Sprintf("KW %02d %d", week, year)
-		}
-	default: // > 6 Monate
-		layout = "Jan 2006"
-		bucketFunc = func(t time.Time) string {
-			return t.Format(layout)
-		}
-	}
-
-	for _, e := range events {
-		var key string
-
-		switch {
-		case breakdown == "name":
-			key = e.Name
-
-		case strings.HasPrefix(breakdown, "default"):
-			propKey := strings.TrimPrefix(breakdown, "default")
-			var defaultMap map[string]any
-			json.Unmarshal(e.DefaultProps, &defaultMap)
-			if val, ok := defaultMap[propKey]; ok {
-				key = fmt.Sprintf("%v", val)
-			} else {
-				key = "undefined"
-			}
-
-		case strings.HasPrefix(breakdown, "custom"):
-			propKey := strings.TrimPrefix(breakdown, "custom")
-			var customMap map[string]any
-			json.Unmarshal(e.CustomProps, &customMap)
-			if val, ok := customMap[propKey]; ok {
-				key = fmt.Sprintf("%v", val)
-			} else {
-				key = "undefined"
-			}
-		default:
-			key = "unknown"
-		}
-
-		bucket := bucketFunc(e.Time)
-		if result[key] == nil {
-			result[key] = make(map[string]int)
-		}
-		result[key][bucket]++
-	}
-
-	final := make(map[string][]DataPoint)
-	for k, timeMap := range result {
-		var points []DataPoint
-		for label, count := range timeMap {
-			var t time.Time
-			switch {
-			case strings.HasPrefix(label, "KW "):
-				var week, year int
-				fmt.Sscanf(label, "KW %d %d", &week, &year)
-				t = isoWeekStart(year, week)
-			case strings.Contains(label, "h"):
-				t, _ = time.Parse("Jan 2 15h", label)
-				t = t.AddDate(start.Year()-t.Year(), 0, 0)
-			case strings.Contains(label, " "):
-				layout := "Jan 2"
-				if strings.Contains(label, "20") {
-					layout = "Jan 2006"
-				}
-				t, _ = time.Parse(layout, label)
-				t = t.AddDate(start.Year()-t.Year(), 0, 0)
-			default:
-				t = time.Time{}
-			}
-
+	case duration.Hours() <= 72:
+		// Pro Stunde
+		for t := start; t.Before(end); t = t.Add(time.Hour) {
 			points = append(points, DataPoint{
-				Label: label,
-				Count: count,
+				Count: 0,
 				Date:  t.Format(time.RFC3339),
 			})
 		}
-
-		sort.Slice(points, func(i, j int) bool {
-			return points[i].Date < points[j].Date
-		})
-		final[k] = points
+	case duration.Hours() <= 24*30:
+		// Pro Tag
+		for t := start; t.Before(end); t = t.AddDate(0, 0, 1) {
+			points = append(points, DataPoint{
+				Count: 0,
+				Date:  t.Format("2006-01-02"),
+			})
+		}
+	case duration.Hours() <= 24*30*6:
+		// Pro Woche
+		for t := start; t.Before(end); t = t.AddDate(0, 0, 7) {
+			points = append(points, DataPoint{
+				Count: 0,
+				Date:  t.Format("2006-01-02"),
+			})
+		}
+	default:
+		// Pro Monat
+		for t := start; t.Before(end); t = t.AddDate(0, 1, 0) {
+			points = append(points, DataPoint{
+				Count: 0,
+				Date:  t.Format("2006-01"),
+			})
+		}
 	}
 
-	return final
-}
+	grouped := make(map[string][]Event)
 
-func isoWeekStart(year, week int) time.Time {
-	jan4 := time.Date(year, 1, 4, 0, 0, 0, 0, time.UTC)
-	isoWeekStart := jan4.AddDate(0, 0, (week-1)*7)
+	switch {
+	case breakdown == "name":
+		for _, e := range events {
+			grouped[e.Name] = append(grouped[e.Name], e)
+		}
 
-	for isoWeekStart.Weekday() != time.Monday {
-		isoWeekStart = isoWeekStart.AddDate(0, 0, -1)
+	case strings.HasPrefix(breakdown, "default"):
+		key := breakdown[len("default"):]
+		for _, e := range events {
+			var props map[string]any
+			if err := json.Unmarshal(e.DefaultProps, &props); err != nil {
+				return nil
+			}
+			value := fmt.Sprintf("%v", props[key])
+			if value != "<nil>" {
+				grouped[value] = append(grouped[value], e)
+			}
+		}
+
+	case strings.HasPrefix(breakdown, "custom"):
+		key := breakdown[len("custom"):]
+		for _, e := range events {
+			var props map[string]any
+			if err := json.Unmarshal(e.CustomProps, &props); err != nil {
+				return nil
+			}
+			value := fmt.Sprintf("%v", props[key])
+			if value != "<nil>" {
+				grouped[value] = append(grouped[value], e)
+			}
+		}
+
+	default:
+		return nil
 	}
-	return isoWeekStart
+
+	data := make(map[string][]DataPoint)
+	for key := range grouped {
+		data[key] = points
+	}
+
+	print(data)
+	return data
 }

@@ -16,7 +16,6 @@ type WidgetContainerProps = {
 
 type BackendResult = {
     [key: string]: {
-        label: string;
         count: number;
         date: string;
     }[];
@@ -68,7 +67,7 @@ export const LineChartContainer: React.FC<WidgetContainerProps> = ({ widget, hei
 
     const allLabels = allDates.map(dateStr => {
         const anyPoint = Object.values(data).flat().find(p => p.date === dateStr);
-        return anyPoint?.label ?? dateStr;
+        return anyPoint?.date ?? dateStr;
     });
 
     const series: Readonly<MakeOptional<LineSeriesType, 'type'>[]> = Object.entries(data).map(
