@@ -83,6 +83,7 @@ export function getStartTime(range: string): Date {
     start.setHours(0, 0, 0, 0);
   } else if (range === '7D') {
     start.setDate(now.getDate() - 7);
+    start.setHours(0, 0, 0, 0);
   } else if (range === '30D') {
     start.setDate(now.getDate() - 30);
   } else if (range === '3M') {
