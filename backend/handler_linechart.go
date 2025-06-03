@@ -121,7 +121,7 @@ func aggregate(events []Event, breakdown string, start, end time.Time) (map[stri
 		for _, e := range events {
 			var props map[string]any
 			if err := json.Unmarshal(e.DefaultProps, &props); err != nil {
-				return nil, ""
+				return make(map[string][]DataPoint), ""
 			}
 			value := fmt.Sprintf("%v", props[key])
 			if value != "<nil>" {
@@ -134,7 +134,7 @@ func aggregate(events []Event, breakdown string, start, end time.Time) (map[stri
 		for _, e := range events {
 			var props map[string]any
 			if err := json.Unmarshal(e.CustomProps, &props); err != nil {
-				return nil, ""
+				return make(map[string][]DataPoint), ""
 			}
 			value := fmt.Sprintf("%v", props[key])
 			if value != "<nil>" {
@@ -143,7 +143,7 @@ func aggregate(events []Event, breakdown string, start, end time.Time) (map[stri
 		}
 
 	default:
-		return nil, format
+		return make(map[string][]DataPoint), format
 	}
 
 	data := make(map[string][]DataPoint)
