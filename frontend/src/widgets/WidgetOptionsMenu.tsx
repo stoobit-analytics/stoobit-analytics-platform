@@ -20,7 +20,12 @@ const MenuItem = styled(MuiMenuItem)({
     margin: '2px 0',
 });
 
-export default function WidgetOptionsMenu() {
+type WidgetOptionsMenuProps = {
+    onDeleteWidget: () => void;
+};
+
+
+export default function WidgetOptionsMenu({onDeleteWidget} : WidgetOptionsMenuProps) {
     let navigate = useNavigate();
 
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
@@ -116,7 +121,7 @@ export default function WidgetOptionsMenu() {
                 </MenuItem>
                 <Divider />
                 <MenuItem
-                    onClick={handleLogout}
+                    onClick={onDeleteWidget}
                     sx={{
                         color: 'error.main',
                         [`& .${listItemIconClasses.root}`]: {

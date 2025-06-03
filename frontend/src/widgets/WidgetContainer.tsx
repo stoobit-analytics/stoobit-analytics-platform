@@ -14,6 +14,7 @@ import { SyncRounded } from "@mui/icons-material";
 type WidgetContainerProps = {
     widget: Widget;
     key: string | number;
+    onDeleteWidget: () => void;
 };
 
 export type Status = 'ok' | 'error' | 'loading';
@@ -24,9 +25,11 @@ const colorMap: Record<Status, string> = {
     loading: 'grey'
 };
 
-export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key }) => {
+export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key, onDeleteWidget }) => {
     const [status, setStatus] = useState<Status>("loading");
     const [retrigger, setRetrigger] = useState(false);
+
+
 
     const color = colorMap[status];
 
@@ -96,7 +99,9 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key })
                 }}>
                 <SyncRounded />
             </IconButton>
-            <WidgetOptionsMenu />
+            <WidgetOptionsMenu onDeleteWidget={() => {
+                onDeleteWidget();
+            }} />
         </Stack>
 
         <Divider sx={{ my: 0 }} />

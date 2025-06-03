@@ -26,6 +26,28 @@ export const DashboardPage: React.FC = () => {
     const [loading, setLoading] = useState(true);
     const [openAddModal, setOpenAddModal] = useState(false);
 
+    const handleDelete = (row: number, column: number) => {
+        const newWidgets = [...widgets];
+        const newRow = [...newWidgets[row]];
+        newRow.splice(column, 1);
+        if (newRow.length === 0) {
+            newWidgets.splice(row, 1);
+        } else {
+            newWidgets[row] = newRow;
+        }
+        authenticatedFetch(
+            backendURL + "/" + dashboardid + "/" + "newWidget",
+            {
+                method: "POST",
+                body: JSON.stringify(newWidgets)
+            }
+        ).then((res) => {
+            if (res.status == 200) {
+                setWidgets(newWidgets);
+            }
+        });
+    };
+
 
     useEffect(() => {
         setLoading(true);
@@ -90,7 +112,9 @@ export const DashboardPage: React.FC = () => {
                     >
                         {
                             row.map((widget, columnIndex) => (
-                                <WidgetContainer key={columnIndex} widget={widget} />
+                                <WidgetContainer onDeleteWidget={() => {
+                                    handleDelete(rowIndex, columnIndex);
+                                }} key={columnIndex} widget={widget} />
                             ))
                         }
 
