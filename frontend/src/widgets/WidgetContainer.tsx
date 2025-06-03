@@ -59,6 +59,7 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key })
             <Typography
                 sx={{
                     padding: 1.5,
+                    paddingLeft: 1
                 }}
                 fontWeight={"bold"}
             >{widget.title}</Typography>
