@@ -184,44 +184,15 @@ func aggregate(events []Event, breakdown string, start, end time.Time) map[strin
 	}
 
 	data := make(map[string][]DataPoint)
+
 	for key, events := range grouped {
 		eventpoints := make([]DataPoint, len(points))
 		copy(eventpoints, points)
 
 		for i := range eventpoints {
 			for j := range events {
-				switch {
-				case duration.Hours() <= 72:
-					if eventpoints[i].Date.Year() == events[j].Time.Year() &&
-						eventpoints[i].Date.Month() == events[j].Time.Month() &&
-						eventpoints[i].Date.Day() == events[j].Time.Day() &&
-						eventpoints[i].Date.Hour() == events[j].Time.Hour() {
-
-						eventpoints[i].Count += 1
-					}
-
-				case duration.Hours() <= 24*30:
-					if eventpoints[i].Date.Year() == events[j].Time.Year() &&
-						eventpoints[i].Date.Month() == events[j].Time.Month() &&
-						eventpoints[i].Date.Day() == events[j].Time.Day() {
-
-						eventpoints[i].Count += 1
-					}
-
-				case duration.Hours() <= 24*30*6:
-					year1, week1 := eventpoints[i].Date.ISOWeek()
-					year2, week2 := events[j].Time.ISOWeek()
-
-					if year1 == year2 && week1 == week2 {
-						eventpoints[i].Count += 1
-					}
-
-				default:
-					if eventpoints[i].Date.Year() == events[j].Time.Year() &&
-						eventpoints[i].Date.Month() == events[j].Time.Month() {
-
-						eventpoints[i].Count += 1
-					}
+				if matchTime(eventpoints[i].Date, events[j].Time, duration) {
+					eventpoints[i].Count++
 				}
 			}
 		}
@@ -230,4 +201,28 @@ func aggregate(events []Event, breakdown string, start, end time.Time) map[strin
 	}
 
 	return data
+}
+
+func matchTime(a, b time.Time, duration time.Duration) bool {
+	switch {
+	case duration.Hours() <= 72:
+		return a.Year() == b.Year() &&
+			a.Month() == b.Month() &&
+			a.Day() == b.Day() &&
+			a.Hour() == b.Hour()
+
+	case duration.Hours() <= 24*30:
+		return a.Year() == b.Year() &&
+			a.Month() == b.Month() &&
+			a.Day() == b.Day()
+
+	case duration.Hours() <= 24*30*6:
+		y1, w1 := a.ISOWeek()
+		y2, w2 := b.ISOWeek()
+		return y1 == y2 && w1 == w2
+
+	default:
+		return a.Year() == b.Year() &&
+			a.Month() == b.Month()
+	}
 }
