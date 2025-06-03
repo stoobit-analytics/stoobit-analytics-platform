@@ -100,44 +100,9 @@ func linechartData(db *sql.DB, w http.ResponseWriter, r *http.Request, user stri
 }
 
 func aggregate(events []Event, breakdown string, start, end time.Time) map[string][]DataPoint {
-	var points []DataPoint
 	duration := end.Sub(start)
 
-	switch {
-	case duration.Hours() <= 72:
-		// Per hour
-		for t := start; !t.After(end); t = t.Add(time.Hour) {
-			points = append(points, DataPoint{
-				Count: 0,
-				Date:  t.Truncate(time.Hour),
-			})
-		}
-	case duration.Hours() <= 24*30:
-		// Per day
-		for t := start; !t.After(end); t = t.AddDate(0, 0, 1) {
-			points = append(points, DataPoint{
-				Count: 0,
-				Date:  time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, t.Location()),
-			})
-		}
-	case duration.Hours() <= 24*30*6:
-		// Per week (starting on the same day as start)
-		for t := start; !t.After(end); t = t.AddDate(0, 0, 7) {
-			points = append(points, DataPoint{
-				Count: 0,
-				Date:  time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, t.Location()),
-			})
-		}
-	default:
-		// Per month (set day=1)
-		for t := start; !t.After(end); t = t.AddDate(0, 1, 0) {
-			points = append(points, DataPoint{
-				Count: 0,
-				Date:  time.Date(t.Year(), t.Month(), 1, 0, 0, 0, 0, t.Location()),
-			})
-		}
-	}
-
+	points := dataPoints(start, end, duration)
 	grouped := make(map[string][]Event)
 
 	switch {
@@ -178,6 +143,13 @@ func aggregate(events []Event, breakdown string, start, end time.Time) map[strin
 
 	data := make(map[string][]DataPoint)
 
+	fmt.Println(end)
+	fmt.Println("---")
+
+	for i := range points {
+		fmt.Println(points[i])
+	}
+
 	for key, events := range grouped {
 		eventpoints := make([]DataPoint, len(points))
 		copy(eventpoints, points)
@@ -196,7 +168,66 @@ func aggregate(events []Event, breakdown string, start, end time.Time) map[strin
 	return data
 }
 
+func dataPoints(start, end time.Time, duration time.Duration) []DataPoint {
+	var points []DataPoint
+
+	start = start.Truncate(time.Hour)
+	end = end.Truncate(time.Second)
+
+	switch {
+	case duration.Hours() <= 72:
+		// Per hour
+		for t := start; !t.After(end); t = t.Add(time.Hour) {
+			points = append(points, DataPoint{
+				Count: 0,
+				Date:  t.Truncate(time.Hour),
+			})
+		}
+
+	case duration.Hours() <= 24*30:
+		// Per day
+		start = time.Date(start.Year(), start.Month(), start.Day(), 0, 0, 0, 0, start.Location())
+		end = time.Date(end.Year(), end.Month(), end.Day(), 23, 59, 59, int(time.Second-time.Nanosecond), end.Location())
+
+		for t := start; !t.After(end); t = t.AddDate(0, 0, 1) {
+			points = append(points, DataPoint{
+				Count: 0,
+				Date:  t,
+			})
+		}
+
+	case duration.Hours() <= 24*30*6:
+		// Per week (same weekday as start)
+		start = time.Date(start.Year(), start.Month(), start.Day(), 0, 0, 0, 0, start.Location())
+		end = time.Date(end.Year(), end.Month(), end.Day(), 23, 59, 59, int(time.Second-time.Nanosecond), end.Location())
+
+		for t := start; !t.After(end); t = t.AddDate(0, 0, 7) {
+			points = append(points, DataPoint{
+				Count: 0,
+				Date:  t,
+			})
+		}
+
+	default:
+		// Per month
+		start = time.Date(start.Year(), start.Month(), 1, 0, 0, 0, 0, start.Location())
+		end = time.Date(end.Year(), end.Month(), 1, 0, 0, 0, 0, end.Location())
+
+		for t := start; !t.After(end); t = t.AddDate(0, 1, 0) {
+			points = append(points, DataPoint{
+				Count: 0,
+				Date:  t,
+			})
+		}
+	}
+
+	return points
+}
+
 func matchTime(a, b time.Time, duration time.Duration) bool {
+	a = a.UTC()
+	b = b.UTC()
+
 	switch {
 	case duration.Hours() <= 72:
 		return a.Year() == b.Year() &&
@@ -215,7 +246,6 @@ func matchTime(a, b time.Time, duration time.Duration) bool {
 		return y1 == y2 && w1 == w2
 
 	default:
-		return a.Year() == b.Year() &&
-			a.Month() == b.Month()
+		return a.Year() == b.Year() && a.Month() == b.Month()
 	}
 }
