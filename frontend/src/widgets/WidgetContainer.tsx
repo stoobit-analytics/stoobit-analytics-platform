@@ -9,6 +9,7 @@ import SyncIcon from '@mui/icons-material/Sync';
 import { green } from "@mui/material/colors";
 import { useState } from "react";
 import { transform } from "framer-motion";
+import { SyncRounded } from "@mui/icons-material";
 
 type WidgetContainerProps = {
     widget: Widget;
@@ -18,9 +19,9 @@ type WidgetContainerProps = {
 export type Status = 'ok' | 'error' | 'loading';
 
 const colorMap: Record<Status, string> = {
-  ok: '#25BE2D',
-  error: '#B93A3D',
-  loading: '#ff9900'
+    ok: '#25BE2D',
+    error: 'error.main',
+    loading: 'grey'
 };
 
 export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key }) => {
@@ -29,7 +30,6 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key })
 
     const color = colorMap[status];
 
-    
     return <Stack
         key={key}
         direction="column"
@@ -41,20 +41,21 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key })
             padding: 0
         }}
     >
-        <Stack width="100%" direction="row"
-                alignItems={"center"}>
-<Box
-width={8}
-height={"100%"}
-sx={{bgcolor: color}}
-style={{
-            border: "0px solid",
-            borderTopLeftRadius: "8px",
-            padding: 0,
-        }}
->
+        <Stack
+            width="100%"
+            direction="row"
+            alignItems={"center"}
+            paddingLeft={1.5}
+        >
+            <Box
+                sx={{
+                    width: 7,
+                    height: 7,
+                    borderRadius: '50%',
+                    backgroundColor: `${color}`,
+                }}
+            />
 
-</Box>
             <Typography
                 sx={{
                     padding: 1.5,
@@ -77,24 +78,24 @@ style={{
 
             <Box flexGrow={1} />
             <IconButton
-sx={{
-    ...(status === 'loading' && {
-      animation: 'spin 2s linear infinite',
-      '@keyframes spin': {
-        '0%': {
-          transform: 'rotate(360deg)',
-        },
-        '100%': {
-          transform: 'rotate(0deg)',
-        },
-      },
-    }),
-  }}
-                 onClick={() => {
-                setRetrigger(true);
-            }}>
-                <SyncIcon/>
-                </IconButton>                        
+                sx={{
+                    ...(status === 'loading' && {
+                        animation: 'spin 2s linear infinite',
+                        '@keyframes spin': {
+                            '0%': {
+                                transform: 'rotate(360deg)',
+                            },
+                            '100%': {
+                                transform: 'rotate(0deg)',
+                            },
+                        },
+                    }),
+                }}
+                onClick={() => {
+                    setRetrigger(true);
+                }}>
+                <SyncRounded />
+            </IconButton>
             <WidgetOptionsMenu />
         </Stack>
 
@@ -106,7 +107,7 @@ sx={{
             } else if (widget.type === "bar") {
                 return <BarChartContainer widget={widget} height={widgetHeight - 100} />
             } else if (widget.type === "pie") {
-                return <PieChartContainer retrigger={retrigger} onUpdateRetrigger={(b:boolean) => setRetrigger(b)} onStatusChanged={(status: Status) => setStatus(status)} widget={widget} height={widgetHeight - 100} />
+                return <PieChartContainer retrigger={retrigger} onUpdateRetrigger={(b: boolean) => setRetrigger(b)} onStatusChanged={(status: Status) => setStatus(status)} widget={widget} height={widgetHeight - 100} />
             }
         })()}
     </Stack>;
