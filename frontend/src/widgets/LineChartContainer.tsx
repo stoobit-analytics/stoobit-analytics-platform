@@ -1,25 +1,35 @@
 import { LineChart, LineSeriesType } from "@mui/x-charts";
 import { Widget } from "../models/Widget";
 import { MakeOptional } from "@mui/x-internals/types";
-import { useEffect } from "react";
-import { PieChartRes, PieChartValues } from "../models/PieChartResult";
+import { useEffect, useState } from "react";
 import { authenticatedFetch } from "../utils/authentication";
 import { backendURL } from "../utils/defaults";
 import { isIsoDate } from "./PieChartContainer";
 import { getStartTime } from "./TimeRangeSelector";
-import { useNavigate, useParams } from "react-router";
+import { data, useNavigate, useParams } from "react-router";
+import { Event } from "../models/Event"
 
 type WidgetContainerProps = {
     widget: Widget;
     height: number | undefined
 };
 
+type BackendResult = {
+    [key: string]: {
+        label: string;
+        count: number;
+        date: string;
+    }[];
+};
+
 export const LineChartContainer: React.FC<WidgetContainerProps> = ({ widget, height }) => {
     const { projectid } = useParams();
     const navigate = useNavigate();
 
+    const [data, setData] = useState<BackendResult>({});
+
     useEffect(() => {
-        fetchData()
+        fetchData();
     }, [widget]);
 
     const fetchData = () => {
@@ -33,61 +43,61 @@ export const LineChartContainer: React.FC<WidgetContainerProps> = ({ widget, hei
         formData.append("projectid", projectid!);
         formData.append("widget", JSON.stringify(sendable));
 
-        authenticatedFetch(backendURL + `/widgets/data/linechart`,
-            {
-                method: "POST",
-                body: formData
-            }
-        )
-            .then(result => {
-                if (result.status === 401) {
+        authenticatedFetch(backendURL + `/widgets/data/linechart`, {
+            method: "POST",
+            body: formData
+        })
+            .then(json => {
+                if (json.status === 401) {
                     navigate("/signin");
                 }
-                return result.json()
-            }
-            ).then((d: PieChartRes[]) => {
-                if (d != null) {
-                    var ds = [];
-
-                    for (let index = 0; index < d.length; index++) {
-                        const element = d[index];
-                        var value: PieChartValues = { label: "", value: 0, id: index };
-                        value.label = element.name;
-                        value.value = element.count;
-                        ds.push(value);
-                    }
-                } else {
-
-                }
+                return json.json();
+            })
+            .then((result: BackendResult) => {
+                setData(result);
             });
     };
 
-    const series: Readonly<MakeOptional<LineSeriesType, 'type'>[]> = exampleData.map((dataArr, i) => ({
-        data: dataArr,
-        label: `Series ${String.fromCharCode(65 + i)}`,
-        curve: 'linear',
-        showMark: false,
-        strictStepCurve: false,
-        area: widget.type === "stackedline" ? true : false,
-        stack: widget.type === "stackedline" ? "total" : undefined,
-    }));
+    const allDates = Array.from(
+        new Set(
+            Object.values(data)
+                .flat()
+                .map((point) => point.date)
+        )
+    ).sort((a, b) => new Date(a).getTime() - new Date(b).getTime());
 
+    const allLabels = allDates.map(dateStr => {
+        const anyPoint = Object.values(data).flat().find(p => p.date === dateStr);
+        return anyPoint?.label ?? dateStr;
+    });
 
-    return <LineChart
-        margin={{ left: 0, right: 30, top: 30, bottom: 15, }}
-        sx={{ maxHeight: height }}
-        xAxis={[{
-            data: ["May 29", "May 30", "May 31", "Jun 1", "Jun 2", "Jun 3"],
-            scaleType: "point",
-        }]}
-        series={series}
-        height={height}
-    />;
-}
+    const series: Readonly<MakeOptional<LineSeriesType, 'type'>[]> = Object.entries(data).map(
+        ([breakdownValue, points]) => {
+            const pointMap = new Map(points.map(p => [p.date, p.count]));
+            return {
+                data: allDates.map(date => pointMap.get(date) ?? 0),
+                label: breakdownValue,
+                curve: 'linear',
+                showMark: false,
+                strictStepCurve: false,
+                area: widget.type === "stackedline",
+                stack: widget.type === "stackedline" ? "total" : undefined,
+            };
+        }
+    );
 
-const exampleData = [
-    [2, 5.5, 2, 8.5, 1.5, 5],
-    [8, 6.5, 3, 9.5, 2.5, 6],
-    [0, 6.5, 8, 9.5, 5.5, 6],
-    [0, 6.7, 3, 9.5, 2.5, 6],
-];
+    return (
+        <LineChart
+            margin={{ left: 0, right: 30, top: 30, bottom: 15 }}
+            sx={{ height: height }}
+            xAxis={[
+                {
+                    data: allLabels,
+                    scaleType: "point",
+                }
+            ]}
+            series={series}
+            height={height}
+        />
+    );
+};
