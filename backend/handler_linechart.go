@@ -148,13 +148,6 @@ func aggregate(events []Event, breakdown string, start, end time.Time) (map[stri
 
 	data := make(map[string][]DataPoint)
 
-	fmt.Println(end)
-	fmt.Println("---")
-
-	for i := range points {
-		fmt.Println(points[i])
-	}
-
 	for key, events := range grouped {
 		eventpoints := make([]DataPoint, len(points))
 		copy(eventpoints, points)
