@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { authenticatedFetch } from "../utils/authentication";
 import { PieChartRes, PieChartValues } from "../models/PieChartResult";
 import { backendURL } from "../utils/defaults";
-import { useNavigate } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import { getStartTime } from "./TimeRangeSelector";
 import { Box, CircularProgress, Stack, Typography } from "@mui/material";
 import { Status } from "./WidgetContainer";
@@ -18,6 +18,8 @@ type WidgetContainerProps = {
 };
 
 export const PieChartContainer: React.FC<WidgetContainerProps> = ({ widget, height, onStatusChanged, onUpdateRetrigger, retrigger }) => {
+    const { projectid } = useParams();
+
     const [data, setData] = useState<PieChartValues[]>([]);
     const [isLoading, setLoading] = useState(true);
 
@@ -33,12 +35,14 @@ export const PieChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
             sendable.start_time = getStartTime(widget.start_time).toISOString();
 
 
-        authenticatedFetch(backendURL + `/widgets/loadData`,
-            {
-                method: "POST",
-                body: JSON.stringify(sendable)
-            }
-        )
+        const formData = new FormData();
+        formData.append("projectid", projectid!);
+        formData.append("widget", JSON.stringify(sendable));
+
+        authenticatedFetch(backendURL + `/widgets/data/piechart`, {
+            method: "POST",
+            body: formData
+        })
             .then(result => {
                 if (result.status === 401) {
                     navigate("/signin");
