@@ -75,6 +75,7 @@ export const LineChartContainer: React.FC<WidgetContainerProps> = ({ widget, hei
             onUpdateRetrigger(!retrigger);
         }
     }, [
+        widget.type,
         widget.breakdown, widget.group, widget.filters,
         widget.start_time, widget.end_time,
         widget.unique_users, retrigger
@@ -90,8 +91,6 @@ export const LineChartContainer: React.FC<WidgetContainerProps> = ({ widget, hei
             justifyContent="center"
             alignItems="center"
             height="100%"
-            paddingLeft={3}
-            paddingRight={3}
         >
             {isLoading ? (
                 <CircularProgress />
@@ -100,13 +99,19 @@ export const LineChartContainer: React.FC<WidgetContainerProps> = ({ widget, hei
             ) : (
 
                 <LineChart
-                    margin={{ left: 0, right: 30, top: 30, bottom: 15 }}
+                    margin={{ left: 0, right: 30, top: 5, bottom: 0 }}
                     sx={{ height }}
                     xAxis={[
                         {
                             data: labels,
                             scaleType: "point",
                             disableTicks: true
+                        }
+                    ]}
+                    yAxis={[
+                        {
+                            valueFormatter: (value: number) => Number.isInteger(value) ? value.toString() : '',
+                            tickMinStep: 1, // Minimum step between ticks
                         }
                     ]}
                     series={series}
