@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-func loadChartData(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
+func piechartData(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
 	var widget Widget
 
 	err := json.NewDecoder(r.Body).Decode(&widget)
