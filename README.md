@@ -18,3 +18,10 @@ If automatic deployment on Raspberry Pi fails, run:
 sudo chown -R www-data:www-data /home/stoobit-analytics
 sudo chmod -R 775 /home/stoobit-analytics
 ```
+
+Current Solution:
+```shell
+sudo rm -rf *
+sudo git clone https://stoobit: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@github.com/stoobit-analytics/stoobit-analytics-platform.git
+sudo docker compose stop && sudo docker compose up --build  -d
+```
