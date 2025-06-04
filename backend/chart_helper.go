@@ -30,7 +30,7 @@ func getWidgetData(w http.ResponseWriter, r *http.Request) (Widget, string) {
 	return widget, projectID
 }
 
-func filteredEvents(widget Widget, projectID string, db *sql.DB, w http.ResponseWriter) []Event {
+func filteredEvents(widget Widget, projectID string, db *sql.DB, w http.ResponseWriter) ([]Event, error) {
 	queryPrefix := "SELECT id, name, time, defaultProps, customProps"
 	querySuffix := "ORDER BY time"
 	if widget.UniqueUsers {
@@ -73,8 +73,7 @@ func filteredEvents(widget Widget, projectID string, db *sql.DB, w http.Response
 
 	rows, err := db.Query(query, args...)
 	if err != nil {
-		http.Error(w, "DB query error", http.StatusInternalServerError)
-		return make([]Event, 0)
+		return make([]Event, 0), err
 	}
 	defer rows.Close()
 
@@ -82,11 +81,10 @@ func filteredEvents(widget Widget, projectID string, db *sql.DB, w http.Response
 	for rows.Next() {
 		var e Event
 		if err := rows.Scan(&e.ID, &e.Name, &e.Time, &e.DefaultProps, &e.CustomProps); err != nil {
-			http.Error(w, "DB scan error", http.StatusInternalServerError)
-			return make([]Event, 0)
+			return make([]Event, 0), err
 		}
 		events = append(events, e)
 	}
 
-	return events
+	return events, nil
 }

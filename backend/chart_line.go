@@ -21,19 +21,22 @@ type TimelinePoint struct {
 
 func linechartData(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
 	widget, projectID := getWidgetData(w, r)
-
-	events := filteredEvents(widget, projectID, db, w)
+	events, err := filteredEvents(widget, projectID, db, w)
+	if err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
 
 	startTime, _ := time.Parse(time.RFC3339, widget.StartTime)
 	endTime, _ := time.Parse(time.RFC3339, widget.EndTime)
 
-	result, format := aggregate(events, widget.Breakdown, startTime, endTime)
+	result, format := aggregateLine(events, widget.Breakdown, startTime, endTime)
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(LineChartResult{TimelinePoints: result, Format: format})
 }
 
-func aggregate(events []Event, breakdown string, start, end time.Time) (map[string][]TimelinePoint, string) {
+func aggregateLine(events []Event, breakdown string, start, end time.Time) (map[string][]TimelinePoint, string) {
 	duration := end.Sub(start)
 
 	points, format := dataPoints(start, end, duration)
