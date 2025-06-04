@@ -25,7 +25,7 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets 
 
     const [widget, setWidget] = useState<Widget>({
         project_id: projectid,
-        title: "", description: "", type: "pie",
+        title: "", description: "", type: "line",
         unique_users: false, breakdown: "",
         filters: [],
         group: {
@@ -76,7 +76,7 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets 
     function reset() {
         setWidget({
             project_id: projectid,
-            title: "", description: "", type: "pie",
+            title: "", description: "", type: "line",
             unique_users: false, breakdown: "",
             filters: [],
             group: {
@@ -126,6 +126,9 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets 
                                 return <LineChartContainer
                                     widget={widget}
                                     height={height}
+                                    onStatusChanged={() => { }}
+                                    onUpdateRetrigger={() => { }}
+                                    retrigger={false}
                                 />
                             } else if (widget.type === "bar") {
                                 return <BarChartContainer
@@ -136,8 +139,8 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets 
                                 return <PieChartContainer
                                     widget={widget}
                                     height={height}
-                                    onStatusChanged={() => {}}
-                                    onUpdateRetrigger={() => {}}
+                                    onStatusChanged={() => { }}
+                                    onUpdateRetrigger={() => { }}
                                     retrigger={false}
                                 />
                             }

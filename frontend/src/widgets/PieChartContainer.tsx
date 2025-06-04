@@ -7,8 +7,6 @@ import { backendURL } from "../utils/defaults";
 import { useNavigate } from "react-router";
 import { getStartTime } from "./TimeRangeSelector";
 import { Box, CircularProgress, Stack, Typography } from "@mui/material";
-import { green } from "@mui/material/colors";
-import SyncIcon from '@mui/icons-material/Sync';
 import { Status } from "./WidgetContainer";
 
 type WidgetContainerProps = {
@@ -24,7 +22,7 @@ export const PieChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
     const [isLoading, setLoading] = useState(true);
 
     const fetchData = () => {
-    onStatusChanged('loading');
+        onStatusChanged('loading');
         setLoading(true);
         setData([]);
 
@@ -34,7 +32,7 @@ export const PieChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
         if (!isIsoDate(sendable.start_time))
             sendable.start_time = getStartTime(widget.start_time).toISOString();
 
-    
+
         authenticatedFetch(backendURL + `/widgets/loadData`,
             {
                 method: "POST",
@@ -65,7 +63,7 @@ export const PieChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
                     onStatusChanged('error');
                 }
             });
-};
+    };
     const navigate = useNavigate();
     useEffect(() => {
         fetchData();
@@ -76,48 +74,48 @@ export const PieChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
     ]);
 
     useEffect(() => {
-        if(retrigger) {
-        fetchData();
-        onUpdateRetrigger(!retrigger);
+        if (retrigger) {
+            fetchData();
+            onUpdateRetrigger(!retrigger);
         }
     }, [
         retrigger
     ]);
 
     return (<>
-    <Box
-        display="flex"
-        justifyContent="center"
-        alignItems="center"
-        height="100%"
-        paddingLeft={3}
-        paddingRight={3}
-    >
-        {isLoading ? (
-            <CircularProgress />
-        ) : data.length === 0 ? (
-            <Typography>No Data to Display</Typography>
-        ) : (
+        <Box
+            display="flex"
+            justifyContent="center"
+            alignItems="center"
+            height="100%"
+            paddingLeft={3}
+            paddingRight={3}
+        >
+            {isLoading ? (
+                <CircularProgress />
+            ) : data.length === 0 ? (
+                <Typography>No Data to Display</Typography>
+            ) : (
 
-            <PieChart
-                sx={{ maxWidth: "380px" }}
-                series={[
-                    {
-                        data: data,
-                        innerRadius: 16,
-                        paddingAngle: 1,
-                        cornerRadius: 5,
-                        startAngle: -45,
-                        endAngle: 320,
-                        highlightScope: { fade: 'global' },
-                        faded: { innerRadius: 30, additionalRadius: -30, color: 'gray' },
+                <PieChart
+                    sx={{ maxWidth: "380px" }}
+                    series={[
+                        {
+                            data: data,
+                            innerRadius: 16,
+                            paddingAngle: 1,
+                            cornerRadius: 5,
+                            startAngle: -45,
+                            endAngle: 320,
+                            highlightScope: { fade: 'global' },
+                            faded: { innerRadius: 30, additionalRadius: -30, color: 'gray' },
 
-                    }
-                ]}
-                height={height}
-            />
-        )}
-    </Box>
+                        }
+                    ]}
+                    height={height}
+                />
+            )}
+        </Box>
     </>);
 };
 export function isIsoDate(str: string) {

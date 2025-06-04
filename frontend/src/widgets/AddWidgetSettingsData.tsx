@@ -145,7 +145,7 @@ export default function AddWidgetSettingsData(
             />
 
             {
-                widget.filters.map((filter, index) => (
+                widget.filters.map((filter) => (
                     <Box
                         onClick={() => {
                             setSelectedFilter(filter);
@@ -180,7 +180,7 @@ export default function AddWidgetSettingsData(
 
             {
                 (() => {
-                    if (widget.type !== "pie") {
+                    if (widget.type === "bar") {
                         return <>
                             <Typography
                                 fontWeight="bold"
