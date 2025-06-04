@@ -7,8 +7,6 @@ import { backendURL } from "../utils/defaults";
 import { useNavigate } from "react-router";
 import { getStartTime } from "./TimeRangeSelector";
 import { Box, CircularProgress, Stack, Typography } from "@mui/material";
-import { green } from "@mui/material/colors";
-import SyncIcon from '@mui/icons-material/Sync';
 import { Status } from "./WidgetContainer";
 
 type WidgetContainerProps = {

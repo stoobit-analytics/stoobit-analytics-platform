@@ -7,10 +7,15 @@ import { backendURL } from "../utils/defaults";
 import { isIsoDate } from "./PieChartContainer";
 import { getStartTime } from "./TimeRangeSelector";
 import { useNavigate, useParams } from "react-router";
+import { Status } from "./WidgetContainer";
+import { Box, CircularProgress, Typography } from "@mui/material";
 
 type WidgetContainerProps = {
     widget: Widget;
     height: number | undefined;
+    onStatusChanged: (status: Status) => void;
+    retrigger: Boolean;
+    onUpdateRetrigger: (b: boolean) => void;
 };
 
 type BackendResult = {
@@ -25,14 +30,18 @@ type DataPoints = {
     }[];
 };
 
-export const LineChartContainer: React.FC<WidgetContainerProps> = ({ widget, height }) => {
+export const LineChartContainer: React.FC<WidgetContainerProps> = ({ widget, height, onStatusChanged, onUpdateRetrigger, retrigger }) => {
     const { projectid } = useParams();
     const navigate = useNavigate();
 
     const [data, setData] = useState<DataPoints>({});
     const [format, setFormat] = useState<string>("");
+    const [isLoading, setLoading] = useState(true);
 
     useEffect(() => {
+        onStatusChanged('loading');
+        setLoading(true);
+
         const sendable = { ...widget };
         if (!isIsoDate(sendable.end_time))
             sendable.end_time = new Date().toISOString();
@@ -49,33 +58,63 @@ export const LineChartContainer: React.FC<WidgetContainerProps> = ({ widget, hei
         })
             .then(json => {
                 if (json.status === 401) navigate("/signin");
+                setLoading(false);
                 return json.json();
             })
             .then((result: BackendResult) => {
                 setData(result.data_points);
                 setFormat(result.format);
+                if (Object.keys(result.data_points).length !== 0) {
+                    onStatusChanged('ok');
+                } else {
+                    onStatusChanged('error');
+                }
             });
-    }, [widget]);
+
+        if (retrigger) {
+            onUpdateRetrigger(!retrigger);
+        }
+    }, [
+        widget.breakdown, widget.group, widget.filters,
+        widget.start_time, widget.end_time,
+        widget.unique_users, retrigger
+    ]);
 
     const dates = extractSortedDates(data);
     const labels = generateLabels(dates, data, format);
     const series = generateSeries(data, dates, widget.type);
 
-    return (
-        <LineChart
-            margin={{ left: 0, right: 30, top: 30, bottom: 15 }}
-            sx={{ height }}
-            xAxis={[
-                {
-                    data: labels,
-                    scaleType: "point",
-                    disableTicks: true
-                }
-            ]}
-            series={series}
-            height={height}
-        />
-    );
+    return (<>
+        <Box
+            display="flex"
+            justifyContent="center"
+            alignItems="center"
+            height="100%"
+            paddingLeft={3}
+            paddingRight={3}
+        >
+            {isLoading ? (
+                <CircularProgress />
+            ) : Object.keys(data).length === 0 ? (
+                <Typography>No Data to Display</Typography>
+            ) : (
+
+                <LineChart
+                    margin={{ left: 0, right: 30, top: 30, bottom: 15 }}
+                    sx={{ height }}
+                    xAxis={[
+                        {
+                            data: labels,
+                            scaleType: "point",
+                            disableTicks: true
+                        }
+                    ]}
+                    series={series}
+                    height={height}
+                />
+            )}
+        </Box>
+    </>);
 };
 
 function extractSortedDates(data: DataPoints): string[] {

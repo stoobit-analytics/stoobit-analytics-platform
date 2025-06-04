@@ -5,10 +5,7 @@ import { BarChartContainer } from "./BarChartContainer";
 import { LineChartContainer } from "./LineChartContainer";
 import { widgetHeight } from "../pages/DashboardPage";
 import WidgetOptionsMenu from "./WidgetOptionsMenu";
-import SyncIcon from '@mui/icons-material/Sync';
-import { green } from "@mui/material/colors";
 import { useState } from "react";
-import { transform } from "framer-motion";
 import { SyncRounded } from "@mui/icons-material";
 
 type WidgetContainerProps = {
@@ -104,7 +101,7 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key })
 
         {(() => {
             if (widget.type === "line" || widget.type === "stackedline") {
-                return <LineChartContainer widget={widget} height={widgetHeight - 100} />
+                return <LineChartContainer retrigger={retrigger} onUpdateRetrigger={(b: boolean) => setRetrigger(b)} onStatusChanged={(status: Status) => setStatus(status)} widget={widget} height={widgetHeight - 100} />
             } else if (widget.type === "bar") {
                 return <BarChartContainer widget={widget} height={widgetHeight - 100} />
             } else if (widget.type === "pie") {
