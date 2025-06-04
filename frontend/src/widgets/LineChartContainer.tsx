@@ -111,7 +111,7 @@ export const LineChartContainer: React.FC<WidgetContainerProps> = ({ widget, hei
                     yAxis={[
                         {
                             valueFormatter: (value: number) => Number.isInteger(value) ? value.toString() : '',
-                            tickMinStep: 1, // Minimum step between ticks
+                            tickMinStep: 1,
                         }
                     ]}
                     series={series}
