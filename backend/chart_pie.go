@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"sort"
 	"strings"
 )
 
@@ -17,6 +18,10 @@ func piechartData(db *sql.DB, w http.ResponseWriter, r *http.Request, user strin
 	}
 
 	data := aggregatePie(events, widget.Breakdown)
+	sort.Slice(data, func(i, j int) bool {
+		return data[i].Name < data[j].Name
+	})
+
 	json.NewEncoder(w).Encode(data)
 }
 

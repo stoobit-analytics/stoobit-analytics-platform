@@ -24,7 +24,6 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets 
     const columnIndex = Number(queryParams.get('columnIndex'));
 
     const [widget, setWidget] = useState<Widget>({
-        project_id: projectid,
         title: "", description: "", type: "line",
         unique_users: false, breakdown: "",
         filters: [],
@@ -75,7 +74,6 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets 
 
     function reset() {
         setWidget({
-            project_id: projectid,
             title: "", description: "", type: "line",
             unique_users: false, breakdown: "",
             filters: [],
