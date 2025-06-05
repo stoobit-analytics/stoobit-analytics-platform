@@ -14,7 +14,7 @@ import AddWidgetModal from '../widgets/AddWidgetModal';
 import LoadingOverlay from '../components/LoadingOverlay';
 import NoWidgetsPlaceholder from '../components/NoWidgetsPlaceholder';
 
-export const widgetHeight = 330;
+export const widgetHeight = 370;
 export const DashboardPage: React.FC = () => {
     const navigate = useNavigate();
     const { dashboardid } = useParams();

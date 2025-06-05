@@ -9,6 +9,7 @@ import { TimeRangeSelector } from './TimeRangeSelector';
 import { useParams } from 'react-router';
 import { authenticatedFetch } from '../utils/authentication';
 import { backendURL } from '../utils/defaults';
+import { MapChartContainerPreview } from './MapChartContainerPreview';
 
 interface AddWidgetModalProps {
     open: boolean;
@@ -19,7 +20,7 @@ interface AddWidgetModalProps {
 
 const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets }) => {
     const queryParams = new URLSearchParams(location.search);
-    const { projectid, dashboardid } = useParams();
+    const { dashboardid } = useParams();
     const rowIndex = Number(queryParams.get('rowIndex'));
     const columnIndex = Number(queryParams.get('columnIndex'));
 
@@ -140,6 +141,11 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets 
                                     onStatusChanged={() => { }}
                                     onUpdateRetrigger={() => { }}
                                     retrigger={false}
+                                />
+                            } else if (widget.type === "map") {
+                                return <MapChartContainerPreview
+                                    widget={widget}
+                                    height={height}
                                 />
                             }
                         })()}

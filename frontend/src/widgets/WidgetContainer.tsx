@@ -7,6 +7,7 @@ import { widgetHeight } from "../pages/DashboardPage";
 import WidgetOptionsMenu from "./WidgetOptionsMenu";
 import { useState } from "react";
 import { SyncRounded } from "@mui/icons-material";
+import { MapChartContainer } from "./MapChartContainer";
 
 type WidgetContainerProps = {
     widget: Widget;
@@ -34,6 +35,7 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key })
         style={{
             border: "1px solid #ddd",
             borderRadius: "8px",
+            overflow: 'hidden',
             width: "100%",
             padding: 0
         }}
@@ -106,6 +108,8 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key })
                 return <BarChartContainer widget={widget} height={widgetHeight - 100} />
             } else if (widget.type === "pie") {
                 return <PieChartContainer retrigger={retrigger} onUpdateRetrigger={(b: boolean) => setRetrigger(b)} onStatusChanged={(status: Status) => setStatus(status)} widget={widget} height={widgetHeight - 100} />
+            } else if (widget.type === "map") {
+                return <MapChartContainer retrigger={retrigger} onUpdateRetrigger={(b: boolean) => setRetrigger(b)} onStatusChanged={(status: Status) => setStatus(status)} widget={widget} height={widgetHeight - 100} />
             }
         })()}
     </Stack>;
