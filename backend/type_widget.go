@@ -1,14 +1,8 @@
 package main
 
-import (
-	"github.com/google/uuid"
-)
-
 type Widget struct {
 	Title       string `json:"title"`
 	Description string `json:"description"`
-
-	ProjectId uuid.UUID `json:"project_id"`
 
 	Type        string `json:"type"`
 	UniqueUsers bool   `json:"unique_users"`
