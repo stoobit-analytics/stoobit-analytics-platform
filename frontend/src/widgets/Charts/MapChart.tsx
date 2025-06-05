@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
+import { backendURL } from "../../utils/defaults";
+import { authenticatedFetch } from "../../utils/authentication";
 
 declare const mapkit: any;
 export default function MapChart() {
     const mapRef = useRef<HTMLDivElement | null>(null);
     const [mapLoaded, setMapLoaded] = useState(false);
-
- 
 
     useEffect(() => {
         const setupMapKit = async () => {
@@ -21,7 +21,6 @@ export default function MapChart() {
                 script.src = "https://cdn.apple-mapkit.com/mk/5.x.x/mapkit.core.js";
                 script.crossOrigin = "anonymous";
                 script.async = true;
-                script.dataset.token = "eyJraWQiOiJLQlBTWUg4OFdKIiwidHlwIjoiSldUIiwiYWxnIjoiRVMyNTYifQ.eyJpc3MiOiJYOFpETU05VjRVIiwiaWF0IjoxNzQ5MTM5MjkyLCJleHAiOjE3NDk3OTc5OTl9.8BobhkaM-tTJZPWAv6_6gjCtD18HnOT7WdhQQhdmEohdEtrvVa17_dU_pzyKExK3eEeH-0wknX6UzeieTXAGSg";
                 script.dataset.callback = "initMapKit";
                 script.dataset.libraries = "map,annotations";
                 document.head.appendChild(script);
@@ -30,14 +29,22 @@ export default function MapChart() {
             await (window as any).initMapKitPromise;
 
             if (!mapkit || !mapkit.init) return;
+            try {
+                const res = await authenticatedFetch(backendURL + "/widgets/maps/token");
+                const data = await res.json();
 
-            mapkit.init({
-                authorizationCallback: (done: (arg0: string) => any) => done("eyJraWQiOiJLQlBTWUg4OFdKIiwidHlwIjoiSldUIiwiYWxnIjoiRVMyNTYifQ.eyJpc3MiOiJYOFpETU05VjRVIiwiaWF0IjoxNzQ5MTM5MjkyLCJleHAiOjE3NDk3OTc5OTl9.8BobhkaM-tTJZPWAv6_6gjCtD18HnOT7WdhQQhdmEohdEtrvVa17_dU_pzyKExK3eEeH-0wknX6UzeieTXAGSg")
-            });
+                if (!data.token) throw new Error("Token missing in response");
 
-            if (mapRef.current) {
-                new mapkit.Map(mapRef.current);
-                setMapLoaded(true);
+                mapkit.init({
+                    authorizationCallback: (done: (token: string) => void) => done(data.token),
+                });
+
+                if (mapRef.current) {
+                    new mapkit.Map(mapRef.current);
+                    setMapLoaded(true);
+                }
+            } catch (error) {
+                console.error("Failed to load MapKit token:", error);
             }
         };
 
