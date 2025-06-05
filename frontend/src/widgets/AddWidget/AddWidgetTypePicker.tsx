@@ -1,12 +1,8 @@
+import { TimelineRounded, AreaChartRounded, BarChartRounded, PieChartRounded, TagRounded, TableChartRounded, PublicRounded } from "@mui/icons-material";
+import { styled, Select, selectClasses, ListSubheader, MenuItem, ListItemText, Divider } from "@mui/material";
+
 import MuiAvatar from '@mui/material/Avatar';
 import MuiListItemAvatar from '@mui/material/ListItemAvatar';
-import MenuItem from '@mui/material/MenuItem';
-import ListItemText from '@mui/material/ListItemText';
-import ListSubheader from '@mui/material/ListSubheader';
-import Select, { selectClasses } from '@mui/material/Select';
-import { styled } from '@mui/material/styles';
-import { AreaChartRounded, BarChartRounded, PieChartRounded, PublicRounded, TableChartRounded, TagRounded, TimelineRounded } from '@mui/icons-material';
-import { Divider } from '@mui/material';
 
 const Avatar = styled(MuiAvatar)(({ theme }) => ({
     width: 28,

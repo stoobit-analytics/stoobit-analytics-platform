@@ -82,8 +82,6 @@ func loadWidgets(db *sql.DB, w http.ResponseWriter, r *http.Request, user string
 	vars := mux.Vars(r)
 	id := vars["id"]
 
-	fmt.Println(id)
-
 	var widgets json.RawMessage
 	query := `
    	SELECT widgets
@@ -92,7 +90,6 @@ func loadWidgets(db *sql.DB, w http.ResponseWriter, r *http.Request, user string
 	`
 
 	err := db.QueryRow(query, id).Scan(&widgets)
-	fmt.Print(string(widgets))
 
 	if err != nil {
 		w.WriteHeader(http.StatusNotFound)

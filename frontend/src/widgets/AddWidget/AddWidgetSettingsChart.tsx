@@ -1,8 +1,8 @@
 import Stack from '@mui/material/Stack';
-import { Widget } from '../models/Widget';
+import { Widget } from '../../models/Widget';
 import { Typography } from '@mui/material';
 import AddWidgetTypePicker from './AddWidgetTypePicker';
-import SATextField from '../components/TextField';
+import SATextField from '../../components/TextField';
 
 type AddWidgetTypePickerProps = {
     widget: Widget;

@@ -1,14 +1,14 @@
 import { LineChart, LineSeriesType } from "@mui/x-charts";
-import { Widget } from "../models/Widget";
+import { Widget } from "../../models/Widget";
 import { MakeOptional } from "@mui/x-internals/types";
 import { useEffect, useState } from "react";
-import { authenticatedFetch } from "../utils/authentication";
-import { backendURL } from "../utils/defaults";
-import { isIsoDate } from "./PieChartContainer";
-import { getStartTime } from "./TimeRangeSelector";
+import { authenticatedFetch } from "../../utils/authentication";
+import { backendURL } from "../../utils/defaults";
 import { useNavigate, useParams } from "react-router";
-import { Status } from "./WidgetContainer";
+import { Status } from "../WidgetContainer";
 import { Box, CircularProgress, Typography } from "@mui/material";
+import { getStartTime } from "../AddWidget/TimeRangeSelector";
+import { isIsoDate } from "./PieChartContainer";
 
 type WidgetContainerProps = {
     widget: Widget;

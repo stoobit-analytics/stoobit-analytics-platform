@@ -1,10 +1,10 @@
 import { Box, Button, FormControl, InputLabel, MenuItem, Select, Stack, Typography } from "@mui/material";
-import { SACheckbox } from "../components/SACheckbox";
-import { Tag, Widget } from "../models/Widget";
-import SATextField from "../components/TextField";
+import { SACheckbox } from "../../components/SACheckbox";
+import SATextField from "../../components/TextField";
 import { AddRounded } from "@mui/icons-material";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import AddFilterSheet from "./AddWidgetFilterSheet";
+import { Tag, Widget } from "../../models/Widget";
 
 type AddWidgetTypePickerProps = {
     widget: Widget;

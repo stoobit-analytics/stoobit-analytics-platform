@@ -72,6 +72,8 @@ func main() {
 	router.HandleFunc("/widgets/data/piechart", withAuthenticatedCORS(piechartData, database))
 	router.HandleFunc("/widgets/data/linechart", withAuthenticatedCORS(linechartData, database))
 
+	router.HandleFunc("/widgets/maps/token", withAuthenticatedCORS(mapstoken, database))
+
 	// SDK
 	router.HandleFunc("/track", withEventCORS(track, database))
 

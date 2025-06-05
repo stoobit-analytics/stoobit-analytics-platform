@@ -1,6 +1,6 @@
 import { BarChart } from "@mui/x-charts";
-import { Widget } from "../models/Widget";
-import { BarChartData } from "../models/BarChartData";
+import { Widget } from "../../models/Widget";
+import { BarChartData } from "../../models/BarChartData";
 import { useEffect } from "react";
 
 type WidgetContainerProps = {
