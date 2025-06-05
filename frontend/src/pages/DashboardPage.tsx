@@ -6,13 +6,12 @@ import { authenticatedFetch } from '../utils/authentication';
 import { backendURL } from '../utils/defaults';
 import { Widget } from '../models/Widget';
 import { Button, Stack, Typography } from '@mui/material';
-
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import { WidgetContainer } from '../widgets/WidgetContainer';
 import theme from '../theme';
-import AddWidgetModal from '../widgets/AddWidgetModal';
 import LoadingOverlay from '../components/LoadingOverlay';
 import NoWidgetsPlaceholder from '../components/NoWidgetsPlaceholder';
+import AddWidgetModal from '../widgets/AddWidget/AddWidgetModal';
 
 export const widgetHeight = 370;
 export const DashboardPage: React.FC = () => {

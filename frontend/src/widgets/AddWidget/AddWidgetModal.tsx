@@ -1,15 +1,15 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import AddWidgetSidebar from './AddWidgetSidebar';
 import { Box, Button, Modal, Fade, Stack } from '@mui/material';
-import { Widget } from '../models/Widget';
-import { LineChartContainer } from './LineChartContainer';
-import { BarChartContainer } from './BarChartContainer';
-import { PieChartContainer } from './PieChartContainer';
+import { LineChartContainer } from '../ChartContainer/LineChartContainer';
+import { BarChartContainer } from '../ChartContainer/BarChartContainer';
+import { PieChartContainer } from '../ChartContainer/PieChartContainer';
 import { TimeRangeSelector } from './TimeRangeSelector';
 import { useParams } from 'react-router';
-import { authenticatedFetch } from '../utils/authentication';
-import { backendURL } from '../utils/defaults';
-import { MapChartContainerPreview } from './MapChartContainerPreview';
+import { authenticatedFetch } from '../../utils/authentication';
+import { backendURL } from '../../utils/defaults';
+import { Widget } from '../../models/Widget';
+import { MapChartContainerPreview } from '../ChartPreviews/MapChartContainerPreview';
 
 interface AddWidgetModalProps {
     open: boolean;

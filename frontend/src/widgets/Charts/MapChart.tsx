@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { widgetHeight } from "../pages/DashboardPage";
 
 declare const mapkit: any;
-export default function MapView() {
+export default function MapChart() {
     const mapRef = useRef<HTMLDivElement | null>(null);
     const [mapLoaded, setMapLoaded] = useState(false);
 

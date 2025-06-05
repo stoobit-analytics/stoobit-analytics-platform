@@ -1,9 +1,9 @@
 import { styled } from '@mui/material/styles';
 import MuiDrawer, { drawerClasses } from '@mui/material/Drawer';
-import { Widget } from '../models/Widget';
+import { Widget } from '../../models/Widget';
 import { Box, Tab, Tabs, Typography } from '@mui/material';
 import { useState } from 'react';
-import { TabPanel } from '../components/TabPanel';
+import { TabPanel } from '../../components/TabPanel';
 import AddWidgetSettingsChart from './AddWidgetSettingsChart';
 import AddWidgetSettingsData from './AddWidgetSettingsData';
 

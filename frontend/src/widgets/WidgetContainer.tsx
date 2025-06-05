@@ -1,13 +1,13 @@
 import { Box, Divider, IconButton, Stack, Typography } from "@mui/material";
 import { Widget } from "../models/Widget";
-import { PieChartContainer } from "./PieChartContainer";
-import { BarChartContainer } from "./BarChartContainer";
-import { LineChartContainer } from "./LineChartContainer";
+import { PieChartContainer } from "./ChartContainer/PieChartContainer";
+import { BarChartContainer } from "./ChartContainer/BarChartContainer";
+import { LineChartContainer } from "./ChartContainer/LineChartContainer";
 import { widgetHeight } from "../pages/DashboardPage";
 import WidgetOptionsMenu from "./WidgetOptionsMenu";
 import { useState } from "react";
 import { SyncRounded } from "@mui/icons-material";
-import { MapChartContainer } from "./MapChartContainer";
+import { MapChartContainer } from "./ChartContainer/MapChartContainer";
 
 type WidgetContainerProps = {
     widget: Widget;

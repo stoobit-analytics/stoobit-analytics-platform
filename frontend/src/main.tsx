@@ -14,7 +14,7 @@ import ProjectEventsPage from "./pages/ProjectEventsPage";
 import ProjectsPage from "./pages/ProjectsPage";
 import DocumentationPage from "./pages/DocumentationPage";
 import NotFoundPage from "./pages/NotFoundPage";
-import MapView from "./test/MapView";
+import MapChart from "./widgets/Charts/MapChart";
 
 const root = document.getElementById("root")!;
 
@@ -35,7 +35,7 @@ ReactDOM.createRoot(root).render(
         <Route path="/projects/:projectid/settings" element={<ProjectSettingsPage />} />
         <Route path="/projects/:projectid/:dashboardid" element={<ProjectPage />} />
 
-        <Route path="/test/map" element={<MapView />} />
+        <Route path="/test/map" element={<MapChart />} />
 
         <Route path="*" element={<NotFoundPage />} />
       </Routes>

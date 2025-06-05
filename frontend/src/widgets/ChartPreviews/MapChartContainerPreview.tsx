@@ -1,6 +1,6 @@
 import { Box } from "@mui/material"
-import { MapChartContainer } from "./MapChartContainer"
-import { Widget } from "../models/Widget";
+import { Widget } from "../../models/Widget";
+import { MapChartContainer } from "../ChartContainer/MapChartContainer";
 
 type MapChartContainerPreviewProps = {
    widget: Widget

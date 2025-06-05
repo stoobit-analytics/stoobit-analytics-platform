@@ -1,9 +1,9 @@
-import { Widget } from "../models/Widget";
+import { Widget } from "../../models/Widget";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { Box, CircularProgress, Stack, Typography } from "@mui/material";
-import { Status } from "./WidgetContainer";
-import MapView from "../test/MapView";
+import { Status } from "../WidgetContainer";
+import MapChart from "../Charts/MapChart";
 
 type WidgetContainerProps = {
     widget: Widget;
@@ -40,7 +40,7 @@ export const MapChartContainer: React.FC<WidgetContainerProps> = ({ widget }) =>
             ) : data.length !== 0 ? (
                 <Typography>No Data to Display</Typography>
             ) : (
-               <MapView />
+               <MapChart />
             )}
         </Box>
     </>);

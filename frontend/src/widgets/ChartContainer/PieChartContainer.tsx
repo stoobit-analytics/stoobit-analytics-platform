@@ -1,13 +1,13 @@
 import { PieChart } from "@mui/x-charts";
-import { Widget } from "../models/Widget";
+import { Widget } from "../../models/Widget";
 import { useEffect, useState } from "react";
-import { authenticatedFetch } from "../utils/authentication";
-import { PieChartRes, PieChartValues } from "../models/PieChartResult";
-import { backendURL } from "../utils/defaults";
+import { authenticatedFetch } from "../../utils/authentication";
+import { PieChartRes, PieChartValues } from "../../models/PieChartResult";
+import { backendURL } from "../../utils/defaults";
 import { useNavigate, useParams } from "react-router";
-import { getStartTime } from "./TimeRangeSelector";
 import { Box, CircularProgress, Stack, Typography } from "@mui/material";
-import { Status } from "./WidgetContainer";
+import { Status } from "../WidgetContainer";
+import { getStartTime } from "../AddWidget/TimeRangeSelector";
 
 type WidgetContainerProps = {
     widget: Widget;
