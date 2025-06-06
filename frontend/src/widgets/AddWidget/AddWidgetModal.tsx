@@ -10,6 +10,7 @@ import { authenticatedFetch } from '../../utils/authentication';
 import { backendURL } from '../../utils/defaults';
 import { Widget } from '../../models/Widget';
 import { MapChartContainerPreview } from '../ChartPreviews/MapChartContainerPreview';
+import { NumberChartContainer } from '../ChartContainer/NumberChartContainer';
 
 interface AddWidgetModalProps {
     open: boolean;
@@ -147,6 +148,14 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets 
                                     widget={widget}
                                     height={height}
                                 />
+                            } else if (widget.type === "number") {
+                                return <NumberChartContainer
+                                    widget={widget}
+                                    height={height}
+                                    onStatusChanged={() => { }}
+                                    onUpdateRetrigger={() => { }}
+                                    retrigger={false}
+                                />
                             }
                         })()}
 
@@ -168,10 +177,21 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets 
                                 onClick={() => createWidget()}
                                 sx={{ width: 87, height: 45, borderRadius: 2.4 }}
                                 disabled={
-                                    widget.title === "" ||
-                                    widget.breakdown === "" ||
-                                    widget.breakdown === "custom" ||
-                                    widget.breakdown === "default"
+                                    (
+                                        widget.title === ""
+                                    ) ||
+                                    (
+                                        (
+                                            widget.breakdown === "" ||
+                                            widget.breakdown === "custom" ||
+                                            widget.breakdown === "default"
+                                        ) && widget.type !== "number"
+                                    ) ||
+                                    (
+                                        (
+                                            widget.filters.length === 0
+                                        ) && widget.type === "number"
+                                    )
                                 }
                             >
                                 Create

@@ -8,6 +8,7 @@ import WidgetOptionsMenu from "./WidgetOptionsMenu";
 import { useState } from "react";
 import { SyncRounded } from "@mui/icons-material";
 import { MapChartContainer } from "./ChartContainer/MapChartContainer";
+import { NumberChartContainer } from "./ChartContainer/NumberChartContainer";
 
 type WidgetContainerProps = {
     widget: Widget;
@@ -77,7 +78,7 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key })
             </Typography>
 
             <Box flexGrow={1} />
-            <IconButton
+           {/*  <IconButton
                 sx={{
                     ...(status === 'loading' && {
                         animation: 'spin 2s linear infinite',
@@ -95,7 +96,7 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key })
                     setRetrigger(true);
                 }}>
                 <SyncRounded />
-            </IconButton>
+            </IconButton> */}
             <WidgetOptionsMenu />
         </Stack>
 
@@ -110,6 +111,8 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key })
                 return <PieChartContainer retrigger={retrigger} onUpdateRetrigger={(b: boolean) => setRetrigger(b)} onStatusChanged={(status: Status) => setStatus(status)} widget={widget} height={widgetHeight - 100} />
             } else if (widget.type === "map") {
                 return <MapChartContainer retrigger={retrigger} onUpdateRetrigger={(b: boolean) => setRetrigger(b)} onStatusChanged={(status: Status) => setStatus(status)} widget={widget} height={widgetHeight - 100} />
+            } else if (widget.type === "number") {
+                return <NumberChartContainer retrigger={retrigger} onUpdateRetrigger={(b: boolean) => setRetrigger(b)} onStatusChanged={(status: Status) => setStatus(status)} widget={widget} height={widgetHeight - 100} />
             }
         })()}
     </Stack>;

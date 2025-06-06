@@ -49,30 +49,38 @@ export default function AddWidgetSettingsData(
             >
                 Metrics
             </Typography>
-            <FormControl fullWidth>
-                <InputLabel id="demo-simple-select-label">Type</InputLabel>
-                <Select
-                    labelId="demo-simple-select-label"
-                    id="demo-simple-select"
-                    MenuProps={{
-                        PaperProps: {
-                            sx: {
-                                borderRadius: 2,
-                                mt: 0.5,
-                                boxShadow: '0 2px 6px rgba(0, 0, 0, 0.1)',
-                            },
-                        },
-                    }}
-                    sx={{ borderRadius: 2.4, }}
-                    value={type}
-                    label="Type"
-                    onChange={(event) => { breakdownChange(event.target.value) }}
-                >
-                    <MenuItem value={"name"}>Event</MenuItem>
-                    <MenuItem value={"default"}>Default Property</MenuItem>
-                    <MenuItem value={"custom"}>Custom Property</MenuItem>
-                </Select>
-            </FormControl>
+            
+            {(() => {
+                if (widget.type !== "number") {
+                    return (
+                        <FormControl fullWidth>
+                            <InputLabel id="demo-simple-select-label">Type</InputLabel>
+                            <Select
+                                labelId="demo-simple-select-label"
+                                id="demo-simple-select"
+                                MenuProps={{
+                                    PaperProps: {
+                                        sx: {
+                                            borderRadius: 2,
+                                            mt: 0.5,
+                                            boxShadow: '0 2px 6px rgba(0, 0, 0, 0.1)',
+                                        },
+                                    },
+                                }}
+                                sx={{ borderRadius: 2.4 }}
+                                value={type}
+                                label="Type"
+                                onChange={(event) => breakdownChange(event.target.value)}
+                            >
+                                <MenuItem value="name">Event</MenuItem>
+                                <MenuItem value="default">Default Property</MenuItem>
+                                <MenuItem value="custom">Custom Property</MenuItem>
+                            </Select>
+                        </FormControl>
+                    );
+                }
+                return null;
+            })()}
 
             {(widget.breakdown.startsWith("default") || widget.breakdown.startsWith("custom")) && (
                 <SATextField
@@ -81,14 +89,19 @@ export default function AddWidgetSettingsData(
                     variant="outlined"
                     fullWidth
                     value={widget.breakdown.replace(/^(custom|default)/, "")}
-                    onChange={(e) => setWidget({ ...widget, breakdown: type! + e.target.value })}
+                    onChange={(e) =>
+                        setWidget({
+                            ...widget,
+                            breakdown: type! + e.target.value,
+                        })
+                    }
                     slotProps={{
                         input: {
                             sx: {
                                 borderRadius: 2.4,
-                                fontFamily: 'monospace'
+                                fontFamily: "monospace",
                             },
-                        }
+                        },
                     }}
                 />
             )}
