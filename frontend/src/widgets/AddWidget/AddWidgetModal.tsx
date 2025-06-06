@@ -10,6 +10,7 @@ import { authenticatedFetch } from '../../utils/authentication';
 import { backendURL } from '../../utils/defaults';
 import { Widget } from '../../models/Widget';
 import { MapChartContainerPreview } from '../ChartPreviews/MapChartContainerPreview';
+import { NumberChartContainer } from '../ChartContainer/NumberChartContainer';
 
 interface AddWidgetModalProps {
     open: boolean;
@@ -146,6 +147,14 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets 
                                 return <MapChartContainerPreview
                                     widget={widget}
                                     height={height}
+                                />
+                            } else if (widget.type === "number") {
+                                return <NumberChartContainer
+                                    widget={widget}
+                                    height={height}
+                                    onStatusChanged={() => { }}
+                                    onUpdateRetrigger={() => { }}
+                                    retrigger={false}
                                 />
                             }
                         })()}
