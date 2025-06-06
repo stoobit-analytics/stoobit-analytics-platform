@@ -177,10 +177,21 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets 
                                 onClick={() => createWidget()}
                                 sx={{ width: 87, height: 45, borderRadius: 2.4 }}
                                 disabled={
-                                    widget.title === "" ||
-                                    widget.breakdown === "" ||
-                                    widget.breakdown === "custom" ||
-                                    widget.breakdown === "default"
+                                    (
+                                        widget.title === ""
+                                    ) ||
+                                    (
+                                        (
+                                            widget.breakdown === "" ||
+                                            widget.breakdown === "custom" ||
+                                            widget.breakdown === "default"
+                                        ) && widget.type !== "number"
+                                    ) ||
+                                    (
+                                        (
+                                            widget.filters.length === 0
+                                        ) && widget.type === "number"
+                                    )
                                 }
                             >
                                 Create

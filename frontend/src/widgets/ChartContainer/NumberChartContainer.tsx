@@ -1,6 +1,4 @@
-import { LineChart, LineSeriesType } from "@mui/x-charts";
 import { Widget } from "../../models/Widget";
-import { MakeOptional } from "@mui/x-internals/types";
 import { useEffect, useState } from "react";
 import { authenticatedFetch } from "../../utils/authentication";
 import { backendURL } from "../../utils/defaults";
@@ -72,6 +70,8 @@ export const NumberChartContainer: React.FC<WidgetContainerProps> = ({ widget, h
         >
             {isLoading ? (
                 <CircularProgress />
+            ) : widget.filters.length === 0 ? (
+                <Typography>No Data to Display</Typography>
             ) : (
                 <Typography variant="h2" fontWeight="bold">#{data}</Typography>
             )}

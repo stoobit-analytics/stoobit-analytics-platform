@@ -78,7 +78,7 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key })
             </Typography>
 
             <Box flexGrow={1} />
-            <IconButton
+           {/*  <IconButton
                 sx={{
                     ...(status === 'loading' && {
                         animation: 'spin 2s linear infinite',
@@ -96,7 +96,7 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key })
                     setRetrigger(true);
                 }}>
                 <SyncRounded />
-            </IconButton>
+            </IconButton> */}
             <WidgetOptionsMenu />
         </Stack>
 
