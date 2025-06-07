@@ -2,6 +2,11 @@
   - [Database Schemes](https://github.com/stoobit-analytics/stoobit-analytics-platform/blob/main/DATABASE%20SCHEMES.md)
   - [Default Properties](https://github.com/stoobit-analytics/stoobit-analytics-platform/blob/main/DEFAULT%20PROPERTIES.md)
 ---
+Update Code on Raspberr Pi:
+```shell
+sudo git  fetch && sudo git pull
+```
+
 Restart Docker to apply changes:
 ```shell
 sudo docker compose stop && sudo docker compose up --build  -d
