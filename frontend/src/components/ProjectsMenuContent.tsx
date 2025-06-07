@@ -4,7 +4,7 @@ import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import Stack from '@mui/material/Stack';
-import { Box, Divider, IconButton } from '@mui/material';
+import { Box, CircularProgress, Divider, IconButton } from '@mui/material';
 import { useNavigate, useParams } from "react-router";
 import { AddRounded, BarChartRounded, DeleteRounded, FormatListBulletedRounded, SettingsRounded } from '@mui/icons-material';
 import { useEffect, useRef, useState } from 'react';
@@ -18,6 +18,8 @@ export default function MenuContent() {
     const { projectid, dashboardid } = useParams();
 
     const [open, setOpen] = useState(false);
+    const [deleteLoading, setDeleteLoading] = useState(false);
+
     const [dashboards, setDashboards] = useState<Dashboard[]>([]);
     const [showDelete, setShowDelete] = useState<number[]>([]);
 
@@ -32,10 +34,11 @@ export default function MenuContent() {
                 return response.json();
             })
             .then(data => {
-                setDashboards(data)
+                setDashboards(data);
             })
     }
     function handleDelete() {
+        setDeleteLoading(true);
         authenticatedFetch(backendURL + `/deletedashboard?` + `dashboard_id=${dashboardid}`,
             {
                 method: "DELETE"
@@ -43,10 +46,12 @@ export default function MenuContent() {
         )
             .then(response => {
                 if (response.status === 401) {
+                    navigate(`/signin`);
                     throw new Error("unauthorized");
                 }
                 fetchDashboards();
-                navigate(`/projects/${projectid}`)
+                navigate(`/projects/${projectid}`);
+                setDeleteLoading(false);
             });
     }
 
@@ -104,7 +109,6 @@ export default function MenuContent() {
 
             <List dense>
                 {dashboards && dashboards.length > 0 && dashboards.map((item, index) => {
-
                     return (<ListItem
                         key={index}
                         disablePadding
@@ -112,49 +116,44 @@ export default function MenuContent() {
                             if (el) itemRefs.current[item.id] = el;
                         }}
                         sx={{ display: 'block' }}
-
                     >
-                        <Stack
-                            direction={"row"}
-                            spacing={2}
+                        <ListItemButton
+                            selected={item.id === dashboardid}
+                            onClick={() => {
+                                navigate(`/projects/${projectid}/${item.id}?title=${item.name}`)
+                            }}
+                            sx={listItem}
+                            onMouseEnter={() => {
+                                setShowDelete(prev => {
+                                    if (!prev.includes(index)) {
+                                        return [...prev, index];
+                                    }
+                                    return prev;
+                                });
+                            }}
+                            onMouseLeave={() => {
+                                setShowDelete(prev => prev.filter(i => i !== index));
+                            }}
 
                         >
-                            <ListItemButton
-                                selected={item.id === dashboardid}
-                                onClick={() => {
-                                    navigate(`/projects/${projectid}/${item.id}?title=${item.name}`)
-                                }}
-                                sx={listItem}
-                                onMouseEnter={() => {
-                                    setShowDelete(prev => {
-                                        if (!prev.includes(index)) {
-                                            return [...prev, index]; // neue Kopie mit zusätzlichem index
-                                        }
-                                        return prev; // keine Änderung nötig
-                                    });
-                                }}
-                                onMouseLeave={() => {
-                                    setShowDelete(prev => prev.filter(i => i !== index)); // neue Kopie ohne diesen index
-                                }}
-
-                            >
-                                <ListItemIcon>
-                                    <BarChartRounded />
-                                </ListItemIcon>
-                                <ListItemText primary={item.name} />
-                                {showDelete.includes(index) && <IconButton
-                                    onClick={(e) => {
-                                        e.preventDefault();
-                                        handleDelete();
-                                    }}
-                                    sx={{ padding: 0.5 }}>
-                                    <DeleteRounded fontSize='small' />
-                                </IconButton>
-                                }
-
-
-                            </ListItemButton>
-                        </Stack>
+                            <ListItemIcon>
+                                <BarChartRounded />
+                            </ListItemIcon>
+                            <ListItemText primary={item.name} />
+                            {showDelete.includes(index) && (
+                                deleteLoading ?
+                                    <CircularProgress size={20} sx={{ color: 'grey.500' }} />
+                                    :
+                                    <IconButton
+                                        onClick={(e) => {
+                                            e.preventDefault();
+                                            handleDelete();
+                                        }}
+                                        sx={{ padding: 0.5 }}>
+                                        <DeleteRounded fontSize='small' />
+                                    </IconButton>)
+                            }
+                        </ListItemButton>
                     </ListItem>);
                 })}
                 <ListItem key={"add dashboard"} disablePadding sx={{ display: 'block' }}>
@@ -174,6 +173,7 @@ export default function MenuContent() {
 
 const listItem = {
     my: 0.5,
+    paddingY: 0.8,
     borderRadius: 2,
     '&.Mui-selected': {
         borderRadius: 2,

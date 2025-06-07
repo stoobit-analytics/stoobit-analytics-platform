@@ -1,14 +1,16 @@
 import { alpha, Box, Button, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import theme from '../../theme';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import AddWidgetCustomTimeRangeSheet from './AddWidgetCustomTimeRangeSheet';
+import { Widget } from '../../models/Widget';
 
 type WidgetContainerProps = {
   onChange: (start: string, end: string) => void;
+  widget: Widget | undefined
 };
 
-export const TimeRangeSelector: React.FC<WidgetContainerProps> = ({ onChange }) => {
+export const TimeRangeSelector: React.FC<WidgetContainerProps> = ({ onChange, widget }) => {
   const ranges = ['Today', 'Yesterday', '7D', '30D', '3M', '6M', '12M'];
   const [showRangeDialog, setShowRangeDialog] = useState(false);
 
@@ -19,6 +21,12 @@ export const TimeRangeSelector: React.FC<WidgetContainerProps> = ({ onChange }) 
       onChange(newRange, "now")
     }
   };
+
+  useEffect(() => {
+    if (widget !== undefined) {
+      setRange(widget.start_time);
+    }
+  }, [widget])
 
   return (
     <Stack direction="row" spacing={2}>
@@ -66,7 +74,7 @@ export const TimeRangeSelector: React.FC<WidgetContainerProps> = ({ onChange }) 
       >
         Custom
       </Button>
-      <AddWidgetCustomTimeRangeSheet onClose={() => setShowRangeDialog(false)} open={showRangeDialog} onSubmit={() => {}}/>
+      <AddWidgetCustomTimeRangeSheet onClose={() => setShowRangeDialog(false)} open={showRangeDialog} onSubmit={() => { }} />
       <Box flexGrow={1} />
     </Stack>
   );
