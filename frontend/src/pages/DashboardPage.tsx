@@ -22,6 +22,8 @@ export const DashboardPage: React.FC = () => {
     const title = queryParams.get('title');
 
     const [widgets, setWidgets] = useState<Widget[][]>([]);
+    const [selectedWidget, setSelectedWidget] = useState<Widget | undefined>(undefined);
+
     const [loading, setLoading] = useState(true);
     const [openAddModal, setOpenAddModal] = useState(false);
 
@@ -123,7 +125,11 @@ export const DashboardPage: React.FC = () => {
                                     key={columnIndex}
                                     widget={widget}
                                     onDelete={() => {
-                                        deleteWidget(rowIndex, columnIndex)
+                                        deleteWidget(rowIndex, columnIndex);
+                                    }}
+                                    onEdit={() => {
+                                        setSelectedWidget(widget);
+                                        handleOpen(rowIndex, columnIndex);
                                     }}
                                 />
                             ))
@@ -162,8 +168,14 @@ export const DashboardPage: React.FC = () => {
                 </Button>
             </Stack >}
 
-        <AddWidgetModal open={openAddModal} widgets={widgets} onClose={() => {
-            setOpenAddModal(false);
-        }} />
+        <AddWidgetModal
+            open={openAddModal}
+            widgets={widgets}
+            selectedWidget={selectedWidget}
+            onClose={() => {
+                setSelectedWidget(undefined);
+                setOpenAddModal(false);
+            }}
+        />
     </>;
 }

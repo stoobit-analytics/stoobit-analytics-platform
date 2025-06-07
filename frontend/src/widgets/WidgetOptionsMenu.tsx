@@ -8,16 +8,16 @@ import { listClasses } from '@mui/material/List';
 import ListItemText from '@mui/material/ListItemText';
 import ListItemIcon, { listItemIconClasses } from '@mui/material/ListItemIcon';
 import MoreVertRoundedIcon from '@mui/icons-material/MoreVertRounded';
-import { useNavigate } from 'react-router';
 import MenuButton from '../components/ProjectsMenuButton';
 import { Box } from '@mui/material';
 import { DeleteRounded, EditRounded } from '@mui/icons-material';
 
 type WidgetOptionsMenuProps = {
-     onDelete: () => void;
+    onDelete: () => void;
+    onEdit: () => void;
 };
 
- export const WidgetOptionsMenu: React.FC<WidgetOptionsMenuProps> = ({ onDelete }) => {
+export const WidgetOptionsMenu: React.FC<WidgetOptionsMenuProps> = ({ onDelete, onEdit }) => {
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
     const open = Boolean(anchorEl);
     const handleClick = (event: React.MouseEvent<HTMLElement>) => {
@@ -67,8 +67,8 @@ type WidgetOptionsMenuProps = {
                     },
                 }}
             >
-               {/*  <MenuItem
-                    onClick={ () => {} }
+                <MenuItem
+                    onClick={() => onEdit()}
                     sx={{
                         [`& .${listItemIconClasses.root}`]: {
                             ml: 'auto',
@@ -84,9 +84,9 @@ type WidgetOptionsMenuProps = {
                     </ListItemIcon>
                     <ListItemText>Edit</ListItemText>
                 </MenuItem>
-                <Divider /> */}
+                <Divider />
                 <MenuItem
-                    onClick={ () => onDelete() }
+                    onClick={() => onDelete()}
                     sx={{
                         color: 'error.main',
                         [`& .${listItemIconClasses.root}`]: {

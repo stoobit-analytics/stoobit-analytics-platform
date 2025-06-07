@@ -15,6 +15,7 @@ type WidgetContainerProps = {
     key: string | number;
 
     onDelete: () => void;
+    onEdit: () => void;
 };
 
 export type Status = 'ok' | 'error' | 'loading';
@@ -25,7 +26,7 @@ const colorMap: Record<Status, string> = {
     loading: 'grey'
 };
 
-export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key, onDelete }) => {
+export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key, onDelete, onEdit }) => {
     const [status, setStatus] = useState<Status>("loading");
     const [retrigger, setRetrigger] = useState(false);
 
@@ -80,7 +81,7 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key, o
             </Typography>
 
             <Box flexGrow={1} />
-           {/*  <IconButton
+            {/*  <IconButton
                 sx={{
                     ...(status === 'loading' && {
                         animation: 'spin 2s linear infinite',
@@ -99,9 +100,10 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key, o
                 }}>
                 <SyncRounded />
             </IconButton> */}
-            <WidgetOptionsMenu  onDelete={
-                () => { onDelete() }
-            }/>
+            <WidgetOptionsMenu
+                onDelete={() => onDelete() }
+                onEdit={() => onEdit() }
+            />
         </Stack>
 
         <Divider sx={{ my: 0 }} />

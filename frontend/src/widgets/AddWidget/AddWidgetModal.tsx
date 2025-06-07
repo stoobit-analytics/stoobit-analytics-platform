@@ -17,11 +17,13 @@ interface AddWidgetModalProps {
     onClose: () => void;
 
     widgets: Widget[][]
+    selectedWidget: Widget | undefined
 }
 
-const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets }) => {
+const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets, selectedWidget }) => {
     const queryParams = new URLSearchParams(location.search);
     const { dashboardid } = useParams();
+
     const rowIndex = Number(queryParams.get('rowIndex'));
     const columnIndex = Number(queryParams.get('columnIndex'));
 
@@ -36,6 +38,12 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets 
         start_time: "7D", end_time: "now",
     });
 
+    useEffect(() => {
+        if (selectedWidget !== undefined) {
+            setWidget(selectedWidget);
+        }
+    }, [selectedWidget])
+
     const [height, setHeight] = useState<number>(0);
     useEffect(() => {
         const updateHeight = () => {
@@ -48,11 +56,15 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets 
         return () => window.removeEventListener('resize', updateHeight);
     }, []);
 
-    function createWidget() {
-        if (widgets.length === rowIndex) {
-            widgets.push([widget]);
+    function updateWidgets() {
+        if (selectedWidget === undefined) {
+            if (widgets.length === rowIndex) {
+                widgets.push([widget]);
+            } else {
+                widgets[rowIndex].splice(columnIndex, 0, widget);
+            }
         } else {
-            widgets[rowIndex].splice(columnIndex, 0, widget);
+            widgets[rowIndex][columnIndex] = widget;
         }
 
         authenticatedFetch(
@@ -111,13 +123,16 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets 
                         height="100%"
                         padding={3}
                     >
-                        <TimeRangeSelector onChange={(start, end) => {
-                            setWidget({
-                                ...widget,
-                                start_time: start,
-                                end_time: end
-                            });
-                        }} />
+                        <TimeRangeSelector
+                            widget={selectedWidget}
+                            onChange={(start, end) => {
+                                setWidget({
+                                    ...widget,
+                                    start_time: start,
+                                    end_time: end
+                                });
+                            }}
+                        />
 
                         <Box flexGrow={1} />
 
@@ -163,7 +178,6 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets 
                         <Stack direction="row" width="100%">
                             <Button
                                 variant="outlined"
-                                color="error"
                                 disableElevation
                                 onClick={() => cancel()}
                                 sx={{ width: 87, height: 45, borderRadius: 2.4 }}
@@ -174,7 +188,7 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets 
                             <Button
                                 variant="contained"
                                 disableElevation
-                                onClick={() => createWidget()}
+                                onClick={() => updateWidgets()}
                                 sx={{ width: 87, height: 45, borderRadius: 2.4 }}
                                 disabled={
                                     (
@@ -194,7 +208,7 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets 
                                     )
                                 }
                             >
-                                Create
+                                {selectedWidget === undefined ? "Create" : "Edit"}
                             </Button>
                         </Stack>
                     </Stack>
