@@ -67,7 +67,7 @@ type WidgetOptionsMenuProps = {
                     },
                 }}
             >
-                <MenuItem
+               {/*  <MenuItem
                     onClick={ () => {} }
                     sx={{
                         [`& .${listItemIconClasses.root}`]: {
@@ -84,7 +84,7 @@ type WidgetOptionsMenuProps = {
                     </ListItemIcon>
                     <ListItemText>Edit</ListItemText>
                 </MenuItem>
-                <Divider />
+                <Divider /> */}
                 <MenuItem
                     onClick={ () => onDelete() }
                     sx={{
