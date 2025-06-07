@@ -56,6 +56,7 @@ export const DashboardPage: React.FC = () => {
     }
 
     useEffect(() => {
+        window.scrollTo({ top: 0 });
         setLoading(true);
 
         authenticatedFetch(backendURL + `/dashboards/${dashboardid}/widgets`)
