@@ -100,6 +100,7 @@ export default function AddDashboardSheet({
 
                     <SATextField
                         id="title"
+                        inputRef={input => input && input.focus()}
                         error={error}
                         helperText={error ? "Failed to create dashboard. Please try again." : ""}
                         disabled={loading}
