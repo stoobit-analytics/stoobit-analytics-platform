@@ -25,6 +25,35 @@ export const DashboardPage: React.FC = () => {
     const [loading, setLoading] = useState(true);
     const [openAddModal, setOpenAddModal] = useState(false);
 
+    function deleteWidget(rowIndex: number, columnIndex: number) {
+        setLoading(true);
+        setWidgets(prevWidgets => {
+            const newWidgets = [...prevWidgets];
+            const row = [...newWidgets[rowIndex]];
+
+            row.splice(columnIndex, 1);
+
+            if (row.length === 0) {
+                newWidgets.splice(rowIndex, 1);
+            } else {
+                newWidgets[rowIndex] = row;
+            }
+
+            authenticatedFetch(
+                backendURL + "/" + dashboardid + "/" + "newWidget",
+                {
+                    method: "POST",
+                    body: JSON.stringify(newWidgets),
+                }
+            ).then(res => {
+                if (res.status === 200) {
+                    setLoading(false);
+                }
+            });
+
+            return newWidgets;
+        });
+    }
 
     useEffect(() => {
         setLoading(true);
@@ -42,11 +71,11 @@ export const DashboardPage: React.FC = () => {
             });
     }, [dashboardid, openAddModal]);
 
-    { /* Modal Handling */ }
     const handleOpen = (rowIndex: number, columnIndex: number) => {
         setOpenAddModal(true);
         navigate(`?rowIndex=${rowIndex}&columnIndex=${columnIndex}&title=${title}`);
     };
+
     useEffect(() => {
         const handlePopState = () => {
             setOpenAddModal(false);
@@ -89,7 +118,13 @@ export const DashboardPage: React.FC = () => {
                     >
                         {
                             row.map((widget, columnIndex) => (
-                                <WidgetContainer key={columnIndex} widget={widget} />
+                                <WidgetContainer
+                                    key={columnIndex}
+                                    widget={widget}
+                                    onDelete={() => {
+                                        deleteWidget(rowIndex, columnIndex)
+                                    }}
+                                />
                             ))
                         }
 

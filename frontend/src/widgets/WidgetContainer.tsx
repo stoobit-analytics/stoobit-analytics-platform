@@ -4,7 +4,7 @@ import { PieChartContainer } from "./ChartContainer/PieChartContainer";
 import { BarChartContainer } from "./ChartContainer/BarChartContainer";
 import { LineChartContainer } from "./ChartContainer/LineChartContainer";
 import { widgetHeight } from "../pages/DashboardPage";
-import WidgetOptionsMenu from "./WidgetOptionsMenu";
+import { WidgetOptionsMenu } from "./WidgetOptionsMenu";
 import { useState } from "react";
 import { SyncRounded } from "@mui/icons-material";
 import { MapChartContainer } from "./ChartContainer/MapChartContainer";
@@ -13,6 +13,8 @@ import { NumberChartContainer } from "./ChartContainer/NumberChartContainer";
 type WidgetContainerProps = {
     widget: Widget;
     key: string | number;
+
+    onDelete: () => void;
 };
 
 export type Status = 'ok' | 'error' | 'loading';
@@ -23,7 +25,7 @@ const colorMap: Record<Status, string> = {
     loading: 'grey'
 };
 
-export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key }) => {
+export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key, onDelete }) => {
     const [status, setStatus] = useState<Status>("loading");
     const [retrigger, setRetrigger] = useState(false);
 
@@ -97,7 +99,9 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key })
                 }}>
                 <SyncRounded />
             </IconButton> */}
-            <WidgetOptionsMenu />
+            <WidgetOptionsMenu  onDelete={
+                () => { onDelete() }
+            }/>
         </Stack>
 
         <Divider sx={{ my: 0 }} />
