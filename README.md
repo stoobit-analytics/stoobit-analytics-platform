@@ -4,7 +4,7 @@
 ---
 Update Code on Raspberr Pi:
 ```shell
-sudo git  fetch && sudo git pull
+sudo git fetch && sudo git pull
 ```
 
 Restart Docker to apply changes:
