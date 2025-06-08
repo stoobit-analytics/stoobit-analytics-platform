@@ -1,17 +1,12 @@
-import List from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
-import ListItemButton from '@mui/material/ListItemButton';
-import ListItemIcon from '@mui/material/ListItemIcon';
-import ListItemText from '@mui/material/ListItemText';
-import Stack from '@mui/material/Stack';
-import { Box, CircularProgress, Divider, IconButton } from '@mui/material';
+import { FormatListBulletedRounded, StarBorderRounded, SettingsRounded, BarChartRounded, DeleteRounded, AddRounded } from "@mui/icons-material";
+import { Stack, List, ListItem, ListItemButton, ListItemIcon, ListItemText, Divider, CircularProgress, IconButton, Box } from "@mui/material";
+import { useState, useRef, useEffect } from "react";
 import { useNavigate, useParams } from "react-router";
-import { AddRounded, BarChartRounded, DeleteRounded, FormatListBulletedRounded, SettingsRounded } from '@mui/icons-material';
-import { useEffect, useRef, useState } from 'react';
-import AddDashboardSheet from './DialogAddDashboard';
-import { authenticatedFetch } from '../utils/authentication';
-import { backendURL } from '../utils/defaults';
-import { Dashboard } from '../models/Dashboard';
+import { Dashboard } from "../models/Dashboard";
+import { authenticatedFetch } from "../utils/authentication";
+import { backendURL } from "../utils/defaults";
+import AddDashboardSheet from "./DialogAddDashboard";
+
 
 export default function MenuContent() {
     const navigate = useNavigate();
@@ -82,6 +77,17 @@ export default function MenuContent() {
                     >
                         <ListItemIcon>{<FormatListBulletedRounded />}</ListItemIcon>
                         <ListItemText primary={"Events"} />
+                    </ListItemButton>
+                </ListItem>
+                <ListItem key={"wishlist"} disablePadding sx={{ display: 'block' }}>
+                    <ListItemButton selected={false}
+                        onClick={() => {
+                            navigate(`/projects/${projectid}/wishlist`);
+                        }}
+                        sx={listItem}
+                    >
+                        <ListItemIcon>{<StarBorderRounded />}</ListItemIcon>
+                        <ListItemText primary={"Wishlist"} />
                     </ListItemButton>
                 </ListItem>
                 <ListItem key={"settings"} disablePadding sx={{ display: 'block' }}>
