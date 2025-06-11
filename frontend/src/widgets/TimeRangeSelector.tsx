@@ -3,6 +3,7 @@ import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import theme from '../theme';
 import { useState } from 'react';
 import AddWidgetCustomTimeRangeSheet from './AddWidgetCustomTimeRangeSheet';
+import { Dayjs } from 'dayjs';
 
 type WidgetContainerProps = {
   onChange: (start: string, end: string) => void;
@@ -66,7 +67,12 @@ export const TimeRangeSelector: React.FC<WidgetContainerProps> = ({ onChange }) 
       >
         Custom
       </Button>
-      <AddWidgetCustomTimeRangeSheet onClose={() => setShowRangeDialog(false)} open={showRangeDialog} onSubmit={() => {}}/>
+      <AddWidgetCustomTimeRangeSheet onClose={() => setShowRangeDialog(false)} open={showRangeDialog} onSubmit={(from: Dayjs, to: Dayjs) => {
+        setRange(null);
+        from = from.startOf('day');
+        to = to.endOf('day');        
+        onChange(from.toISOString(), to.toISOString());
+      }}/>
       <Box flexGrow={1} />
     </Stack>
   );
