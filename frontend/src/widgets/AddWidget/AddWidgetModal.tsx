@@ -1,31 +1,34 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import AddWidgetSidebar from './AddWidgetSidebar';
 import { Box, Button, Modal, Fade, Stack } from '@mui/material';
-import { Widget } from '../models/Widget';
-import { LineChartContainer } from './LineChartContainer';
-import { BarChartContainer } from './BarChartContainer';
-import { PieChartContainer } from './PieChartContainer';
+import { LineChartContainer } from '../ChartContainer/LineChartContainer';
+import { BarChartContainer } from '../ChartContainer/BarChartContainer';
+import { PieChartContainer } from '../ChartContainer/PieChartContainer';
 import { TimeRangeSelector } from './TimeRangeSelector';
 import { useParams } from 'react-router';
-import { authenticatedFetch } from '../utils/authentication';
-import { backendURL } from '../utils/defaults';
+import { authenticatedFetch } from '../../utils/authentication';
+import { backendURL } from '../../utils/defaults';
+import { Widget } from '../../models/Widget';
+import { MapChartContainerPreview } from '../ChartPreviews/MapChartContainerPreview';
+import { NumberChartContainer } from '../ChartContainer/NumberChartContainer';
 
 interface AddWidgetModalProps {
     open: boolean;
     onClose: () => void;
 
     widgets: Widget[][]
+    selectedWidget: Widget | undefined
 }
 
-const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets }) => {
+const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets, selectedWidget }) => {
     const queryParams = new URLSearchParams(location.search);
-    const { projectid, dashboardid } = useParams();
+    const { dashboardid } = useParams();
+
     const rowIndex = Number(queryParams.get('rowIndex'));
     const columnIndex = Number(queryParams.get('columnIndex'));
 
     const [widget, setWidget] = useState<Widget>({
-        project_id: projectid,
-        title: "", description: "", type: "pie",
+        title: "", description: "", type: "line",
         unique_users: false, breakdown: "",
         filters: [],
         group: {
@@ -34,6 +37,12 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets 
         },
         start_time: "7D", end_time: "now",
     });
+
+    useEffect(() => {
+        if (selectedWidget !== undefined) {
+            setWidget(selectedWidget);
+        }
+    }, [selectedWidget])
 
     const [height, setHeight] = useState<number>(0);
     useEffect(() => {
@@ -47,11 +56,15 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets 
         return () => window.removeEventListener('resize', updateHeight);
     }, []);
 
-    function createWidget() {
-        if (widgets.length === rowIndex) {
-            widgets.push([widget]);
+    function updateWidgets() {
+        if (selectedWidget === undefined) {
+            if (widgets.length === rowIndex) {
+                widgets.push([widget]);
+            } else {
+                widgets[rowIndex].splice(columnIndex, 0, widget);
+            }
         } else {
-            widgets[rowIndex].splice(columnIndex, 0, widget);
+            widgets[rowIndex][columnIndex] = widget;
         }
 
         authenticatedFetch(
@@ -75,8 +88,7 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets 
 
     function reset() {
         setWidget({
-            project_id: projectid,
-            title: "", description: "", type: "pie",
+            title: "", description: "", type: "line",
             unique_users: false, breakdown: "",
             filters: [],
             group: {
@@ -111,13 +123,16 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets 
                         height="100%"
                         padding={3}
                     >
-                        <TimeRangeSelector onChange={(start, end) => {
-                            setWidget({
-                                ...widget,
-                                start_time: start,
-                                end_time: end
-                            });
-                        }} />
+                        <TimeRangeSelector
+                            widget={selectedWidget}
+                            onChange={(start, end) => {
+                                setWidget({
+                                    ...widget,
+                                    start_time: start,
+                                    end_time: end
+                                });
+                            }}
+                        />
 
                         <Box flexGrow={1} />
 
@@ -126,6 +141,9 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets 
                                 return <LineChartContainer
                                     widget={widget}
                                     height={height}
+                                    onStatusChanged={() => { }}
+                                    onUpdateRetrigger={() => { }}
+                                    retrigger={false}
                                 />
                             } else if (widget.type === "bar") {
                                 return <BarChartContainer
@@ -136,8 +154,21 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets 
                                 return <PieChartContainer
                                     widget={widget}
                                     height={height}
-                                    onStatusChanged={() => {}}
-                                    onUpdateRetrigger={() => {}}
+                                    onStatusChanged={() => { }}
+                                    onUpdateRetrigger={() => { }}
+                                    retrigger={false}
+                                />
+                            } else if (widget.type === "map") {
+                                return <MapChartContainerPreview
+                                    widget={widget}
+                                    height={height}
+                                />
+                            } else if (widget.type === "number") {
+                                return <NumberChartContainer
+                                    widget={widget}
+                                    height={height}
+                                    onStatusChanged={() => { }}
+                                    onUpdateRetrigger={() => { }}
                                     retrigger={false}
                                 />
                             }
@@ -147,7 +178,6 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets 
                         <Stack direction="row" width="100%">
                             <Button
                                 variant="outlined"
-                                color="error"
                                 disableElevation
                                 onClick={() => cancel()}
                                 sx={{ width: 87, height: 45, borderRadius: 2.4 }}
@@ -158,16 +188,27 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets 
                             <Button
                                 variant="contained"
                                 disableElevation
-                                onClick={() => createWidget()}
+                                onClick={() => updateWidgets()}
                                 sx={{ width: 87, height: 45, borderRadius: 2.4 }}
                                 disabled={
-                                    widget.title === "" ||
-                                    widget.breakdown === "" ||
-                                    widget.breakdown === "custom" ||
-                                    widget.breakdown === "default"
+                                    (
+                                        widget.title === ""
+                                    ) ||
+                                    (
+                                        (
+                                            widget.breakdown === "" ||
+                                            widget.breakdown === "custom" ||
+                                            widget.breakdown === "default"
+                                        ) && widget.type !== "number"
+                                    ) ||
+                                    (
+                                        (
+                                            widget.filters.length === 0
+                                        ) && widget.type === "number"
+                                    )
                                 }
                             >
-                                Create
+                                {selectedWidget === undefined ? "Create" : "Edit"}
                             </Button>
                         </Stack>
                     </Stack>

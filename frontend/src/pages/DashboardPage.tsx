@@ -6,15 +6,14 @@ import { authenticatedFetch } from '../utils/authentication';
 import { backendURL } from '../utils/defaults';
 import { Widget } from '../models/Widget';
 import { Button, Stack, Typography } from '@mui/material';
-
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import { WidgetContainer } from '../widgets/WidgetContainer';
 import theme from '../theme';
-import AddWidgetModal from '../widgets/AddWidgetModal';
 import LoadingOverlay from '../components/LoadingOverlay';
 import NoWidgetsPlaceholder from '../components/NoWidgetsPlaceholder';
+import AddWidgetModal from '../widgets/AddWidget/AddWidgetModal';
 
-export const widgetHeight = 330;
+export const widgetHeight = 370;
 export const DashboardPage: React.FC = () => {
     const navigate = useNavigate();
     const { dashboardid } = useParams();
@@ -23,33 +22,43 @@ export const DashboardPage: React.FC = () => {
     const title = queryParams.get('title');
 
     const [widgets, setWidgets] = useState<Widget[][]>([]);
+    const [selectedWidget, setSelectedWidget] = useState<Widget | undefined>(undefined);
+
     const [loading, setLoading] = useState(true);
     const [openAddModal, setOpenAddModal] = useState(false);
 
-    const handleDelete = (row: number, column: number) => {
-        const newWidgets = [...widgets];
-        const newRow = [...newWidgets[row]];
-        newRow.splice(column, 1);
-        if (newRow.length === 0) {
-            newWidgets.splice(row, 1);
-        } else {
-            newWidgets[row] = newRow;
-        }
-        authenticatedFetch(
-            backendURL + "/" + dashboardid + "/" + "newWidget",
-            {
-                method: "POST",
-                body: JSON.stringify(newWidgets)
-            }
-        ).then((res) => {
-            if (res.status == 200) {
-                setWidgets(newWidgets);
-            }
-        });
-    };
+    function deleteWidget(rowIndex: number, columnIndex: number) {
+        setLoading(true);
+        setWidgets(prevWidgets => {
+            const newWidgets = [...prevWidgets];
+            const row = [...newWidgets[rowIndex]];
 
+            row.splice(columnIndex, 1);
+
+            if (row.length === 0) {
+                newWidgets.splice(rowIndex, 1);
+            } else {
+                newWidgets[rowIndex] = row;
+            }
+
+            authenticatedFetch(
+                backendURL + "/" + dashboardid + "/" + "newWidget",
+                {
+                    method: "POST",
+                    body: JSON.stringify(newWidgets),
+                }
+            ).then(res => {
+                if (res.status === 200) {
+                    setLoading(false);
+                }
+            });
+
+            return newWidgets;
+        });
+    }
 
     useEffect(() => {
+        window.scrollTo({ top: 0 });
         setLoading(true);
 
         authenticatedFetch(backendURL + `/dashboards/${dashboardid}/widgets`)
@@ -65,11 +74,11 @@ export const DashboardPage: React.FC = () => {
             });
     }, [dashboardid, openAddModal]);
 
-    { /* Modal Handling */ }
     const handleOpen = (rowIndex: number, columnIndex: number) => {
         setOpenAddModal(true);
         navigate(`?rowIndex=${rowIndex}&columnIndex=${columnIndex}&title=${title}`);
     };
+
     useEffect(() => {
         const handlePopState = () => {
             setOpenAddModal(false);
@@ -112,9 +121,17 @@ export const DashboardPage: React.FC = () => {
                     >
                         {
                             row.map((widget, columnIndex) => (
-                                <WidgetContainer onDeleteWidget={() => {
-                                    handleDelete(rowIndex, columnIndex);
-                                }} key={columnIndex} widget={widget} />
+                                <WidgetContainer
+                                    key={columnIndex}
+                                    widget={widget}
+                                    onDelete={() => {
+                                        deleteWidget(rowIndex, columnIndex);
+                                    }}
+                                    onEdit={() => {
+                                        setSelectedWidget(widget);
+                                        handleOpen(rowIndex, columnIndex);
+                                    }}
+                                />
                             ))
                         }
 
@@ -151,8 +168,14 @@ export const DashboardPage: React.FC = () => {
                 </Button>
             </Stack >}
 
-        <AddWidgetModal open={openAddModal} widgets={widgets} onClose={() => {
-            setOpenAddModal(false);
-        }} />
+        <AddWidgetModal
+            open={openAddModal}
+            widgets={widgets}
+            selectedWidget={selectedWidget}
+            onClose={() => {
+                setSelectedWidget(undefined);
+                setOpenAddModal(false);
+            }}
+        />
     </>;
 }

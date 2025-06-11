@@ -1,15 +1,17 @@
 import { alpha, Box, Button, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
-import theme from '../theme';
-import { useState } from 'react';
+import theme from '../../theme';
+import { useEffect, useState } from 'react';
 import AddWidgetCustomTimeRangeSheet from './AddWidgetCustomTimeRangeSheet';
 import { Dayjs } from 'dayjs';
+import { Widget } from '../../models/Widget';
 
 type WidgetContainerProps = {
   onChange: (start: string, end: string) => void;
+  widget: Widget | undefined
 };
 
-export const TimeRangeSelector: React.FC<WidgetContainerProps> = ({ onChange }) => {
+export const TimeRangeSelector: React.FC<WidgetContainerProps> = ({ onChange, widget }) => {
   const ranges = ['Today', 'Yesterday', '7D', '30D', '3M', '6M', '12M'];
   const [showRangeDialog, setShowRangeDialog] = useState(false);
 
@@ -20,6 +22,12 @@ export const TimeRangeSelector: React.FC<WidgetContainerProps> = ({ onChange }) 
       onChange(newRange, "now")
     }
   };
+
+  useEffect(() => {
+    if (widget !== undefined) {
+      setRange(widget.start_time);
+    }
+  }, [widget])
 
   return (
     <Stack direction="row" spacing={2}>
@@ -89,6 +97,7 @@ export function getStartTime(range: string): Date {
     start.setHours(0, 0, 0, 0);
   } else if (range === '7D') {
     start.setDate(now.getDate() - 7);
+    start.setHours(0, 0, 0, 0);
   } else if (range === '30D') {
     start.setDate(now.getDate() - 30);
   } else if (range === '3M') {

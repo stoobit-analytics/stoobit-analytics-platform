@@ -1,15 +1,13 @@
 import { PieChart } from "@mui/x-charts";
-import { Widget } from "../models/Widget";
+import { Widget } from "../../models/Widget";
 import { useEffect, useState } from "react";
-import { authenticatedFetch } from "../utils/authentication";
-import { PieChartRes, PieChartValues } from "../models/PieChartResult";
-import { backendURL } from "../utils/defaults";
-import { useNavigate } from "react-router";
-import { getStartTime } from "./TimeRangeSelector";
+import { authenticatedFetch } from "../../utils/authentication";
+import { PieChartRes, PieChartValues } from "../../models/PieChartResult";
+import { backendURL } from "../../utils/defaults";
+import { useNavigate, useParams } from "react-router";
 import { Box, CircularProgress, Stack, Typography } from "@mui/material";
-import { green } from "@mui/material/colors";
-import SyncIcon from '@mui/icons-material/Sync';
-import { Status } from "./WidgetContainer";
+import { Status } from "../WidgetContainer";
+import { getStartTime } from "../AddWidget/TimeRangeSelector";
 
 type WidgetContainerProps = {
     widget: Widget;
@@ -20,11 +18,13 @@ type WidgetContainerProps = {
 };
 
 export const PieChartContainer: React.FC<WidgetContainerProps> = ({ widget, height, onStatusChanged, onUpdateRetrigger, retrigger }) => {
+    const { projectid } = useParams();
+
     const [data, setData] = useState<PieChartValues[]>([]);
     const [isLoading, setLoading] = useState(true);
 
     const fetchData = () => {
-    onStatusChanged('loading');
+        onStatusChanged('loading');
         setLoading(true);
         setData([]);
 
@@ -34,13 +34,15 @@ export const PieChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
         if (!isIsoDate(sendable.start_time))
             sendable.start_time = getStartTime(widget.start_time).toISOString();
 
-    
-        authenticatedFetch(backendURL + `/widgets/loadData`,
-            {
-                method: "POST",
-                body: JSON.stringify(sendable)
-            }
-        )
+
+        const formData = new FormData();
+        formData.append("projectid", projectid!);
+        formData.append("widget", JSON.stringify(sendable));
+
+        authenticatedFetch(backendURL + `/widgets/data/piechart`, {
+            method: "POST",
+            body: formData
+        })
             .then(result => {
                 if (result.status === 401) {
                     navigate("/signin");
@@ -65,7 +67,7 @@ export const PieChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
                     onStatusChanged('error');
                 }
             });
-};
+    };
     const navigate = useNavigate();
     useEffect(() => {
         fetchData();
@@ -76,48 +78,48 @@ export const PieChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
     ]);
 
     useEffect(() => {
-        if(retrigger) {
-        fetchData();
-        onUpdateRetrigger(!retrigger);
+        if (retrigger) {
+            fetchData();
+            onUpdateRetrigger(!retrigger);
         }
     }, [
         retrigger
     ]);
 
     return (<>
-    <Box
-        display="flex"
-        justifyContent="center"
-        alignItems="center"
-        height="100%"
-        paddingLeft={3}
-        paddingRight={3}
-    >
-        {isLoading ? (
-            <CircularProgress />
-        ) : data.length === 0 ? (
-            <Typography>No Data to Display</Typography>
-        ) : (
+        <Box
+            display="flex"
+            justifyContent="center"
+            alignItems="center"
+            height="100%"
+            paddingLeft={3}
+            paddingRight={3}
+        >
+            {isLoading ? (
+                <CircularProgress />
+            ) : data.length === 0 ? (
+                <Typography>No Data to Display</Typography>
+            ) : (
 
-            <PieChart
-                sx={{ maxWidth: "380px" }}
-                series={[
-                    {
-                        data: data,
-                        innerRadius: 16,
-                        paddingAngle: 1,
-                        cornerRadius: 5,
-                        startAngle: -45,
-                        endAngle: 320,
-                        highlightScope: { fade: 'global' },
-                        faded: { innerRadius: 30, additionalRadius: -30, color: 'gray' },
+                <PieChart
+                    sx={{ maxWidth: "380px" }}
+                    series={[
+                        {
+                            data: data,
+                            innerRadius: 16,
+                            paddingAngle: 1,
+                            cornerRadius: 5,
+                            startAngle: -45,
+                            endAngle: 320,
+                            highlightScope: { fade: 'global' },
+                            faded: { innerRadius: 30, additionalRadius: -30, color: 'gray' },
 
-                    }
-                ]}
-                height={height}
-            />
-        )}
-    </Box>
+                        }
+                    ]}
+                    height={height}
+                />
+            )}
+        </Box>
     </>);
 };
 export function isIsoDate(str: string) {

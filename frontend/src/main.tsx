@@ -14,6 +14,8 @@ import ProjectEventsPage from "./pages/ProjectEventsPage";
 import ProjectsPage from "./pages/ProjectsPage";
 import DocumentationPage from "./pages/DocumentationPage";
 import NotFoundPage from "./pages/NotFoundPage";
+import MapChart from "./widgets/Charts/MapChart";
+import ProjectWishlistPage from "./pages/ProjectWishlistPage";
 
 const root = document.getElementById("root")!;
 
@@ -25,13 +27,14 @@ ReactDOM.createRoot(root).render(
         <Route path="/" element={<LandingPage />} />
         <Route path="/signin" element={<SignInPage />} />
         <Route path="/register" element={<RegisterPage />} />
-        <Route path="/profile" element={<ProfileSettingsPage/>} />
-        <Route path="/documentation" element={<DocumentationPage/>} />
+        <Route path="/profile" element={<ProfileSettingsPage />} />
+        <Route path="/documentation" element={<DocumentationPage />} />
 
         <Route path="/projects" element={<ProjectsPage />} />
         <Route path="/projects/:projectid" element={<ProjectPage />} />
         <Route path="/projects/:projectid/events" element={<ProjectEventsPage />} />
         <Route path="/projects/:projectid/settings" element={<ProjectSettingsPage />} />
+        <Route path="/projects/:projectid/wishlist" element={<ProjectWishlistPage />} />
         <Route path="/projects/:projectid/:dashboardid" element={<ProjectPage />} />
 
         <Route path="*" element={<NotFoundPage />} />

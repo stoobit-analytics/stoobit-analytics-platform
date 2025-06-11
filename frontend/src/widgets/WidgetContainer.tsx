@@ -1,20 +1,21 @@
 import { Box, Divider, IconButton, Stack, Typography } from "@mui/material";
 import { Widget } from "../models/Widget";
-import { PieChartContainer } from "./PieChartContainer";
-import { BarChartContainer } from "./BarChartContainer";
-import { LineChartContainer } from "./LineChartContainer";
+import { PieChartContainer } from "./ChartContainer/PieChartContainer";
+import { BarChartContainer } from "./ChartContainer/BarChartContainer";
+import { LineChartContainer } from "./ChartContainer/LineChartContainer";
 import { widgetHeight } from "../pages/DashboardPage";
-import WidgetOptionsMenu from "./WidgetOptionsMenu";
-import SyncIcon from '@mui/icons-material/Sync';
-import { green } from "@mui/material/colors";
+import { WidgetOptionsMenu } from "./WidgetOptionsMenu";
 import { useState } from "react";
-import { transform } from "framer-motion";
 import { SyncRounded } from "@mui/icons-material";
+import { MapChartContainer } from "./ChartContainer/MapChartContainer";
+import { NumberChartContainer } from "./ChartContainer/NumberChartContainer";
 
 type WidgetContainerProps = {
     widget: Widget;
     key: string | number;
-    onDeleteWidget: () => void;
+
+    onDelete: () => void;
+    onEdit: () => void;
 };
 
 export type Status = 'ok' | 'error' | 'loading';
@@ -25,7 +26,7 @@ const colorMap: Record<Status, string> = {
     loading: 'grey'
 };
 
-export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key, onDeleteWidget }) => {
+export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key, onDelete, onEdit }) => {
     const [status, setStatus] = useState<Status>("loading");
     const [retrigger, setRetrigger] = useState(false);
 
@@ -40,6 +41,7 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key, o
         style={{
             border: "1px solid #ddd",
             borderRadius: "8px",
+            overflow: 'hidden',
             width: "100%",
             padding: 0
         }}
@@ -62,6 +64,7 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key, o
             <Typography
                 sx={{
                     padding: 1.5,
+                    paddingLeft: 1
                 }}
                 fontWeight={"bold"}
             >{widget.title}</Typography>
@@ -80,7 +83,7 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key, o
             </Typography>
 
             <Box flexGrow={1} />
-            <IconButton
+            {/*  <IconButton
                 sx={{
                     ...(status === 'loading' && {
                         animation: 'spin 2s linear infinite',
@@ -98,21 +101,26 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key, o
                     setRetrigger(true);
                 }}>
                 <SyncRounded />
-            </IconButton>
-            <WidgetOptionsMenu onDeleteWidget={() => {
-                onDeleteWidget();
-            }} />
+            </IconButton> */}
+            <WidgetOptionsMenu
+                onDelete={() => onDelete() }
+                onEdit={() => onEdit() }
+            />
         </Stack>
 
         <Divider sx={{ my: 0 }} />
 
         {(() => {
             if (widget.type === "line" || widget.type === "stackedline") {
-                return <LineChartContainer widget={widget} height={widgetHeight - 100} />
+                return <LineChartContainer retrigger={retrigger} onUpdateRetrigger={(b: boolean) => setRetrigger(b)} onStatusChanged={(status: Status) => setStatus(status)} widget={widget} height={widgetHeight - 100} />
             } else if (widget.type === "bar") {
                 return <BarChartContainer widget={widget} height={widgetHeight - 100} />
             } else if (widget.type === "pie") {
                 return <PieChartContainer retrigger={retrigger} onUpdateRetrigger={(b: boolean) => setRetrigger(b)} onStatusChanged={(status: Status) => setStatus(status)} widget={widget} height={widgetHeight - 100} />
+            } else if (widget.type === "map") {
+                return <MapChartContainer retrigger={retrigger} onUpdateRetrigger={(b: boolean) => setRetrigger(b)} onStatusChanged={(status: Status) => setStatus(status)} widget={widget} height={widgetHeight - 100} />
+            } else if (widget.type === "number") {
+                return <NumberChartContainer retrigger={retrigger} onUpdateRetrigger={(b: boolean) => setRetrigger(b)} onStatusChanged={(status: Status) => setStatus(status)} widget={widget} height={widgetHeight - 100} />
             }
         })()}
     </Stack>;

@@ -7,27 +7,17 @@ import { paperClasses } from '@mui/material/Paper';
 import { listClasses } from '@mui/material/List';
 import ListItemText from '@mui/material/ListItemText';
 import ListItemIcon, { listItemIconClasses } from '@mui/material/ListItemIcon';
-import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded';
 import MoreVertRoundedIcon from '@mui/icons-material/MoreVertRounded';
-import { useNavigate } from 'react-router';
-import { backendURL } from '../utils/defaults';
 import MenuButton from '../components/ProjectsMenuButton';
 import { Box } from '@mui/material';
 import { DeleteRounded, EditRounded } from '@mui/icons-material';
 
-
-const MenuItem = styled(MuiMenuItem)({
-    margin: '2px 0',
-});
-
 type WidgetOptionsMenuProps = {
-    onDeleteWidget: () => void;
+    onDelete: () => void;
+    onEdit: () => void;
 };
 
-
-export default function WidgetOptionsMenu({onDeleteWidget} : WidgetOptionsMenuProps) {
-    let navigate = useNavigate();
-
+export const WidgetOptionsMenu: React.FC<WidgetOptionsMenuProps> = ({ onDelete, onEdit }) => {
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
     const open = Boolean(anchorEl);
     const handleClick = (event: React.MouseEvent<HTMLElement>) => {
@@ -36,31 +26,6 @@ export default function WidgetOptionsMenu({onDeleteWidget} : WidgetOptionsMenuPr
     const handleClose = () => {
         setAnchorEl(null);
     };
-
-    const handleSettings = () => {
-        navigate('/profile');
-        setAnchorEl(null);
-    }
-
-    const handleLogout = () => {
-        fetch(backendURL + "/signout", {
-            method: "POST",
-            credentials: "include",
-        })
-            .then(response => {
-                if (response.ok) {
-                    navigate('/');
-                } else {
-                    console.error("Logout failed");
-                }
-            })
-            .catch(error => {
-                console.error("Error during logout:", error);
-            });
-
-        setAnchorEl(null);
-    };
-
 
     return (
         <Box
@@ -103,7 +68,7 @@ export default function WidgetOptionsMenu({onDeleteWidget} : WidgetOptionsMenuPr
                 }}
             >
                 <MenuItem
-                    onClick={handleLogout}
+                    onClick={() => onEdit()}
                     sx={{
                         [`& .${listItemIconClasses.root}`]: {
                             ml: 'auto',
@@ -121,7 +86,7 @@ export default function WidgetOptionsMenu({onDeleteWidget} : WidgetOptionsMenuPr
                 </MenuItem>
                 <Divider />
                 <MenuItem
-                    onClick={onDeleteWidget}
+                    onClick={() => onDelete()}
                     sx={{
                         color: 'error.main',
                         [`& .${listItemIconClasses.root}`]: {
@@ -145,3 +110,7 @@ export default function WidgetOptionsMenu({onDeleteWidget} : WidgetOptionsMenuPr
         </Box>
     );
 }
+
+const MenuItem = styled(MuiMenuItem)({
+    margin: '2px 0',
+});

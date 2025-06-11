@@ -67,10 +67,19 @@ func main() {
 	router.HandleFunc("/projects/{id}/setimage", withAuthenticatedCORS(setImage, database))
 	router.HandleFunc("/projects/{id}/getimage", withAuthenticatedCORS(getImage, database))
 	router.HandleFunc("/dashboards/{id}/widgets", withAuthenticatedCORS(loadWidgets, database))
-	router.HandleFunc("/widgets/loadData", withAuthenticatedCORS(loadChartData, database))
 	router.HandleFunc("/{id}/newWidget", withAuthenticatedCORS(addWidget, database))
+
+	router.HandleFunc("/metrics/keys/{id}", withAuthenticatedCORS(keys, database))
+	router.HandleFunc("/metrics/values/{id}", withAuthenticatedCORS(values, database))
+
+	router.HandleFunc("/widgets/data/piechart", withAuthenticatedCORS(piechartData, database))
+	router.HandleFunc("/widgets/data/linechart", withAuthenticatedCORS(linechartData, database))
+	router.HandleFunc("/widgets/data/number", withAuthenticatedCORS(numberData, database))
+
+	router.HandleFunc("/widgets/maps/token", withAuthenticatedCORS(mapstoken, database))
+
 	// SDK
-	router.HandleFunc("/track", withEventCORS(track, database))
+	router.HandleFunc("/track", withAppCORS(track, database))
 
 	log.Fatal(http.ListenAndServe(":3456", router))
 }

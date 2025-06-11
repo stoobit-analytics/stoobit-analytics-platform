@@ -3,7 +3,7 @@ import { Box, Stack, Typography, Button, Dialog, FormControl, InputLabel, MenuIt
 import { DatePicker, LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import dayjs, { Dayjs } from 'dayjs';
-import { CalendarMonthRounded, CalendarTodayRounded } from '@mui/icons-material';
+import { CalendarTodayRounded } from '@mui/icons-material';
 
 interface CenterSheetProps {
     open: boolean;

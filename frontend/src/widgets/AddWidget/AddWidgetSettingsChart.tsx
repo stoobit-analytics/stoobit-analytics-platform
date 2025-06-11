@@ -1,8 +1,8 @@
 import Stack from '@mui/material/Stack';
-import { Widget } from '../models/Widget';
+import { Widget } from '../../models/Widget';
 import { Typography } from '@mui/material';
 import AddWidgetTypePicker from './AddWidgetTypePicker';
-import SATextField from '../components/TextField';
+import SATextField from '../../components/TextField';
 
 type AddWidgetTypePickerProps = {
     widget: Widget;
@@ -26,7 +26,11 @@ export default function AddWidgetSettingsChart(
             <AddWidgetTypePicker
                 selection={widget.type}
                 onChange={(value) => {
-                    setWidget({ ...widget, type: value });
+                    if (value === "number") {
+                        setWidget({ ...widget, type: value, breakdown: "" });
+                    } else {
+                        setWidget({ ...widget, type: value });
+                    }
                 }}
             />
 
@@ -46,7 +50,7 @@ export default function AddWidgetSettingsChart(
                 value={widget.title}
                 onChange={(e) => setWidget({ ...widget, title: e.target.value })}
             />
-             <SATextField
+            <SATextField
                 id="description"
                 label="Description"
                 variant="outlined"
