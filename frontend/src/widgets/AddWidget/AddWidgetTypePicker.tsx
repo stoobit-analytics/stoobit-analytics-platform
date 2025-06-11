@@ -1,4 +1,4 @@
-import { TimelineRounded, AreaChartRounded, BarChartRounded, PieChartRounded, TagRounded, TableChartRounded, PublicRounded } from "@mui/icons-material";
+import { TimelineRounded, AreaChartRounded, BarChartRounded, PieChartRounded, TagRounded, PublicRounded } from "@mui/icons-material";
 import { styled, Select, selectClasses, ListSubheader, MenuItem, ListItemText, Divider } from "@mui/material";
 
 import MuiAvatar from '@mui/material/Avatar';
@@ -105,15 +105,6 @@ export default function AddWidgetTypePicker({ onChange, selection }: AddWidgetTy
                     </Avatar>
                 </ListItemAvatar>
                 <ListItemText primary={"Number"} />
-            </MenuItem>
-
-             <MenuItem key="table" value="table">
-                <ListItemAvatar>
-                    <Avatar alt={"Table"}>
-                        <TableChartRounded sx={{ fontSize: '1rem' }} />
-                    </Avatar>
-                </ListItemAvatar>
-                <ListItemText primary={"Table"} />
             </MenuItem>
 
              <MenuItem key="map" value="map">
