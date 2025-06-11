@@ -2,7 +2,7 @@ import NavigationBar from "../components/NavigationBar";
 import { useNavigate, useParams } from "react-router";
 
 import { Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Box, Collapse, Button, Typography, Grid, Paper } from "@mui/material";
-import { ChevronRightRounded } from "@mui/icons-material";
+import { ChevronRightRounded, Pause } from "@mui/icons-material";
 import { useEffect, useState } from "react";
 import { authenticatedFetch } from "../utils/authentication";
 import { backendURL } from "../utils/defaults";
@@ -13,6 +13,7 @@ import React from "react";
 import PropsGrid from "../components/PropsGrid";
 import NoEventsPlaceholder from "../components/NoEventsPlaceholder";
 import LoadingOverlay from "../components/LoadingOverlay";
+import LoadingComponent from "../components/LoadingComponent";
 
 const ProjectEventsPage: React.FC = () => {
     const navigate = useNavigate();
@@ -137,13 +138,15 @@ const loadMore = () => {
                 </TableContainer>
 
                 <Box sx={{ paddingBottom: 3 }}>
-                    <Button
+                    <LoadingComponent open={loading}>
+                        <Button
                         variant="outlined"
                         color="primary"
                         onClick={loadMore}
                         disabled={!loadMoreEnabled}
                         sx={{ borderRadius: 2.4, height: 45, px: 5, }}
                     >Load More...</Button>
+                    </LoadingComponent>
                 </Box>
             </Stack> : <NoEventsPlaceholder />
             }

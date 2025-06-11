@@ -7,6 +7,7 @@ import AbsoluteCenter from "../components/AbsoluteCenter";
 import { useEffect, useState } from "react";
 import checkIfSignedIn, { authenticatedFetch } from "../utils/authentication";
 import { backendURL } from "../utils/defaults";
+import LoadingComponent from "../components/LoadingComponent";
 
 const SigninPage: React.FC = () => {
   let navigate = useNavigate();
@@ -131,9 +132,7 @@ const SigninPage: React.FC = () => {
           <Stack direction="row" alignItems="center" paddingTop="15px" height="45px">
             <Box flexGrow={1} />
 
-            {loading ? (
-              <CircularProgress sx={{ height: 45 }} />
-            ) : (
+            <LoadingComponent open={loading}>
               <Button
                 variant="contained"
                 disableElevation
@@ -147,7 +146,8 @@ const SigninPage: React.FC = () => {
               >
                 Sign In
               </Button>
-            )}
+            </LoadingComponent>
+          
 
             <Box flexGrow={1} />
           </Stack>
