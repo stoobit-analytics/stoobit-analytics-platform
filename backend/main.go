@@ -79,7 +79,7 @@ func main() {
 	router.HandleFunc("/widgets/maps/token", withAuthenticatedCORS(mapstoken, database))
 
 	// SDK
-	router.HandleFunc("/track", withEventCORS(track, database))
+	router.HandleFunc("/track", withAppCORS(track, database))
 
 	log.Fatal(http.ListenAndServe(":3456", router))
 }
