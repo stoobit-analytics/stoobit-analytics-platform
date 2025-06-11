@@ -42,3 +42,16 @@ TABLE events (
     time TIMESTAMPTZ
 )
 ```
+
+WishList:
+```sql
+TABLE events (
+    id UUID PRIMARY KEY,
+    name TEXT,
+    project_id UUID REFERENCES projects(id),
+    time TIMESTAMPTZ,
+    description TEXT,
+    upvotes BIGINT,
+    status TEXT
+)
+```
