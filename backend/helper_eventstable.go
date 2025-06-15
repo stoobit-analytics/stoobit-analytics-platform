@@ -5,12 +5,14 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"strconv"
 	"strings"
 
 	"github.com/google/uuid"
 	"github.com/gorilla/mux"
+	"github.com/lib/pq"
 )
 
 func getEvents(db *sql.DB, r *http.Request, user string) ([]Event, error) {
@@ -26,6 +28,9 @@ func getEvents(db *sql.DB, r *http.Request, user string) ([]Event, error) {
 	SELECT id, name, defaultprops, customprops, time
 	FROM events
 	WHERE project_id = $1
+
+	AND time between $5 and $6
+
   	AND $1 IN
     (SELECT id
      FROM projects
@@ -63,6 +68,107 @@ func getEvents(db *sql.DB, r *http.Request, user string) ([]Event, error) {
 
 	if err = rows.Err(); err != nil {
 		return events, err
+	}
+
+	return events, nil
+}
+
+func getFilteredEvents(widget Widget, db *sql.DB, w http.ResponseWriter, user string, r *http.Request) ([]Event, error) {
+	vars := mux.Vars(r)
+	projectID := vars["projectid"]
+	idx := vars["index"]
+
+	if idx == "" {
+		return nil, fmt.Errorf("index is missing")
+	}
+
+	offset, err := strconv.Atoi(idx)
+	if err != nil {
+		return nil, fmt.Errorf("invalid index: %v", err)
+	}
+
+	// Query prefix & suffix setup
+	queryPrefix := "SELECT id, name, time, defaultProps, customProps"
+	querySuffix := "ORDER BY time DESC LIMIT $3 OFFSET $4"
+
+	if widget.UniqueUsers {
+		queryPrefix = "SELECT DISTINCT ON (defaultProps ->> 'user_id') id, name, time, defaultProps, customProps"
+		querySuffix = "ORDER BY (defaultProps ->> 'user_id'), time DESC LIMIT $3 OFFSET $4"
+	}
+
+	// Base query
+	queryBuilder := strings.Builder{}
+	queryBuilder.WriteString(fmt.Sprintf(`
+		%s
+		FROM events
+		WHERE project_id = $1
+	`, queryPrefix))
+
+	args := []any{projectID, user, offset + 10, offset}
+	argIndex := 5
+
+	// Optional time filtering
+	if widget.StartTime != "" && widget.EndTime != "" {
+		queryBuilder.WriteString(fmt.Sprintf(" AND time BETWEEN $%d AND $%d", argIndex, argIndex+1))
+		args = append(args, widget.StartTime, widget.EndTime)
+		argIndex += 2
+	}
+
+	// Access restriction
+	queryBuilder.WriteString(`
+		AND $1 IN (
+			SELECT id FROM projects
+			WHERE user_id = (
+				SELECT id FROM users WHERE email = $2
+			)
+		)
+	`)
+
+	// Filters
+	for _, filter := range widget.Filters {
+		switch {
+		case filter.Key == "name":
+			queryBuilder.WriteString(fmt.Sprintf(" AND name = ANY($%d)", argIndex))
+			args = append(args, pq.Array(filter.Values))
+			argIndex++
+
+		case strings.HasPrefix(filter.Key, "default"):
+			key := strings.TrimPrefix(filter.Key, "default")
+			queryBuilder.WriteString(fmt.Sprintf(" AND defaultProps ->> $%d = ANY($%d)", argIndex, argIndex+1))
+			args = append(args, key, pq.Array(filter.Values))
+			argIndex += 2
+
+		case strings.HasPrefix(filter.Key, "custom"):
+			key := strings.TrimPrefix(filter.Key, "custom")
+			queryBuilder.WriteString(fmt.Sprintf(" AND customProps ->> $%d = ANY($%d)", argIndex, argIndex+1))
+			args = append(args, key, pq.Array(filter.Values))
+			argIndex += 2
+		}
+	}
+
+	// Finalize query
+	queryBuilder.WriteString("\n" + querySuffix)
+	query := queryBuilder.String()
+
+	// Debug print (optional)
+	fmt.Println("Query:", query)
+	fmt.Println("Args:", args)
+
+	// Execute query
+	rows, err := db.Query(query, args...)
+	if err != nil {
+		return nil, fmt.Errorf("query failed: %w", err)
+	}
+	defer rows.Close()
+
+	// Parse results
+	var events []Event
+	for rows.Next() {
+		var e Event
+		if err := rows.Scan(&e.ID, &e.Name, &e.Time, &e.DefaultProps, &e.CustomProps); err != nil {
+			return nil, fmt.Errorf("failed to scan row: %w", err)
+		}
+		events = append(events, e)
 	}
 
 	return events, nil

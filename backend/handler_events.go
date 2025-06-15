@@ -9,8 +9,12 @@ import (
 )
 
 func events(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
+	filters := getFiltersData(w, r)
 
-	events, err := getEvents(db, r, user)
+	var wg Widget = Widget{EndTime: filters.EndTime, StartTime: filters.StartTime, UniqueUsers: filters.UniqueUsers, Filters: filters.Filters}
+
+	events, err := getFilteredEvents(wg, db, w, user, r)
+	fmt.Print(events)
 
 	if err != nil {
 		fmt.Println("Error getting events:", err)
@@ -32,4 +36,24 @@ func events(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
 
 	w.Header().Set("Content-Type", "application/json")
 	w.Write([]byte(json))
+}
+
+func getFiltersData(w http.ResponseWriter, r *http.Request) Filters {
+	var widget Filters
+	err := json.NewDecoder(r.Body).Decode(&widget)
+	if err != nil {
+		http.Error(w, "Invalid widget JSON", http.StatusBadRequest)
+		return Filters{}
+	}
+
+	return widget
+}
+
+type Filters struct {
+	UniqueUsers bool `json:"unique_users"`
+
+	Filters []Tag `json:"filters"`
+
+	StartTime string `json:"start_time"`
+	EndTime   string `json:"end_time"`
 }
