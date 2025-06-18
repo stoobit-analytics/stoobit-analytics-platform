@@ -1,18 +1,7 @@
-import NavigationBar from "../components/NavigationBar";
-import { useNavigate, useParams } from "react-router";
-
-import { Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Box, Collapse, Button, Typography, Grid, Paper } from "@mui/material";
-import { ChevronRightRounded } from "@mui/icons-material";
-import { useEffect, useState } from "react";
-import { authenticatedFetch } from "../utils/authentication";
-import { backendURL } from "../utils/defaults";
-import { formatDate } from "../utils/dateformatter";
-import { Event } from "../models/Event";
-
 import React from "react";
-import PropsGrid from "../components/PropsGrid";
-import NoEventsPlaceholder from "../components/NoEventsPlaceholder";
-import LoadingOverlay from "../components/LoadingOverlay";
+import NavigationBar from "../components/NavigationBar";
+
+import { Stack, Typography } from "@mui/material";
 
 const ProjectWishlistPage: React.FC = () => {
     return (
