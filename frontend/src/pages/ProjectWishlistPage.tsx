@@ -15,60 +15,18 @@ import NoEventsPlaceholder from "../components/NoEventsPlaceholder";
 import LoadingOverlay from "../components/LoadingOverlay";
 
 const ProjectWishlistPage: React.FC = () => {
-    const navigate = useNavigate();
-    const { projectid } = useParams();
-
-    const [expandedRow, setExpandedRow] = useState<number | null>(null);
-    const handleRowClick = (rowIndex: number) => {
-        setExpandedRow(expandedRow === rowIndex ? null : rowIndex);
-    };
-
-    const [loading, setLoading] = useState(true);
-    const [events, setEvents] = useState<Event[]>([]);
-    const [loadMoreEnabled, setLoadMoreEnabled] = useState(true);
-
-
-const loadMore = () => {
-    console.log("TEst");
-    authenticatedFetch(backendURL + `/events/${projectid}/`+events.length)
-            .then(response => {
-                if (response.status === 401) {
-                    throw new Error("unauthorized");
-                }
-                return response.json();
-            })
-            .then(data => {
-                if(data != null) {
-                var temp = events;
-                temp = temp.concat(data);
-                setEvents(temp);
-                } else {
-                    setLoadMoreEnabled(false);
-                }    
-                setLoading(false);
-            })
-            .catch(_ => {
-                navigate("/signin");
-            });
-};
-    useEffect(() => {
-        loadMore();
-    }, []);
-
     return (
         <div>
             <NavigationBar />
-            {loading && <LoadingOverlay />}
-            {events ? <Stack
+            <Stack
                 direction="column"
                 alignItems="center"
                 justifyContent="center"
                 spacing={3}
                 sx={{ paddingTop: 15 }}
             >
-                <Typography>Hello, World</Typography>
-            </Stack> : <NoEventsPlaceholder />
-            }
+                <Typography>Wishlist Page</Typography>
+            </Stack>
         </div>
     );
 };

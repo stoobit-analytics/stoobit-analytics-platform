@@ -14,7 +14,6 @@ import ProjectEventsPage from "./pages/ProjectEventsPage";
 import ProjectsPage from "./pages/ProjectsPage";
 import DocumentationPage from "./pages/DocumentationPage";
 import NotFoundPage from "./pages/NotFoundPage";
-import MapChart from "./widgets/Charts/MapChart";
 import ProjectWishlistPage from "./pages/ProjectWishlistPage";
 
 const root = document.getElementById("root")!;
