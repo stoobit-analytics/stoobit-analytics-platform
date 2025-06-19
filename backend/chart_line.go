@@ -159,9 +159,6 @@ func dataPoints(start, end time.Time, duration time.Duration) ([]TimelinePoint, 
 }
 
 func matchTime(a, b time.Time, duration time.Duration) bool {
-	a = a.UTC()
-	b = b.UTC()
-
 	switch {
 	case duration.Hours() <= 72:
 		return a.Year() == b.Year() &&
