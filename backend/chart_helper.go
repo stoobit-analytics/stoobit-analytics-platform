@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/lib/pq"
 )
@@ -31,6 +32,9 @@ func getWidgetData(w http.ResponseWriter, r *http.Request) (Widget, string) {
 }
 
 func filteredEvents(widget Widget, projectID string, db *sql.DB) ([]Event, error) {
+	start, _ := time.Parse(time.RFC3339, widget.StartTime)
+	start = time.Date(start.Year(), start.Month(), start.Day(), 0, 0, 0, 0, start.Location())
+
 	queryPrefix := "SELECT id, name, time, defaultProps, customProps"
 	querySuffix := "ORDER BY time"
 	if widget.UniqueUsers {
@@ -45,7 +49,7 @@ func filteredEvents(widget Widget, projectID string, db *sql.DB) ([]Event, error
           AND time BETWEEN $2 AND $3
     `, queryPrefix)
 
-	args := []any{projectID, widget.StartTime, widget.EndTime}
+	args := []any{projectID, start, widget.EndTime}
 	argIndex := 4
 
 	for _, filter := range widget.Filters {
