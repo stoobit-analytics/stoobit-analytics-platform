@@ -30,7 +30,7 @@ func getWidgetData(w http.ResponseWriter, r *http.Request) (Widget, string) {
 	return widget, projectID
 }
 
-func filteredEvents(widget Widget, projectID string, db *sql.DB, w http.ResponseWriter) ([]Event, error) {
+func filteredEvents(widget Widget, projectID string, db *sql.DB) ([]Event, error) {
 	queryPrefix := "SELECT id, name, time, defaultProps, customProps"
 	querySuffix := "ORDER BY time"
 	if widget.UniqueUsers {

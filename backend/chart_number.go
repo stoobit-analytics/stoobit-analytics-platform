@@ -8,7 +8,7 @@ import (
 
 func numberData(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
 	widget, projectID := getWidgetData(w, r)
-	events, err := filteredEvents(widget, projectID, db, w)
+	events, err := filteredEvents(widget, projectID, db)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
