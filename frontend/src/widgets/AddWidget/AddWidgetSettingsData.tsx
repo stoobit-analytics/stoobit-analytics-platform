@@ -5,6 +5,7 @@ import { AddRounded } from "@mui/icons-material";
 import { useState } from "react";
 import AddFilterSheet from "./AddWidgetFilterSheet";
 import { Tag, Widget } from "../../models/Widget";
+import AddWidgetBreakdownPicker from "./AddWidgetBreakdownPicker";
 
 type AddWidgetTypePickerProps = {
     widget: Widget;
@@ -30,12 +31,7 @@ export default function AddWidgetSettingsData(
         setWidget({ ...widget, breakdown: newBreakdown });
     }
 
-    const type = (() => {
-        if (widget.breakdown === "name") return "name";
-        if (widget.breakdown.startsWith("default")) return "default";
-        if (widget.breakdown.startsWith("custom")) return "custom";
-        return undefined;
-    })();
+    const [showBreakdownPicker, setShowBreakdownPicker] = useState(false);
 
     const [addFilter, setAddFilter] = useState(false);
     const [selectedFilter, setSelectedFilter] = useState<Tag | undefined>();
@@ -49,62 +45,46 @@ export default function AddWidgetSettingsData(
             >
                 Metrics
             </Typography>
-            
+
             {(() => {
                 if (widget.type !== "number") {
                     return (
-                        <FormControl fullWidth>
-                            <InputLabel id="demo-simple-select-label">Type</InputLabel>
-                            <Select
-                                labelId="demo-simple-select-label"
-                                id="demo-simple-select"
-                                MenuProps={{
-                                    PaperProps: {
-                                        sx: {
-                                            borderRadius: 2,
-                                            mt: 0.5,
-                                            boxShadow: '0 2px 6px rgba(0, 0, 0, 0.1)',
-                                        },
-                                    },
-                                }}
-                                sx={{ borderRadius: 2.4 }}
-                                value={type}
-                                label="Type"
-                                onChange={(event) => breakdownChange(event.target.value)}
-                            >
-                                <MenuItem value="name">Event</MenuItem>
-                                <MenuItem value="default">Default Property</MenuItem>
-                                <MenuItem value="custom">Custom Property</MenuItem>
-                            </Select>
-                        </FormControl>
+                        <Box
+                            onClick={() => {
+                                setShowBreakdownPicker(true);
+                            }}
+                            sx={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                border: '1px solid',
+                                borderColor: 'primary.main',
+                                borderRadius: 2.4,
+                                padding: '3.5px 5px',
+                                minHeight: '56px',
+                                cursor: 'pointer',
+                            }}
+                        >
+                            <Typography sx={{
+                                marginLeft: 1,
+                                color: widget.breakdown === "" ? 'primary.main' : "black"
+                            }}>
+                                {widget.breakdown === "" ? "Select Metric" : widget.breakdown === "name" ? "Event" : widget.breakdown.replace(/^(custom|default)/, "")}
+                            </Typography>
+                            <Box flexGrow={1} />
+                        </Box>
                     );
                 }
                 return null;
             })()}
 
-            {(widget.breakdown.startsWith("default") || widget.breakdown.startsWith("custom")) && (
-                <SATextField
-                    id="metrics.key"
-                    label="Key"
-                    variant="outlined"
-                    fullWidth
-                    value={widget.breakdown.replace(/^(custom|default)/, "")}
-                    onChange={(e) =>
-                        setWidget({
-                            ...widget,
-                            breakdown: type! + e.target.value,
-                        })
-                    }
-                    slotProps={{
-                        input: {
-                            sx: {
-                                borderRadius: 2.4,
-                                fontFamily: "monospace",
-                            },
-                        },
-                    }}
-                />
-            )}
+             <AddWidgetBreakdownPicker
+                open={showBreakdownPicker}
+                onClose={() => {
+
+                }}
+                widget={widget} setWidget={setWidget}
+                defaultFilter={selectedFilter}
+            />
 
             <Box
                 sx={{
@@ -167,7 +147,8 @@ export default function AddWidgetSettingsData(
                         sx={{
                             display: 'flex',
                             alignItems: 'center',
-                            border: '1px solid #C4C4C4',
+                            border: '1px solid',
+                            borderColor: 'primary.main',
                             borderRadius: 2.4,
                             padding: '3.5px 5px',
                             minHeight: '56px',
@@ -176,7 +157,7 @@ export default function AddWidgetSettingsData(
                     >
                         <Typography sx={{
                             marginLeft: 1,
-                            fontFamily: 'monospace'
+
                         }}>
                             {filter.key === "name" ? "Event" : filter.key.replace(/^(custom|default)/, "")}
                         </Typography>

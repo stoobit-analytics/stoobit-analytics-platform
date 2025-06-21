@@ -2,21 +2,20 @@ import React, { useEffect, useState } from 'react';
 import { Box, Stack, Typography, Button, Dialog, FormControl, InputLabel, MenuItem, Select } from '@mui/material';
 import SATextField from '../../components/TextField';
 import { Tag, Widget } from '../../models/Widget';
-import { Filters } from '../../pages/ProjectEventsPage';
 
 interface CenterSheetProps {
     open: boolean; onClose: () => void;
     width?: number | string;
 
-    filters: Filters;
-    setFilters: React.Dispatch<React.SetStateAction<Filters>>;
+    widget: Widget;
+    setWidget: React.Dispatch<React.SetStateAction<Widget>>;
 
     defaultFilter?: Tag;
 }
 
-export default function AddFilterSheetFilters({
+export default function AddWidgetBreakdownPicker({
     open, onClose,
-    filters, setFilters,
+    widget, setWidget,
     defaultFilter,
     width = 500, ...rest
 
@@ -25,13 +24,13 @@ export default function AddFilterSheetFilters({
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
         if (defaultFilter) {
-            setFilters(prev => ({
+            setWidget(prev => ({
                 ...prev,
                 filters: prev.filters.filter(f => f.key !== defaultFilter.key)
             }));
         }
 
-        setFilters(prev => ({
+        setWidget(prev => ({
             ...prev,
             filters: [...prev.filters, filter],
         }));
@@ -120,7 +119,7 @@ export default function AddFilterSheetFilters({
                         paddingTop={(theme) => theme.spacing(0.7)}
                         paddingBottom={(theme) => theme.spacing(2)}
                     >
-                        {!defaultFilter ? "Add Filter" : "Edit Filter"}
+                        {!defaultFilter ? "Add Breakdown" : "Edit Breakdown"}
                     </Typography>
 
                     <Stack direction="row" alignItems="center" spacing={2}>
@@ -193,7 +192,7 @@ export default function AddFilterSheetFilters({
                             disableElevation
                             onClick={() => {
                                 if (defaultFilter) {
-                                    setFilters(prev => ({
+                                    setWidget(prev => ({
                                         ...prev,
                                         filters: prev.filters.filter(f => f.key !== defaultFilter.key)
                                     }));
