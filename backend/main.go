@@ -76,6 +76,11 @@ func main() {
 	router.HandleFunc("/widgets/data/linechart", withAuthenticatedCORS(linechartData, database))
 	router.HandleFunc("/widgets/data/number", withAuthenticatedCORS(numberData, database))
 
+	//wish feature
+	router.HandleFunc("/newwish", withAuthenticatedCORS(newWish, database))
+	router.HandleFunc("/deletewish", withAuthenticatedCORS(deleteWish, database))
+	router.HandleFunc("/updatewish", withAuthenticatedCORS(updateWish, database))
+
 	router.HandleFunc("/widgets/maps/token", withAuthenticatedCORS(mapstoken, database))
 
 	// SDK
