@@ -80,6 +80,7 @@ func main() {
 	router.HandleFunc("/newwish", withAuthenticatedCORS(newWish, database))
 	router.HandleFunc("/deletewish", withAuthenticatedCORS(deleteWish, database))
 	router.HandleFunc("/updatewish", withAuthenticatedCORS(updateWish, database))
+	router.HandleFunc("/allwishes/{projectid}", withAuthenticatedCORS(allWishes, database))
 
 	router.HandleFunc("/widgets/maps/token", withAuthenticatedCORS(mapstoken, database))
 

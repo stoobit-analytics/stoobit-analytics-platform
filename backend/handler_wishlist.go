@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/gorilla/mux"
 )
 
 type Wish struct {
@@ -18,6 +19,68 @@ type Wish struct {
 	Description string    `json:"description"`
 	Upvotes     int64     `json:"upvotes"`
 	Status      string    `json:"status"`
+}
+
+// handler for all wishes
+func allWishes(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
+	//extract project id
+	vars := mux.Vars(r)
+	id := vars["projectid"]
+	ws, err := getWishes(db, id, user)
+	if err != nil {
+		http.Error(w, "Failed to read wishes", http.StatusInternalServerError)
+	} else {
+		w.WriteHeader(http.StatusOK)
+	}
+
+	//return list as json array
+	json, err := json.Marshal(ws)
+	if err != nil {
+		http.Error(w, "Failed to list wishes", http.StatusConflict)
+		return
+	}
+
+	w.Write([]byte(json))
+}
+
+func getWishes(db *sql.DB, project_id string, user string) ([]Wish, error) {
+	query := `
+	SELECT id, name, project_id, time, description, upvotes, status from wishlist
+	WHERE project_id = $1
+  	AND project_id IN
+    (SELECT id
+     FROM projects
+     WHERE user_id =
+         (SELECT id
+          FROM users
+          WHERE email = $2
+		)
+	)
+	ORDER BY time desc
+	`
+	rows, err := db.Query(query, project_id, user)
+	if err != nil {
+		fmt.Print(err)
+		return nil, err
+	}
+	defer rows.Close()
+
+	var wishes []Wish
+
+	for rows.Next() {
+		var wish Wish
+		if err := rows.Scan(&wish.Id, &wish.Name, &wish.Project_id, &wish.Time, &wish.Description, &wish.Upvotes, &wish.Status); err != nil {
+			fmt.Println(err)
+			return wishes, err
+		}
+
+		wishes = append(wishes, wish)
+	}
+	if err = rows.Err(); err != nil {
+		return []Wish{}, err
+	}
+
+	return wishes, nil
 }
 
 func newWish(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
