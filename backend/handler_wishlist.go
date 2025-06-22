@@ -16,7 +16,7 @@ type Wish struct {
 	Name        string    `json:"name"`
 	Time        time.Time `json:"time"`
 	Description string    `json:"description"`
-	Upvotes     int64     `json"upvotes"`
+	Upvotes     int64     `json:"upvotes"`
 	Status      string    `json:"status"`
 }
 
