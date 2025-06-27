@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Box, Stack, Typography, Button, Dialog, FormControl, InputLabel, MenuItem, Select } from '@mui/material';
+import { Box, Stack, Typography, Button, Dialog, FormControl, InputLabel, MenuItem, Select, List, ListItem, ListItemText, ListItemButton, ListItemIcon, Collapse, Fade } from '@mui/material';
 import SATextField from '../../components/TextField';
 import { Tag, Widget } from '../../models/Widget';
+import { FormatListBulletedRounded, StarBorderRounded, SettingsRounded, TuneRounded } from '@mui/icons-material';
 
 interface CenterSheetProps {
     open: boolean; onClose: () => void;
@@ -20,6 +21,8 @@ export default function AddWidgetBreakdownPicker({
     width = 500, ...rest
 
 }: CenterSheetProps) {
+
+    const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
 
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
@@ -88,9 +91,9 @@ export default function AddWidgetBreakdownPicker({
             sx={{
                 '& .MuiPaper-root': {
                     borderRadius: 3,
-                    padding: 1,
                     paddingTop: 0,
-                    width,
+
+                    height: 350,
                     maxWidth: '90vw',
                     textAlign: 'center',
                     boxShadow: 0,
@@ -98,139 +101,127 @@ export default function AddWidgetBreakdownPicker({
             }}
             {...rest}
         >
-            <form onSubmit={handleSubmit}>
-                <Stack
-                    spacing={2}
-                    sx={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignSelf: 'center',
-                        justifyContent: 'flex-start',
-                        padding: (theme) => theme.spacing(4),
-                        paddingTop: (theme) => theme.spacing(3),
-                    }}
+            <Box display="flex" height="100%" width="100%">
+                <Box
+                    width="230px"
+                    bgcolor="background.paper"
+                    borderRight={1}
+                    borderColor="divider"
+                    p={2}
+                    textAlign="left"
                 >
-                    <Typography
-                        align="center"
-                        variant="h6"
-                        component="h1"
-                        fontWeight={600}
-                        sx={{ margin: 1 }}
-                        paddingTop={(theme) => theme.spacing(0.7)}
-                        paddingBottom={(theme) => theme.spacing(2)}
+                    <Typography variant="h6"
+                        gutterBottom
+                        paddingLeft={0.9}
+                        paddingTop={0.4}
                     >
-                        {!defaultFilter ? "Add Breakdown" : "Edit Breakdown"}
+                        Metrics
                     </Typography>
-
-                    <Stack direction="row" alignItems="center" spacing={2}>
-                        <FormControl fullWidth>
-                            <InputLabel id="demo-simple-select-label">Type</InputLabel>
-                            <Select
-                                labelId="demo-simple-select-label"
-                                id="demo-simple-select"
-                                MenuProps={{
-                                    PaperProps: {
-                                        sx: {
-                                            borderRadius: 2,
-                                            mt: 0.5,
-                                            boxShadow: '0 2px 6px rgba(0, 0, 0, 0.1)',
-                                        },
-                                    },
+                    <List dense>
+                        <ListItem disablePadding sx={{ display: 'block' }}>
+                            <ListItemButton
+                                selected={selectedCategory === 0}
+                                onClick={() => {
+                                    setSelectedCategory(0);
+                                    breakdownChange("name");
                                 }}
-                                sx={{ borderRadius: 2.4, }}
-                                value={type}
-                                label="Type"
-                                onChange={(event) => { breakdownChange(event.target.value) }}
+                                sx={listItem}
                             >
-                                <MenuItem value={"name"}>Event</MenuItem>
-                                <MenuItem value={"default"}>Default Property</MenuItem>
-                                <MenuItem value={"custom"}>Custom Property</MenuItem>
-                            </Select>
-                        </FormControl>
+                                <ListItemText primary="Events" />
+                            </ListItemButton>
+                        </ListItem>
 
-                        <SATextField
-                            id="filter.key"
-                            label="Key"
-                            variant="outlined"
-                            fullWidth
-                            value={filter.key.replace(/^(custom|default|name)/, "")}
-                            disabled={!(filter.key.startsWith("default") || filter.key.startsWith("custom"))}
-                            onChange={(e) => setFilter({ ...filter, key: type! + e.target.value })}
-                            slotProps={{
-                                input: {
-                                    sx: {
-                                        borderRadius: 2.4,
-                                        fontFamily: 'monospace'
-                                    },
-                                }
-                            }}
-                        />
-                    </Stack>
+                        <ListItem disablePadding sx={{ display: 'block' }}>
+                            <ListItemButton
+                                selected={selectedCategory === 1}
+                                onClick={() => {
+                                    setSelectedCategory(1);
+                                    breakdownChange("defaultCategory");
+                                }}
+                                sx={listItem}
+                            >
+                                <ListItemText primary="Properties" />
+                            </ListItemButton>
+                        </ListItem>
 
-                    <SATextField
-                        helperText={"Enter each value separated by a comma."}
-                        variant="filled"
-                        label="Values"
-                        value={values}
-                        onChange={(e) => {
-                            setValues(e.target.value)
-                            const tags = e.target.value
-                                .split(',')
-                                .map(s => s.trim())
-                                .filter(s => s.length > 0);
+                        <ListItem disablePadding sx={{ display: 'block' }}>
+                            <ListItemButton
+                                selected={selectedCategory === 2}
+                                onClick={() => {
+                                    setSelectedCategory(2);
+                                    breakdownChange("customGroup");
+                                }}
+                                sx={listItem}
+                            >
+                                <ListItemText primary="AppStore Connect" />
+                            </ListItemButton>
+                        </ListItem>
+                    </List>
+                </Box>
 
-                            setFilter(prev => ({
-                                ...prev, values: tags,
-                            }));
-                        }}
-                    />
+                <Collapse in={selectedCategory !== 0} timeout={300} unmountOnExit orientation="horizontal">
+                    <Fade in={selectedCategory !== 0} timeout={300}>
+                        <Box p={2} width={300}>
+                            <form onSubmit={handleSubmit}>
+                                <List dense>
+                                    <ListItem disablePadding sx={{ display: 'block' }}>
+                                        <ListItemButton
+                                            selected={selectedCategory === 0}
+                                            onClick={() => {
+                                                setSelectedCategory(0);
+                                                breakdownChange("name");
+                                            }}
+                                            sx={listItem}
+                                        >
+                                            <ListItemText primary="Events" />
+                                        </ListItemButton>
+                                    </ListItem>
 
-                    <Stack direction="row" alignItems="center" paddingTop="27px" height="45px">
-                        <Button
-                            variant="outlined"
-                            color={defaultFilter ? "error" : "primary"}
-                            disableElevation
-                            onClick={() => {
-                                if (defaultFilter) {
-                                    setWidget(prev => ({
-                                        ...prev,
-                                        filters: prev.filters.filter(f => f.key !== defaultFilter.key)
-                                    }));
-                                }
+                                    <ListItem disablePadding sx={{ display: 'block' }}>
+                                        <ListItemButton
+                                            selected={selectedCategory === 1}
+                                            onClick={() => {
+                                                setSelectedCategory(1);
+                                                breakdownChange("defaultCategory");
+                                            }}
+                                            sx={listItem}
+                                        >
+                                            <ListItemText primary="Properties" />
+                                        </ListItemButton>
+                                    </ListItem>
 
-                                onClose();
-                            }}
-                            sx={{
-                                height: 45,
-                                borderRadius: 2.4,
-                            }}
-                        >
-                            {defaultFilter ? "Delete" : "Cancel"}
-                        </Button>
-
-                        <Box flexGrow={1} />
-
-                        <Button
-                            variant={defaultFilter ? "outlined" : "contained"}
-                            disableElevation
-                            disabled={
-                                filter.key === "" ||
-                                filter.key === "custom" ||
-                                filter.key === "default" ||
-                                filter.values.length === 0
-                            }
-                            type="submit"
-                            sx={{
-                                height: 45,
-                                width: 130,
-                                borderRadius: 2.4,
-                            }}
-                        >
-                            {defaultFilter ? "Edit" : "Add"}
-                        </Button>
-                    </Stack>
-                </Stack>
-            </form>
+                                    <ListItem disablePadding sx={{ display: 'block' }}>
+                                        <ListItemButton
+                                            selected={selectedCategory === 2}
+                                            onClick={() => {
+                                                setSelectedCategory(2);
+                                                breakdownChange("customGroup");
+                                            }}
+                                            sx={listItem}
+                                        >
+                                            <ListItemText primary="AppStore Connect" />
+                                        </ListItemButton>
+                                    </ListItem>
+                                </List>
+                            </form>
+                        </Box>
+                    </Fade>
+                </Collapse>
+            </Box>
         </Dialog>
+
     );
 }
+
+const listItem = {
+    my: 0.5,
+    paddingY: 0.8,
+    borderRadius: 2,
+    '&.Mui-selected': {
+        borderRadius: 2,
+    },
+    '& .MuiListItemIcon-root': {
+        minWidth: 32,
+        mr: 1,
+    },
+};
