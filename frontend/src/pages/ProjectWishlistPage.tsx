@@ -69,6 +69,9 @@ const ProjectWishlistPage: React.FC = () => {
                       <TableCell>
                         {formatDate(wish.time)}
                       </TableCell>
+                      <TableCell>
+                        {wish.status}
+                      </TableCell>
                       <TableCell align="center">
                         <Badge
                           badgeContent={formatNumberShort(wish.upvotes)}
@@ -78,9 +81,7 @@ const ProjectWishlistPage: React.FC = () => {
                           <ThumbUpAltRoundedIcon />
                         </Badge>
                       </TableCell>
-                      <TableCell>
-                        {wish.status}
-                      </TableCell>
+                      
                     </TableRow>
                     <TableRow>
                       <TableCell colSpan={6} sx={{ padding: 0, }}>
