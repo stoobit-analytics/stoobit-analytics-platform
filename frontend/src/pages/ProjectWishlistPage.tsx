@@ -81,7 +81,6 @@ const ProjectWishlistPage: React.FC = () => {
       </Table>
     </TableContainer>
                 </List>
-                <Typography>Wishlist Page</Typography>
             </Stack>
         </div>
     );
