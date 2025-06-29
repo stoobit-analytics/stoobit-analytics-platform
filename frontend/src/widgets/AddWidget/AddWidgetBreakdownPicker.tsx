@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Box, Stack, Typography, Button, Dialog, FormControl, InputLabel, MenuItem, Select, List, ListItem, ListItemText, ListItemButton, ListItemIcon, Collapse, Fade } from '@mui/material';
-import SATextField from '../../components/TextField';
+import { Box, Typography, Dialog, List, ListItem, ListItemText, ListItemButton, Collapse, Fade, Button } from '@mui/material';
 import { Tag, Widget } from '../../models/Widget';
-import { FormatListBulletedRounded, StarBorderRounded, SettingsRounded, TuneRounded } from '@mui/icons-material';
 
 interface CenterSheetProps {
     open: boolean; onClose: () => void;
@@ -84,10 +82,27 @@ export default function AddWidgetBreakdownPicker({
         }
     }, [defaultFilter, open])
 
+
+    function showDetail() {
+        return widget.breakdown.startsWith("default") ||
+            widget.breakdown.startsWith("custom")
+    }
+
+    function close() {
+        if (widget.breakdown === "default") {
+            setWidget(prev => ({
+                ...prev,
+                breakdown: ""
+            }));
+        }
+
+        onClose();
+    }
+
     return (
         <Dialog
             open={open}
-            onClose={onClose}
+            onClose={close}
             sx={{
                 '& .MuiPaper-root': {
                     borderRadius: 3,
@@ -110,22 +125,28 @@ export default function AddWidgetBreakdownPicker({
                     p={2}
                     textAlign="left"
                     height="100%"
-                    overflow="auto"
+                    display="flex"
+                    flexDirection="column"
                 >
-                    <Typography variant="h6"
+                    <Typography
+                        variant="h6"
                         gutterBottom
                         paddingLeft={0.9}
                         paddingTop={0.4}
                     >
                         Metrics
                     </Typography>
+
                     <List dense>
                         <ListItem disablePadding sx={{ display: 'block' }}>
                             <ListItemButton
-                                selected={selectedCategory === 0}
+                                selected={widget.breakdown === "name"}
                                 onClick={() => {
-                                    setSelectedCategory(0);
-                                    breakdownChange("name");
+                                    setWidget(prev => ({
+                                        ...prev,
+                                        breakdown: "name"
+                                    }));
+                                    onClose();
                                 }}
                                 sx={listItem}
                             >
@@ -135,10 +156,15 @@ export default function AddWidgetBreakdownPicker({
 
                         <ListItem disablePadding sx={{ display: 'block' }}>
                             <ListItemButton
-                                selected={selectedCategory === 1}
+                                 selected={
+                                    widget.breakdown.startsWith("default") ||
+                                    widget.breakdown.startsWith("custom")
+                                }
                                 onClick={() => {
-                                    setSelectedCategory(1);
-                                    breakdownChange("defaultCategory");
+                                    setWidget(prev => ({
+                                        ...prev,
+                                        breakdown: "default"
+                                    }));
                                 }}
                                 sx={listItem}
                             >
@@ -148,10 +174,9 @@ export default function AddWidgetBreakdownPicker({
 
                         <ListItem disablePadding sx={{ display: 'block' }}>
                             <ListItemButton
-                                selected={selectedCategory === 2}
+                                selected={widget.breakdown.startsWith("appstore")}
                                 onClick={() => {
-                                    setSelectedCategory(2);
-                                    breakdownChange("customGroup");
+
                                 }}
                                 sx={listItem}
                             >
@@ -159,40 +184,54 @@ export default function AddWidgetBreakdownPicker({
                             </ListItemButton>
                         </ListItem>
                     </List>
+
+                    <Box flexGrow={1} />
+
+                    <Button
+                        variant="outlined"
+                        disableElevation
+                        onClick={close}
+                        sx={{
+                            height: 45,
+                            borderRadius: 2.4,
+                            mt: 3,
+                            mx: 3
+                        }}
+                    >
+                        Cancel
+                    </Button>
                 </Box>
 
-                <Collapse in={selectedCategory !== 0} timeout={300} unmountOnExit orientation="horizontal">
-                    <Fade in={selectedCategory !== 0} timeout={300}>
+                <Collapse in={showDetail()} timeout={300} unmountOnExit orientation="horizontal">
+                    <Fade in={showDetail()}>
                         <Box
                             p={2}
                             width={300}
                             height="100%"
                             overflow="auto"
                         >
-                            <form onSubmit={handleSubmit}>
-                                <List dense>
-                                    {(() => {
-                                        const items = [];
-                                        for (let i = 0; i < 10; i++) {
-                                            items.push(
-                                                <ListItem key={i} disablePadding sx={{ display: 'block' }}>
-                                                    <ListItemButton
-                                                        selected={selectedCategory === i}
-                                                        onClick={() => {
-                                                            setSelectedCategory(i);
-                                                            breakdownChange("name");
-                                                        }}
-                                                        sx={listItem}
-                                                    >
-                                                        <ListItemText primary="Events" />
-                                                    </ListItemButton>
-                                                </ListItem>
-                                            );
-                                        }
-                                        return items;
-                                    })()}
-                                </List>
-                            </form>
+                            <List dense>
+                                {(() => {
+                                    const items = [];
+                                    for (let i = 0; i < 10; i++) {
+                                        items.push(
+                                            <ListItem key={i} disablePadding sx={{ display: 'block' }}>
+                                                <ListItemButton
+                                                    selected={selectedCategory === i}
+                                                    onClick={() => {
+                                                        setSelectedCategory(i);
+                                                        breakdownChange("name");
+                                                    }}
+                                                    sx={listItem}
+                                                >
+                                                    <ListItemText primary="Events" />
+                                                </ListItemButton>
+                                            </ListItem>
+                                        );
+                                    }
+                                    return items;
+                                })()}
+                            </List>
                         </Box>
                     </Fade>
                 </Collapse>

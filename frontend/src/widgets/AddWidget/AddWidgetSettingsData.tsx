@@ -66,9 +66,13 @@ export default function AddWidgetSettingsData(
                         >
                             <Typography sx={{
                                 marginLeft: 1,
-                                color: widget.breakdown === "" ? 'primary.main' : "black"
+                                color: (widget.breakdown === "" || widget.breakdown === "default") ? 'primary.main' : "black"
                             }}>
-                                {widget.breakdown === "" ? "Select Metric" : widget.breakdown === "name" ? "Event" : widget.breakdown.replace(/^(custom|default)/, "")}
+                                {
+                                    (widget.breakdown === "" || widget.breakdown === "default") ? "Select Metric" :
+                                        widget.breakdown === "name" ? "Event" :
+                                            widget.breakdown.replace(/^(custom|default)/, "")
+                                }
                             </Typography>
                             <Box flexGrow={1} />
                         </Box>
@@ -77,10 +81,10 @@ export default function AddWidgetSettingsData(
                 return null;
             })()}
 
-             <AddWidgetBreakdownPicker
+            <AddWidgetBreakdownPicker
                 open={showBreakdownPicker}
                 onClose={() => {
-
+                    setShowBreakdownPicker(false);
                 }}
                 widget={widget} setWidget={setWidget}
                 defaultFilter={selectedFilter}
