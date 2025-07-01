@@ -45,7 +45,7 @@ TABLE events (
 
 WishList:
 ```sql
-TABLE events (
+TABLE wishlist (
     id UUID PRIMARY KEY,
     name TEXT,
     project_id UUID REFERENCES projects(id),

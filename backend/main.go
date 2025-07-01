@@ -76,6 +76,7 @@ func main() {
 	router.HandleFunc("/widgets/data/piechart", withAuthenticatedCORS(piechartData, database))
 	router.HandleFunc("/widgets/data/linechart", withAuthenticatedCORS(linechartData, database))
 	router.HandleFunc("/widgets/data/number", withAuthenticatedCORS(numberData, database))
+	router.HandleFunc("/widgets/data/barchart", withAuthenticatedCORS(barChartData, database))
 
 	//wish feature
 	router.HandleFunc("/newwish", withAuthenticatedCORS(newWish, database))
