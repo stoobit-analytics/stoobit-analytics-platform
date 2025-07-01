@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { backendURL } from "../../utils/defaults";
 import { authenticatedFetch } from "../../utils/authentication";
 import { rainbowSurgePalette } from '@mui/x-charts/colorPalettes';
+import { Event } from "../../models/Event"
 
 import './mapstyling.css';
+import { EventNote } from "@mui/icons-material";
 
 declare const mapkit: any;
 
-export default function MapChart() {
+export default function MapChart({ events }: { events: Event[] }) {
     const mapRef = useRef<HTMLDivElement | null>(null);
     const [mapLoaded, setMapLoaded] = useState(false);
 
@@ -50,74 +52,35 @@ export default function MapChart() {
                         showsPointsOfInterest: false
                     });
 
-                    const sanFranciscoLandmarks = [
-                        {
-                            coordinate: new mapkit.Coordinate(37.7951315, -122.402986),
-                            title: "Transamerica Pyramid",
-                            phone: "+1-415-983-5420",
-                            url: "http://www.transamericapyramidcenter.com/"
-                        },
-                        {
-                            coordinate: new mapkit.Coordinate(37.7954201, -122.39352),
-                            title: "Ferry Building",
-                            phone: "+1 (415) 983-8030",
-                            url: "http://www.ferrybuildingmarketplace.com"
-                        },
-                        {
-                            coordinate: new mapkit.Coordinate(37.8083396, -122.415727),
-                            title: "Fisherman's Wharf",
-                            phone: "+1 (415) 673-3530", url: "http://visitfishermanswharf.com"
-                        },
-                        {
-                            coordinate: new mapkit.Coordinate(37.8023553, -122.405742),
-                            title: "Coit Tower",
-                            phone: "+1 (415) 249-0995",
-                            url: "http://sfrecpark.org/destination/telegraph-hill-pioneer-park/coit-tower/"
-                        },
-                        {
-                            coordinate: new mapkit.Coordinate(37.7552305, -122.452624),
-                            title: "Sutro Tower",
-                            phone: "+1 (415) 681-8850",
-                            url: "http://www.sutrotower.com"
-                        },
-                        {
-                            coordinate: new mapkit.Coordinate(37.779267, -122.419269),
-                            title: "City Hall",
-                            phone: "+1 (415) 701-2311",
-                            url: "http://sfgsa.org/index.aspx?page=1085"
-                        },
-                        {
-                            coordinate: new mapkit.Coordinate(37.8184493, -122.478409),
-                            title: "Golden Gate Bridge",
-                            phone: "+1 (415) 921-5858",
-                            url: "http://www.goldengatebridge.org"
-                        }
-                    ];
-
                     const palette = rainbowSurgePalette("light");
 
-                    const factory = function (coordinate: any, options: { title: any; color: string; }) {
+                    const factory = function (coordinate: any, options: any) {
                         const div = document.createElement("div"),
                             name = options.title,
                             parts = name.split(' ');
 
                         div.textContent = parts[0].charAt(0) + parts[1].charAt(0);
                         div.className = "circle-annotation";
-                        div.style.backgroundColor = options.color; 
+                        div.style.backgroundColor = options.data.color;
 
                         return div;
                     };
 
-                    sanFranciscoLandmarks.forEach(function (person, index) {
+                    events.forEach(function (event, index) {
                         const color = palette[index % palette.length];
 
                         const options = {
-                            title: person.title,
-                            data: { role: person.title, building: person.phone },
-                            color: color 
+                            title: event.name,
+                            data: {
+                                role: event.id,
+                                building: event.customProps,
+                                color: color
+                            },
                         };
 
-                        const annotation = new mapkit.Annotation(person.coordinate, factory, options);
+                        const annotation = new mapkit.Annotation(
+                            new mapkit.Coordinate(event.defaultProps.lat, event.defaultProps.lon), factory, options
+                        );
                         map.addAnnotation(annotation);
                     });
 
