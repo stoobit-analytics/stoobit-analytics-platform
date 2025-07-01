@@ -94,57 +94,34 @@ export default function MapChart() {
                         }
                     ];
 
-                    const offset = new DOMPoint(-148, -58);
-
-                    // Annotation (key) to annotation's landmark data (value)
-                    const annotationsToLandmark = new Map();
-
-                    // Annotations use these functions to present custom callouts.
-                    const landmarkAnnotationCallout = {
-
-                        calloutElementForAnnotation: (annotation: any) => {
-                            const landmark = annotationsToLandmark.get(annotation);
-
-                            const div = document.createElement("div");
-                            div.className = "landmark";
-
-                            const title = div.appendChild(document.createElement("h1"));
-                            title.textContent = landmark.title;
-
-                            const section = div.appendChild(document.createElement("section"));
-
-                            const phone = section.appendChild(document.createElement("p"));
-                            phone.className = "phone";
-                            phone.textContent = landmark.phone;
-
-                            const link = section.appendChild(document.createElement("p"));
-                            link.className = "homepage";
-
-                            return div;
-                        },
-
-                        calloutAnchorOffsetForAnnotation: () => offset,
-
-                        calloutAppearanceAnimationForAnnotation: () =>
-                            ".4s cubic-bezier(0.4, 0, 0, 1.5) " +
-                            "0s 1 normal scale-and-fadein"
-                    };
-
                     const palette = rainbowSurgePalette("light");
 
-                    sanFranciscoLandmarks.forEach((landmark, index) => {
+                    const factory = function (coordinate: any, options: { title: any; color: string; }) {
+                        const div = document.createElement("div"),
+                            name = options.title,
+                            parts = name.split(' ');
+
+                        div.textContent = parts[0].charAt(0) + parts[1].charAt(0);
+                        div.className = "circle-annotation";
+                        div.style.backgroundColor = options.color; 
+
+                        return div;
+                    };
+
+                    sanFranciscoLandmarks.forEach(function (person, index) {
                         const color = palette[index % palette.length];
 
-                        const annotation = new mapkit.MarkerAnnotation(landmark.coordinate, {
-                            callout: landmarkAnnotationCallout,
-                            color: color
-                        });
+                        const options = {
+                            title: person.title,
+                            data: { role: person.title, building: person.phone },
+                            color: color 
+                        };
 
-                        annotationsToLandmark.set(annotation, landmark);
+                        const annotation = new mapkit.Annotation(person.coordinate, factory, options);
+                        map.addAnnotation(annotation);
                     });
 
-                    map.showItems(Array.from(annotationsToLandmark.keys()));
-
+                    // LOAD MAP
                     setMapLoaded(true);
                 }
             } catch (error) {
