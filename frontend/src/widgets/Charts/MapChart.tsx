@@ -4,8 +4,7 @@ import { authenticatedFetch } from "../../utils/authentication";
 import { rainbowSurgePalette } from '@mui/x-charts/colorPalettes';
 import { Event } from "../../models/Event"
 
-import './mapstyling.css';
-import { EventNote } from "@mui/icons-material";
+import '../../styling/mapstyling.css';
 
 declare const mapkit: any;
 

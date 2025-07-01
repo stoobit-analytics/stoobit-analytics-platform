@@ -23,7 +23,6 @@ export const MapChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
     const navigate = useNavigate();
 
     const [events, setEvents] = useState<Event[]>([]);
-    const [format, setFormat] = useState<string>("");
     const [isLoading, setLoading] = useState(true);
 
     useEffect(() => {
