@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { backendURL } from "../../utils/defaults";
 import { authenticatedFetch } from "../../utils/authentication";
+import { rainbowSurgePalette } from '@mui/x-charts/colorPalettes';
 
-import './styling.css';
+import './mapstyling.css';
 
 declare const mapkit: any;
 
@@ -44,26 +45,11 @@ export default function MapChart() {
                 });
 
                 if (mapRef.current) {
-                    const map = new mapkit.Map(mapRef.current);
-
-                    // Set initial region (optional)
-                    map.region = new mapkit.CoordinateRegion(
-                        new mapkit.Coordinate(37.7831, -122.4041),
-                        new mapkit.CoordinateSpan(0.05, 0.05)
-                    );
-
-                    // Add annotation
-                    const eventCoordinate = new mapkit.Coordinate(37.7831, -122.4041);
-                    const eventAnnotation = new mapkit.MarkerAnnotation(eventCoordinate, {
-                        color: "#4eabe9",
-                        title: "Event",
-                        glyphText: "\u{1F37F}" // Popcorn Emoji 🍿
+                    const map = new mapkit.Map(mapRef.current, {
+                        mapType: mapkit.Map.MapTypes.Standard,
+                        showsPointsOfInterest: false
                     });
 
-                    map.showItems([eventAnnotation]);
-
-
-                    // Liste
                     const sanFranciscoLandmarks = [
                         {
                             coordinate: new mapkit.Coordinate(37.7951315, -122.402986),
@@ -116,7 +102,7 @@ export default function MapChart() {
                     // Annotations use these functions to present custom callouts.
                     const landmarkAnnotationCallout = {
 
-                        calloutElementForAnnotation: annotation => {
+                        calloutElementForAnnotation: (annotation: any) => {
                             const landmark = annotationsToLandmark.get(annotation);
 
                             const div = document.createElement("div");
@@ -137,21 +123,25 @@ export default function MapChart() {
                             return div;
                         },
 
-                        calloutAnchorOffsetForAnnotation: (annotation, element) => offset,
+                        calloutAnchorOffsetForAnnotation: () => offset,
 
-                        calloutAppearanceAnimationForAnnotation: annotation =>
+                        calloutAppearanceAnimationForAnnotation: () =>
                             ".4s cubic-bezier(0.4, 0, 0, 1.5) " +
                             "0s 1 normal scale-and-fadein"
                     };
 
-                    for (const landmark of sanFranciscoLandmarks) {
+                    const palette = rainbowSurgePalette("light");
+
+                    sanFranciscoLandmarks.forEach((landmark, index) => {
+                        const color = palette[index % palette.length];
+
                         const annotation = new mapkit.MarkerAnnotation(landmark.coordinate, {
                             callout: landmarkAnnotationCallout,
-                            color: "#c969e0"
+                            color: color
                         });
 
                         annotationsToLandmark.set(annotation, landmark);
-                    }
+                    });
 
                     map.showItems(Array.from(annotationsToLandmark.keys()));
 
