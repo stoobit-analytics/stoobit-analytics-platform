@@ -114,7 +114,7 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key, o
             if (widget.type === "line" || widget.type === "stackedline") {
                 return <LineChartContainer retrigger={retrigger} onUpdateRetrigger={(b: boolean) => setRetrigger(b)} onStatusChanged={(status: Status) => setStatus(status)} widget={widget} height={widgetHeight - 100} />
             } else if (widget.type === "bar") {
-                return <BarChartContainer widget={widget} height={widgetHeight - 100} />
+                return <BarChartContainer widget={widget} height={widgetHeight - 100} retrigger={retrigger} onUpdateRetrigger={(b: boolean) => setRetrigger(b)} onStatusChanged={(status: Status) => setStatus(status)} />
             } else if (widget.type === "pie") {
                 return <PieChartContainer retrigger={retrigger} onUpdateRetrigger={(b: boolean) => setRetrigger(b)} onStatusChanged={(status: Status) => setStatus(status)} widget={widget} height={widgetHeight - 100} />
             } else if (widget.type === "map") {
