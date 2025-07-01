@@ -49,7 +49,7 @@ const ProjectWishlistPage: React.FC = () => {
         sx={{ paddingTop: 15 }}
       >
         <List>
-          <TableContainer>
+          <TableContainer sx={{ width: "90vw" }}>
             <Table sx={{ width: '100%' }}>
               <TableHead>
                 <TableRow>
