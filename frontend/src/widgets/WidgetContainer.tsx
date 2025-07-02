@@ -6,9 +6,10 @@ import { LineChartContainer } from "./ChartContainer/LineChartContainer";
 import { widgetHeight } from "../pages/DashboardPage";
 import { WidgetOptionsMenu } from "./WidgetOptionsMenu";
 import { useState } from "react";
-import { SyncRounded } from "@mui/icons-material";
+import { FullscreenRounded } from "@mui/icons-material";
 import { MapChartContainer } from "./ChartContainer/MapChartContainer";
 import { NumberChartContainer } from "./ChartContainer/NumberChartContainer";
+import MapChartFullscreenPreview from "./ChartPreviews/MapChartFullscreenPreview";
 
 type WidgetContainerProps = {
     widget: Widget;
@@ -30,7 +31,7 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key, o
     const [status, setStatus] = useState<Status>("loading");
     const [retrigger, setRetrigger] = useState(false);
 
-
+    const [fullscreenMap, setFullscreenMap] = useState<boolean>(false);
 
     const color = colorMap[status];
 
@@ -102,9 +103,27 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key, o
                 }}>
                 <SyncRounded />
             </IconButton> */}
+
+            {widget.type === "map" && (
+                <IconButton
+                    style={{ width: 35, height: 35 }}
+                    onClick={() => {
+                        setFullscreenMap(true);
+                    }}>
+                    <FullscreenRounded />
+                </IconButton>
+            )}
+            <MapChartFullscreenPreview
+                open={fullscreenMap}
+                onClose={() => {
+                    setFullscreenMap(false);
+                }}
+                widget={widget}
+            />
+
             <WidgetOptionsMenu
-                onDelete={() => onDelete() }
-                onEdit={() => onEdit() }
+                onDelete={() => onDelete()}
+                onEdit={() => onEdit()}
             />
         </Stack>
 
