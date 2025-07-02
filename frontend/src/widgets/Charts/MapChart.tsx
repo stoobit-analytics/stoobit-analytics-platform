@@ -52,12 +52,8 @@ export default function MapChart({ widget, events }: { widget: Widget, events: E
                         showsPointsOfInterest: false
                     });
 
-                    const palette = rainbowSurgePalette("light");
-
                     const factory = function (coordinate: any, options: any) {
                         const div = document.createElement("div")
-
-                        // div.textContent = parts[0].charAt(0) + parts[1].charAt(0);
 
                         div.className = "circle-annotation";
                         div.style.backgroundColor = options.data.color;
@@ -65,21 +61,38 @@ export default function MapChart({ widget, events }: { widget: Widget, events: E
                         return div;
                     };
 
-                    events.forEach(function (event, index) {
-                        const color = palette[index % palette.length];
+                    const palette = rainbowSurgePalette("light");
+
+                    const uniqueTitles = Array.from(new Set(events.map(event => annotationTitle(widget, event))))
+                        .sort((a, b) => a.localeCompare(b));
+
+                    const titleColorMap = new Map<string, string>();
+                    uniqueTitles.forEach((title, index) => {
+                        titleColorMap.set(title, palette[index % palette.length]);
+                    });
+
+                    events.forEach(event => {
+                        let title = annotationTitle(widget, event);
+                        const color = titleColorMap.get(title)!;
+
+                        if (widget.breakdown !== "name") {
+                            title += ` (${event.name})`
+                        }
 
                         const options = {
-                            title: annotationTitle(widget, event),
-                            data: {
-                                color: color
-                            },
+                            title,
+                            data: { color },
                         };
 
                         const annotation = new mapkit.Annotation(
-                            new mapkit.Coordinate(event.defaultProps.lat, event.defaultProps.lon), factory, options
+                            new mapkit.Coordinate(event.defaultProps.lat, event.defaultProps.lon),
+                            factory,
+                            options
                         );
+
                         map.addAnnotation(annotation);
                     });
+
 
                     // LOAD MAP
                     setMapLoaded(true);
