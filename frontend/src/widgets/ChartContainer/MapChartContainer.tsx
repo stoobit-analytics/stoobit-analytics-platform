@@ -79,7 +79,7 @@ export const MapChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
             ) : events.length === 0 ? (
                 <Typography>No Data to Display</Typography>
             ) : (
-                <MapChart events={events} />
+                <MapChart widget={widget} events={events} />
             )}
         </Box>
     </>);

@@ -5,10 +5,11 @@ import { rainbowSurgePalette } from '@mui/x-charts/colorPalettes';
 import { Event } from "../../models/Event"
 
 import '../../styling/mapstyling.css';
+import { Widget } from "../../models/Widget";
 
 declare const mapkit: any;
 
-export default function MapChart({ events }: { events: Event[] }) {
+export default function MapChart({ widget, events }: { widget: Widget, events: Event[] }) {
     const mapRef = useRef<HTMLDivElement | null>(null);
     const [mapLoaded, setMapLoaded] = useState(false);
 
@@ -54,11 +55,10 @@ export default function MapChart({ events }: { events: Event[] }) {
                     const palette = rainbowSurgePalette("light");
 
                     const factory = function (coordinate: any, options: any) {
-                        const div = document.createElement("div"),
-                            name = options.title,
-                            parts = name.split(' ');
+                        const div = document.createElement("div")
 
-                        div.textContent = parts[0].charAt(0) + parts[1].charAt(0);
+                        // div.textContent = parts[0].charAt(0) + parts[1].charAt(0);
+
                         div.className = "circle-annotation";
                         div.style.backgroundColor = options.data.color;
 
@@ -69,10 +69,8 @@ export default function MapChart({ events }: { events: Event[] }) {
                         const color = palette[index % palette.length];
 
                         const options = {
-                            title: event.name,
+                            title: annotationTitle(widget, event),
                             data: {
-                                role: event.id,
-                                building: event.customProps,
                                 color: color
                             },
                         };
@@ -95,7 +93,7 @@ export default function MapChart({ events }: { events: Event[] }) {
 
         return () => {
             if (mapRef.current) {
-                mapRef.current.innerHTML = ""; // Clean up map DOM if needed
+                mapRef.current.innerHTML = "";
             }
         };
     }, []);
@@ -111,4 +109,20 @@ export default function MapChart({ events }: { events: Event[] }) {
             }}
         />
     );
+}
+
+function annotationTitle(widget: Widget, event: Event) {
+    if (widget.breakdown === "name") {
+        return event.name;
+    } else if (widget.breakdown.startsWith("default")) {
+        const key = widget.breakdown.slice("default".length);
+        const value = event.defaultProps[key as keyof typeof event.defaultProps];
+
+        return value
+    } else if (widget.breakdown.startsWith("custom")) {
+        const key = widget.breakdown.slice("custom".length);
+        const value = event.customProps[key as keyof typeof event.customProps];
+
+        return value
+    }
 }
