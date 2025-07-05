@@ -28,7 +28,7 @@ const MapChartFullscreenPreview: React.FC<MapChartFullscreenPreviewProps> = ({ o
             open={open}
             onClose={onClose}
             closeAfterTransition
-            slotProps={{ backdrop: { sx: { backgroundColor: 'transparent' } } }}
+            slotProps={{ backdrop: { sx: { backgroundColor: 'white' } } }}
         >
             <Fade in={open}>
                 <Stack
