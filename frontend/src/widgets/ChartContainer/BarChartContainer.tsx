@@ -72,6 +72,7 @@ export const BarChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
         widget.unique_users, retrigger
     ]);
     if (data != undefined) {
+        onStatusChanged('ok');
         var example: BarChartData;
         example = {
             name: "Test",
@@ -106,6 +107,7 @@ export const BarChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
             />
         );
     } else {
+        onStatusChanged('error')
         return <></>
     }
 }

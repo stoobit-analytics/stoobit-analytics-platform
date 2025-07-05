@@ -47,18 +47,22 @@ func buildChartDataQuery(w Widget, project_id string) (string, []any) {
 	sql += q
 	args = append(args, a...)
 
-	breakDown, arg := getBreakDown(w.Breakdown, len(args)+1)
-	if len(arg) > 0 {
-		args = append(args, arg)
+	breakDown, argBreakdown := getBreakDown(w.Breakdown, len(args)+1)
+	if len(argBreakdown) > 0 {
+		args = append(args, argBreakdown)
 	}
-	secondBreakDown, arg := getBreakDown(w.Group.Key, len(args)+1)
-	if len(arg) > 0 {
-		args = append(args, arg)
+	fmt.Print("TEst")
+	fmt.Println(argBreakdown)
+	secondBreakDown, argSecondBreakdown := getBreakDown(w.Group.Key, len(args)+1)
+	if len(argSecondBreakdown) > 0 {
+		args = append(args, argSecondBreakdown)
 	}
 
-	sql +=
-		fmt.Sprintf(
-			`SELECT jsonb_agg(
+	//nested bar chart
+	if len(argSecondBreakdown) > 0 {
+		sql +=
+			fmt.Sprintf(
+				`SELECT jsonb_agg(
          jsonb_build_object(
            'key', bd,
            'values', values
@@ -76,11 +80,11 @@ FROM (
   FROM (
     SELECT
       %v as bd,`,
-			breakDown,
-		)
+				breakDown,
+			)
 
-	sql += fmt.Sprintf(
-		`%v AS groupKey,
+		sql += fmt.Sprintf(
+			`%v AS groupKey,
       COUNT(*) AS event_count
     FROM filtered
 	WHERE %v IS NOT NULL and %v IS NOT NULL
@@ -88,7 +92,40 @@ FROM (
   ) counted
   GROUP BY bd
 ) grouped;`, secondBreakDown, secondBreakDown, breakDown,
-	)
+		)
+	} else {
+		//flat bar chart
+
+		sql +=
+			fmt.Sprintf(
+				`SELECT jsonb_agg(
+         jsonb_build_object(
+           'key', '',
+           'values', COALESCE(values, '[]'::jsonb)
+         )
+       ) AS result
+FROM (
+  SELECT
+    jsonb_agg(
+      jsonb_build_object(
+        'key', bd,
+        'value', event_count
+      )
+    ) AS values
+  FROM (
+    SELECT
+      %v as bd,`,
+				breakDown,
+			)
+		sql += fmt.Sprintf(`
+      COUNT(*) AS event_count
+    FROM filtered
+	WHERE %v IS NOT NULL
+    GROUP BY bd
+  ) as subquery);`, breakDown,
+		)
+
+	}
 	return sql, args
 }
 
