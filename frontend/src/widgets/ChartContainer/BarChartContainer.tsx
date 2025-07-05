@@ -8,6 +8,7 @@ import { isIsoDate } from "./PieChartContainer";
 import { getStartTime } from "../AddWidget/TimeRangeSelector";
 import { authenticatedFetch } from "../../utils/authentication";
 import { backendURL } from "../../utils/defaults";
+import { Box, CircularProgress, Typography } from "@mui/material";
 
 type WidgetContainerProps = {
     widget: Widget;
@@ -32,7 +33,6 @@ export const BarChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
     const navigate = useNavigate();
 
     const [data, setData] = useState<BarChartRes[] | undefined>();
-    const [format, setFormat] = useState<string>("");
     const [isLoading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -56,10 +56,17 @@ export const BarChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
             .then(json => {
                 if (json.status === 401) navigate("/signin");
                 setLoading(false);
+                
                 return json.json();
             })
             .then((result: BarChartRes[]) => {
                 setData(result);
+
+                if (result.length !== 0) {
+                    onStatusChanged('ok');
+                } else {
+                    onStatusChanged('error');
+                }
             });
 
         if (retrigger) {
@@ -72,22 +79,13 @@ export const BarChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
         widget.unique_users, retrigger
     ]);
     if (data != undefined) {
-        var example: BarChartData;
-        example = {
-            name: "Test",
-            groups: [
-                { values: [{ value: 100, name: "dsflj" }, { value: 200, name: "dslj" }], name: "dlsja" },
-                { values: [{ value: 200, name: "dsflj" }, { value: 200, name: "dslj" }], name: "dlsjdfsa" }
-            ]
-
-        }
-        const xAxisLabels = data.map((val, idx) => ` ${val.key}`); // z. B. ["Group 1", "Group 2"]
+        const xAxisLabels = data.map((val, idx) => ` ${val.key}`);
 
         // Extrahiere alle unique value-Namen
-        
         const seriesNames = Array.from(
             new Set(data.flatMap(group => group.values.map(v => v.key)))
         );
+
         // Erzeuge Series-Daten
         const series = seriesNames.map((name) => ({
             label: name,
@@ -98,12 +96,24 @@ export const BarChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
         }));
 
 
-        return (
-            <BarChart
-                xAxis={[{ scaleType: 'band', data: xAxisLabels }]}
-                series={series}
-                height={height}
-            />
+        return (<Box
+            display="flex"
+            justifyContent="center"
+            alignItems="center"
+            height="100%"
+        >
+            {isLoading ? (
+                <CircularProgress />
+            ) : data.length === 0 ? (
+                <Typography>No Data to Display</Typography>
+            ) : (
+                <BarChart
+                    xAxis={[{ scaleType: 'band', data: xAxisLabels }]}
+                    series={series}
+                    height={height}
+                />
+            )}
+        </Box>
         );
     } else {
         return <></>
