@@ -1,6 +1,5 @@
 import { BarChart } from "@mui/x-charts";
 import { Widget } from "../../models/Widget";
-import { BarChartData } from "../../models/BarChartData";
 import { useEffect, useState } from "react";
 import { Status } from "../WidgetContainer";
 import { useNavigate, useParams } from "react-router";
@@ -56,7 +55,7 @@ export const BarChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
             .then(json => {
                 if (json.status === 401) navigate("/signin");
                 setLoading(false);
-                
+
                 return json.json();
             })
             .then((result: BarChartRes[]) => {
@@ -78,44 +77,30 @@ export const BarChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
         widget.start_time, widget.end_time,
         widget.unique_users, retrigger
     ]);
-    if (data != undefined) {
-        const xAxisLabels = data.map((val, idx) => ` ${val.key}`);
 
-        // Extrahiere alle unique value-Namen
-        const seriesNames = Array.from(
-            new Set(data.flatMap(group => group.values.map(v => v.key)))
-        );
-
-        // Erzeuge Series-Daten
-        const series = seriesNames.map((name) => ({
-            label: name,
-            data: data.map(group => {
-                const match = group.values.find(v => v.key === name);
-                return match ? match.value : 0;
-            })
-        }));
-
-
-        return (<Box
-            display="flex"
-            justifyContent="center"
-            alignItems="center"
-            height="100%"
-        >
+    return (
+        <Box display="flex" justifyContent="center" alignItems="center" height="100%">
             {isLoading ? (
                 <CircularProgress />
-            ) : data.length === 0 ? (
+            ) : data && data.length === 0 ? (
                 <Typography>No Data to Display</Typography>
-            ) : (
+            ) : data ? (
                 <BarChart
-                    xAxis={[{ scaleType: 'band', data: xAxisLabels }]}
-                    series={series}
+                    xAxis={[{ scaleType: 'band', data: data.map(val => ` ${val.key}`) }]}
+                    series={Array.from(new Set(data.flatMap(group => group.values.map(v => v.key))))
+                        .map((name) => ({
+                            label: name,
+                            data: data.map(group => {
+                                const match = group.values.find(v => v.key === name);
+                                return match ? match.value : 0;
+                            }),
+                        }))
+                    }
                     height={height}
                 />
+            ) : (
+                <Typography>Error loading data</Typography>
             )}
         </Box>
-        );
-    } else {
-        return <></>
-    }
+    );
 }
