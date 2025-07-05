@@ -96,7 +96,6 @@ export default function MapChart({ widget, events }: { widget: Widget, events: E
                     });
 
 
-                    // LOAD MAP
                     setMapLoaded(true);
                 }
             } catch (error) {
