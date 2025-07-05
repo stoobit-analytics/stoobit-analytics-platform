@@ -1,0 +1,10 @@
+.circle-annotation {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    color: #FFF;
+    background-color: #CCC;
+    text-align: center;
+    line-height: 20px;
+    font-size: 9px;
+}

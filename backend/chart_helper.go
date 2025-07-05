@@ -33,7 +33,6 @@ func getWidgetData(w http.ResponseWriter, r *http.Request) (Widget, string) {
 
 func filteredEvents(widget Widget, projectID string, db *sql.DB) ([]Event, error) {
 	start, _ := time.Parse(time.RFC3339, widget.StartTime)
-	start = time.Date(start.Year(), start.Month(), start.Day(), 0, 0, 0, 0, start.Location())
 
 	queryPrefix := "SELECT id, name, time, defaultProps, customProps"
 	querySuffix := "ORDER BY time"

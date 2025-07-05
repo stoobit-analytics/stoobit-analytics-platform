@@ -1,9 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { backendURL } from "../../utils/defaults";
 import { authenticatedFetch } from "../../utils/authentication";
+import { rainbowSurgePalette } from '@mui/x-charts/colorPalettes';
+import { Event } from "../../models/Event"
+
+import '../../styling/mapstyling.css';
+import { Widget } from "../../models/Widget";
 
 declare const mapkit: any;
-export default function MapChart() {
+
+export default function MapChart({ widget, events }: { widget: Widget, events: Event[] }) {
     const mapRef = useRef<HTMLDivElement | null>(null);
     const [mapLoaded, setMapLoaded] = useState(false);
 
@@ -22,13 +28,14 @@ export default function MapChart() {
                 script.crossOrigin = "anonymous";
                 script.async = true;
                 script.dataset.callback = "initMapKit";
-                script.dataset.libraries = "map,annotations";
+                script.dataset.libraries = "map,annotations,services";
                 document.head.appendChild(script);
             }
 
             await (window as any).initMapKitPromise;
 
             if (!mapkit || !mapkit.init) return;
+
             try {
                 const res = await authenticatedFetch(backendURL + "/widgets/maps/token");
                 const data = await res.json();
@@ -40,7 +47,55 @@ export default function MapChart() {
                 });
 
                 if (mapRef.current) {
-                    new mapkit.Map(mapRef.current);
+                    const map = new mapkit.Map(mapRef.current, {
+                        mapType: mapkit.Map.MapTypes.Standard,
+                        showsPointsOfInterest: false
+                    });
+
+                    map.removeAnnotations(map.annotations);
+
+                    const factory = function (coordinate: any, options: any) {
+                        const div = document.createElement("div")
+
+                        div.className = "circle-annotation";
+                        div.style.backgroundColor = options.data.color;
+
+                        return div;
+                    };
+
+                    const palette = rainbowSurgePalette("light");
+
+                    const uniqueTitles = Array.from(new Set(events.map(event => annotationTitle(widget, event))))
+                        .sort((a, b) => a.localeCompare(b));
+
+                    const titleColorMap = new Map<string, string>();
+                    uniqueTitles.forEach((title, index) => {
+                        titleColorMap.set(title, palette[index % palette.length]);
+                    });
+                    
+                    events.forEach(event => {
+                        let title = annotationTitle(widget, event);
+                        const color = titleColorMap.get(title)!;
+
+                        if (widget.breakdown !== "name") {
+                            title += ` (${event.name})`
+                        }
+
+                        const options = {
+                            title,
+                            data: { color },
+                        };
+
+                        const annotation = new mapkit.Annotation(
+                            new mapkit.Coordinate(event.defaultProps.lat, event.defaultProps.lon),
+                            factory,
+                            options
+                        );
+
+                        map.addAnnotation(annotation);
+                    });
+
+
                     setMapLoaded(true);
                 }
             } catch (error) {
@@ -48,18 +103,13 @@ export default function MapChart() {
             }
         };
 
-        const observer = new ResizeObserver(() => {
-            if (mapRef.current && mapRef.current.offsetHeight > 0 && mapRef.current.offsetWidth > 0) {
-                setupMapKit();
-                observer.disconnect();
+        setupMapKit();
+
+        return () => {
+            if (mapRef.current) {
+                mapRef.current.innerHTML = "";
             }
-        });
-
-        if (mapRef.current) {
-            observer.observe(mapRef.current);
-        }
-
-        return () => observer.disconnect();
+        };
     }, []);
 
     return (
@@ -73,4 +123,20 @@ export default function MapChart() {
             }}
         />
     );
+}
+
+function annotationTitle(widget: Widget, event: Event) {
+    if (widget.breakdown === "name") {
+        return event.name;
+    } else if (widget.breakdown.startsWith("default")) {
+        const key = widget.breakdown.slice("default".length);
+        const value = event.defaultProps[key as keyof typeof event.defaultProps];
+
+        return value
+    } else if (widget.breakdown.startsWith("custom")) {
+        const key = widget.breakdown.slice("custom".length);
+        const value = event.customProps[key as keyof typeof event.customProps];
+
+        return value
+    }
 }

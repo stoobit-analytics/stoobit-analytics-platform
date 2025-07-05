@@ -72,9 +72,17 @@ func main() {
 	router.HandleFunc("/metrics/keys/{id}", withAuthenticatedCORS(keys, database))
 	router.HandleFunc("/metrics/values/{id}", withAuthenticatedCORS(values, database))
 
+	router.HandleFunc("/widgets/data/map", withAuthenticatedCORS(mapWidget, database))
 	router.HandleFunc("/widgets/data/piechart", withAuthenticatedCORS(piechartData, database))
 	router.HandleFunc("/widgets/data/linechart", withAuthenticatedCORS(linechartData, database))
 	router.HandleFunc("/widgets/data/number", withAuthenticatedCORS(numberData, database))
+	router.HandleFunc("/widgets/data/barchart", withAuthenticatedCORS(barChartData, database))
+
+	//wish feature
+	router.HandleFunc("/newwish", withAuthenticatedCORS(newWish, database))
+	router.HandleFunc("/deletewish", withAuthenticatedCORS(deleteWish, database))
+	router.HandleFunc("/updatewish", withAuthenticatedCORS(updateWish, database))
+	router.HandleFunc("/allwishes/{projectid}", withAuthenticatedCORS(allWishes, database))
 
 	router.HandleFunc("/widgets/maps/token", withAuthenticatedCORS(mapstoken, database))
 
