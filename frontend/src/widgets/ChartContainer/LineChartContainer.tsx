@@ -97,7 +97,6 @@ export const LineChartContainer: React.FC<WidgetContainerProps> = ({ widget, hei
             ) : Object.keys(data).length === 0 ? (
                 <Typography>No Data to Display</Typography>
             ) : (
-
                 <LineChart
                     margin={{ left: 0, right: 30, top: 5, bottom: 0 }}
                     sx={{ height }}
