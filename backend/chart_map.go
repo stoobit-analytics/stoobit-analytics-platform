@@ -3,6 +3,7 @@ package main
 import (
 	"database/sql"
 	"encoding/json"
+	"fmt"
 	"net/http"
 )
 
@@ -24,5 +25,6 @@ func mapWidget(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) 
 		return
 	}
 
+	fmt.Println(len(events))
 	json.NewEncoder(w).Encode(events)
 }

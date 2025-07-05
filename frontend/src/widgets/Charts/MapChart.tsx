@@ -52,6 +52,8 @@ export default function MapChart({ widget, events }: { widget: Widget, events: E
                         showsPointsOfInterest: false
                     });
 
+                    map.removeAnnotations(map.annotations);
+
                     const factory = function (coordinate: any, options: any) {
                         const div = document.createElement("div")
 
@@ -70,7 +72,7 @@ export default function MapChart({ widget, events }: { widget: Widget, events: E
                     uniqueTitles.forEach((title, index) => {
                         titleColorMap.set(title, palette[index % palette.length]);
                     });
-
+                    
                     events.forEach(event => {
                         let title = annotationTitle(widget, event);
                         const color = titleColorMap.get(title)!;

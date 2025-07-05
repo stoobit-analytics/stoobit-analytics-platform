@@ -29,6 +29,8 @@ export const MapChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
         onStatusChanged('loading');
         setLoading(true);
 
+        setEvents([]);
+
         const sendable = { ...widget };
         if (!isIsoDate(sendable.end_time))
             sendable.end_time = new Date().toISOString();
