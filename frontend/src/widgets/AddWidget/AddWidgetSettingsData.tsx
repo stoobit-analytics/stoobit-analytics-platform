@@ -1,11 +1,12 @@
-import { Box, Button, FormControl, InputLabel, MenuItem, Select, Stack, Typography } from "@mui/material";
+import { AddRounded } from "@mui/icons-material";
+import { Stack, Typography, Box, Button } from "@mui/material";
+import { useState } from "react";
 import { SACheckbox } from "../../components/SACheckbox";
 import SATextField from "../../components/TextField";
-import { AddRounded } from "@mui/icons-material";
-import { useState } from "react";
-import AddFilterSheet from "./AddWidgetFilterSheet";
-import { Tag, Widget } from "../../models/Widget";
+import { Widget, Tag } from "../../models/Widget";
 import AddWidgetBreakdownPicker from "./AddWidgetBreakdownPicker";
+import AddFilterSheet from "./AddWidgetFilterSheet";
+
 
 type AddWidgetTypePickerProps = {
     widget: Widget;
@@ -15,26 +16,14 @@ type AddWidgetTypePickerProps = {
 export default function AddWidgetSettingsData(
     { widget, setWidget }: AddWidgetTypePickerProps
 ) {
-    function breakdownChange(newType: string) {
-        let newBreakdown = "";
-
-        if (newType === "name") {
-            newBreakdown = newType;
-        } else if (widget.breakdown.startsWith("default")) {
-            newBreakdown = widget.breakdown.replace("default", "custom");
-        } else if (widget.breakdown.startsWith("custom")) {
-            newBreakdown = widget.breakdown.replace("custom", "default");
-        } else {
-            newBreakdown = newType;
-        }
-
-        setWidget({ ...widget, breakdown: newBreakdown });
-    }
-
     const [showBreakdownPicker, setShowBreakdownPicker] = useState(false);
 
     const [addFilter, setAddFilter] = useState(false);
     const [selectedFilter, setSelectedFilter] = useState<Tag | undefined>();
+
+    function isPrimary() {
+        return widget.breakdown === "" || widget.breakdown === "default" || widget.breakdown === "custom"
+    }
 
     return (
         <Stack direction="column" spacing={2} sx={{ px: 2, pb: 3 }}>
@@ -66,10 +55,10 @@ export default function AddWidgetSettingsData(
                         >
                             <Typography sx={{
                                 marginLeft: 1,
-                                color: (widget.breakdown === "" || widget.breakdown === "default") ? 'primary.main' : "black"
+                                color: (isPrimary()) ? 'primary.main' : "black"
                             }}>
                                 {
-                                    (widget.breakdown === "" || widget.breakdown === "default") ? "Select Metric" :
+                                    (isPrimary()) ? "Select Metric" :
                                         widget.breakdown === "name" ? "Event" :
                                             widget.breakdown.replace(/^(custom|default)/, "")
                                 }

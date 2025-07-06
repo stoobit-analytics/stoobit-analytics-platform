@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Box, Typography, Dialog, List, ListItem, ListItemText, ListItemButton, Collapse, Fade, Button } from '@mui/material';
 import { Tag, Widget } from '../../models/Widget';
+import { useNavigate, useParams } from 'react-router';
+import { authenticatedFetch } from '../../utils/authentication';
+import { backendURL } from '../../utils/defaults';
 
 interface CenterSheetProps {
     open: boolean; onClose: () => void;
@@ -19,8 +22,10 @@ export default function AddWidgetBreakdownPicker({
     width = 500, ...rest
 
 }: CenterSheetProps) {
+    const navigate = useNavigate();
+    const { projectid } = useParams();
 
-    const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
+    const [object, setObject] = useState<any>({});
 
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
@@ -70,17 +75,23 @@ export default function AddWidgetBreakdownPicker({
     })();
 
     useEffect(() => {
-        if (defaultFilter) {
-            setFilter(defaultFilter);
-            setValues(defaultFilter.values.join(", "));
-        } else {
-            setValues("");
-            setFilter({
-                key: "",
-                values: []
+
+        authenticatedFetch(backendURL + `/metrics/keys/${projectid}`, {
+            method: "POST",
+        })
+            .then(json => {
+                if (json.status === 401) navigate("/signin");
+                return json.json();
+            })
+            .then((result) => {
+                setObject(result);
+            })
+            .catch(err => {
+
             });
-        }
+
     }, [defaultFilter, open])
+
 
 
     function showDetail() {
@@ -156,10 +167,7 @@ export default function AddWidgetBreakdownPicker({
 
                         <ListItem disablePadding sx={{ display: 'block' }}>
                             <ListItemButton
-                                 selected={
-                                    widget.breakdown.startsWith("default") ||
-                                    widget.breakdown.startsWith("custom")
-                                }
+                                selected={ widget.breakdown.startsWith("default") }
                                 onClick={() => {
                                     setWidget(prev => ({
                                         ...prev,
@@ -168,12 +176,28 @@ export default function AddWidgetBreakdownPicker({
                                 }}
                                 sx={listItem}
                             >
-                                <ListItemText primary="Properties" />
+                                <ListItemText primary="System Properties" />
+                            </ListItemButton>
+                        </ListItem>
+
+                         <ListItem disablePadding sx={{ display: 'block' }}>
+                            <ListItemButton
+                                selected={ widget.breakdown.startsWith("custom") }
+                                onClick={() => {
+                                    setWidget(prev => ({
+                                        ...prev,
+                                        breakdown: "custom"
+                                    }));
+                                }}
+                                sx={listItem}
+                            >
+                                <ListItemText primary="Custom Properties" />
                             </ListItemButton>
                         </ListItem>
 
                         <ListItem disablePadding sx={{ display: 'block' }}>
                             <ListItemButton
+                                disabled={true}
                                 selected={widget.breakdown.startsWith("appstore")}
                                 onClick={() => {
 
@@ -211,26 +235,26 @@ export default function AddWidgetBreakdownPicker({
                             overflow="auto"
                         >
                             <List dense>
-                                {(() => {
-                                    const items = [];
-                                    for (let i = 0; i < 10; i++) {
-                                        items.push(
-                                            <ListItem key={i} disablePadding sx={{ display: 'block' }}>
-                                                <ListItemButton
-                                                    selected={selectedCategory === i}
-                                                    onClick={() => {
-                                                        setSelectedCategory(i);
-                                                        breakdownChange("name");
-                                                    }}
-                                                    sx={listItem}
-                                                >
-                                                    <ListItemText primary="Events" />
-                                                </ListItemButton>
-                                            </ListItem>
-                                        );
-                                    }
-                                    return items;
-                                })()}
+                                {object?.default
+                                    ?.slice()
+                                    .sort((a: string, b: string) => a.localeCompare(b))
+                                    .map((option: any) => (
+                                        <ListItem key={option} disablePadding sx={{ display: 'block' }}>
+                                            <ListItemButton
+                                                selected={widget.breakdown === "default" + option}
+                                                onClick={() => {
+                                                    setWidget(prev => ({
+                                                        ...prev,
+                                                        breakdown: "default" + option
+                                                    }));
+                                                    onClose();
+                                                }}
+                                                sx={listItem}
+                                            >
+                                                <ListItemText primary={option} />
+                                            </ListItemButton>
+                                        </ListItem>
+                                    ))}
                             </List>
                         </Box>
                     </Fade>
