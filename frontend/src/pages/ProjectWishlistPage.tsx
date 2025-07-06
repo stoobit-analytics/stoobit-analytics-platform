@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import NavigationBar from "../components/NavigationBar";
 
-import { Badge, Collapse, List, ListItem, ListItemIcon, ListItemText, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from "@mui/material";
+import { Badge, Box, Collapse, List, ListItem, ListItemIcon, ListItemText, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from "@mui/material";
 import { authenticatedFetch } from "../utils/authentication";
 import { backendURL } from "../utils/defaults";
 import { useNavigate, useParams } from "react-router";
@@ -10,11 +10,15 @@ import ThumbUpAltRoundedIcon from '@mui/icons-material/ThumbUpAltRounded';
 import { formatDate } from "../utils/dateformatter";
 import { time } from "framer-motion";
 import PropsGrid from "../components/PropsGrid";
+import { AddRounded } from "@mui/icons-material";
+import { Global } from "@emotion/react";
+import AddWishDialog from "../components/AddWishDialog";
 const ProjectWishlistPage: React.FC = () => {
   const { projectid } = useParams();
   let navigate = useNavigate();
   const [wishes, setWishes] = useState<Wish[]>([]);
   const [expandedIdx, setExpandedIdx] = useState(-1);
+  const [dialog, setDialog] = useState(false);
 
   const handleRowClick = (rowIndex: number) => {
     setExpandedIdx(expandedIdx === rowIndex ? -1 : rowIndex);
@@ -55,8 +59,8 @@ const ProjectWishlistPage: React.FC = () => {
                 <TableRow>
                   <TableCell>Name</TableCell>
                   <TableCell>Datum</TableCell>
-                  <TableCell align="center">Upvotes</TableCell>
                   <TableCell>Status</TableCell>
+                  <TableCell>Upvotes</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -72,7 +76,7 @@ const ProjectWishlistPage: React.FC = () => {
                       <TableCell>
                         {wish.status}
                       </TableCell>
-                      <TableCell align="center">
+                      <TableCell>
                         <Badge
                           badgeContent={formatNumberShort(wish.upvotes)}
                           color="secondary"
@@ -99,6 +103,35 @@ const ProjectWishlistPage: React.FC = () => {
           </TableContainer>
         </List>
       </Stack>
+
+      {dialog && <AddWishDialog onClose={() => setDialog(false)} open={dialog} onSuccess={()=>{}} /> }
+      <Box
+          sx={{
+            p: 3,
+            gap: 3,
+            position: 'fixed',
+            bottom: 32,
+            right: 56,
+            background: 'primary.main',
+            borderRadius: '50%',
+            width: 56,
+            height: 56,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+            bgcolor: 'white',
+            boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)',
+            transition: 'transform 0.2s ease, background-color 0.2s ease',
+            '&:hover': {
+              transform: 'scale(1.1)',
+              background: 'primary.dark',
+            }
+          }}
+          onClick={() => setDialog(true)}
+        >
+          <AddRounded style={{ scale: 1.1, fontSize: 28 }} />
+        </Box>
     </div>
   );
 };
