@@ -1,5 +1,5 @@
 import { AddRounded } from "@mui/icons-material";
-import { Stack, Typography, Box, Button } from "@mui/material";
+import { Stack, Typography, Box, Button, MenuItem, FormControl, InputLabel, Select } from "@mui/material";
 import { useState } from "react";
 import { SACheckbox } from "../../components/SACheckbox";
 import SATextField from "../../components/TextField";
@@ -18,22 +18,6 @@ export default function AddWidgetSettingsData(
 ) {
   
     const [showBreakdownPicker, setShowBreakdownPicker] = useState(false);
-
-    function breakdownChange(newType: string) {
-        let newBreakdown = "";
-
-        if (newType === "name") {
-            newBreakdown = newType;
-        } else if (widget.breakdown.startsWith("default")) {
-            newBreakdown = widget.breakdown.replace("default", "custom");
-        } else if (widget.breakdown.startsWith("custom")) {
-            newBreakdown = widget.breakdown.replace("custom", "default");
-        } else {
-            newBreakdown = newType;
-        }
-
-        setWidget({ ...widget, breakdown: newBreakdown });
-    }
 
     function groupBreakDownChange(newType: string) {
         let newBreakdown = "";
@@ -55,13 +39,6 @@ export default function AddWidgetSettingsData(
 
         setWidget({ ...widget, group: { key: newBreakdown, values: [] } });
     }
-
-    const type = (() => {
-        if (widget.breakdown === "name") return "name";
-        if (widget.breakdown.startsWith("default")) return "default";
-        if (widget.breakdown.startsWith("custom")) return "custom";
-        return undefined;
-    })();
 
     const groupType = (() => {
         if (widget.group?.key === "name") return "name";
