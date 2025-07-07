@@ -1,21 +1,23 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Box, Typography, Dialog, List, ListItem, ListItemText, ListItemButton, Collapse, Fade, Button } from '@mui/material';
-import { Tag, Widget } from '../../models/Widget';
 import { useNavigate, useParams } from 'react-router';
 import { authenticatedFetch } from '../../utils/authentication';
 import { backendURL } from '../../utils/defaults';
 
 interface CenterSheetProps {
+    title: string,
+
     open: boolean; onClose: () => void;
     width?: number | string;
 
-    widget: Widget;
-    setWidget: React.Dispatch<React.SetStateAction<Widget>>;
+    selection: string,
+    update: (value: string) => void;
 }
 
 export default function AddWidgetBreakdownPicker({
+    title,
     open, onClose,
-    widget, setWidget,
+    selection, update,
     width = 500, ...rest
 
 }: CenterSheetProps) {
@@ -41,23 +43,20 @@ export default function AddWidgetBreakdownPicker({
     }, [open])
 
     function showDetail() {
-        return widget.breakdown.startsWith("default") ||
-            widget.breakdown.startsWith("custom")
+        return selection.startsWith("default") ||
+            selection.startsWith("custom")
     }
 
     function close() {
-        if (widget.breakdown === "default") {
-            setWidget(prev => ({
-                ...prev,
-                breakdown: ""
-            }));
+        if (selection === "default") {
+            update("");
         }
 
         onClose();
     }
 
     function prefix() {
-        return widget.breakdown.startsWith("default") ? "default" : "custom"
+        return selection.startsWith("default") ? "default" : "custom"
     }
 
     const breakdownOptions = [
@@ -118,20 +117,17 @@ export default function AddWidgetBreakdownPicker({
                         paddingLeft={0.9}
                         paddingTop={0.4}
                     >
-                        Metrics
+                        {title}
                     </Typography>
 
                     <List dense>
                         {breakdownOptions.map(option => (
                             <ListItem key={option.key} disablePadding sx={{ display: 'block' }}>
                                 <ListItemButton
-                                    selected={widget.breakdown.startsWith(option.key)}
+                                    selected={selection.startsWith(option.key)}
                                     onClick={() => {
                                         if (!option.disabled) {
-                                            setWidget(prev => ({
-                                                ...prev,
-                                                breakdown: option.key,
-                                            }));
+                                            update(option.key);
 
                                             if (option.key === "name") {
                                                 onClose();
@@ -173,18 +169,15 @@ export default function AddWidgetBreakdownPicker({
                             overflow="auto"
                         >
                             <List dense>
-                                {(widget.breakdown.startsWith("default") ? object?.default : object?.custom)
+                                {(selection.startsWith("default") ? object?.default : object?.custom)
                                     ?.slice()
                                     .sort((a: string, b: string) => a.localeCompare(b))
                                     .map((option: any) => (
                                         <ListItem key={option} disablePadding sx={{ display: 'block' }}>
                                             <ListItemButton
-                                                selected={widget.breakdown === prefix() + option}
+                                                selected={selection === prefix() + option}
                                                 onClick={() => {
-                                                    setWidget(prev => ({
-                                                        ...prev,
-                                                        breakdown: prefix() + option
-                                                    }));
+                                                    update(prefix() + option);
                                                     onClose();
                                                 }}
                                                 sx={listItem}

@@ -16,42 +16,21 @@ type AddWidgetTypePickerProps = {
 export default function AddWidgetSettingsData(
     { widget, setWidget }: AddWidgetTypePickerProps
 ) {
-  
+
     const [showBreakdownPicker, setShowBreakdownPicker] = useState(false);
-
-    function groupBreakDownChange(newType: string) {
-        let newBreakdown = "";
-
-        console.log(newType)
-        if (newType === "name") {
-            newBreakdown = newType;
-        } else if (newType === 'none') {
-            newBreakdown = '';
-        } else if (newType === 'default') {
-            if (widget.group?.key.startsWith('custom')) {
-                newBreakdown = widget.group.key.replace('custom', 'default')
-            } else { newBreakdown = 'default'; }
-        } else if (newType === 'custom') {
-            if (widget.group?.key.startsWith('default')) {
-                newBreakdown = widget.group.key.replace('default', 'custom')
-            } else { newBreakdown = 'custom'; }
-        }
-
-        setWidget({ ...widget, group: { key: newBreakdown, values: [] } });
-    }
-
-    const groupType = (() => {
-        if (widget.group?.key === "name") return "name";
-        if (widget.group?.key.startsWith("default")) return "default";
-        if (widget.group?.key.startsWith("custom")) return "custom";
-        return undefined;
-    })();
+    const [showGroupPicker, setShowGroupPicker] = useState(false);
 
     const [addFilter, setAddFilter] = useState(false);
     const [selectedFilter, setSelectedFilter] = useState<Tag | undefined>();
 
-    function isPrimary() {
-        return widget.breakdown === "" || widget.breakdown === "default" || widget.breakdown === "custom"
+    function isPrimary(value: string) {
+        return value === "" || value === "default" || value === "custom"
+    }
+
+    function pickerTitle(value: string, isGroup: boolean = false) {
+        return (isPrimary(value)) ? (isGroup ? "Select Group" : "Select Metric") :
+            value === "name" ? "Event" :
+                value.replace(/^(custom|default)/, "")
     }
 
     return (
@@ -84,13 +63,9 @@ export default function AddWidgetSettingsData(
                         >
                             <Typography sx={{
                                 marginLeft: 1,
-                                color: (isPrimary()) ? 'primary.main' : "black"
+                                color: (isPrimary(widget.breakdown)) ? 'primary.main' : "black"
                             }}>
-                                {
-                                    (isPrimary()) ? "Select Metric" :
-                                        widget.breakdown === "name" ? "Event" :
-                                            widget.breakdown.replace(/^(custom|default)/, "")
-                                }
+                                {pickerTitle(widget.breakdown)}
                             </Typography>
                             <Box flexGrow={1} />
                         </Box>
@@ -100,11 +75,18 @@ export default function AddWidgetSettingsData(
             })()}
 
             <AddWidgetBreakdownPicker
+                title="Metrics"
                 open={showBreakdownPicker}
                 onClose={() => {
                     setShowBreakdownPicker(false);
                 }}
-                widget={widget} setWidget={setWidget}
+                selection={widget.breakdown}
+                update={(value) => {
+                    setWidget(prev => ({
+                        ...prev,
+                        breakdown: value
+                    }));
+                }}
             />
 
             <Box
@@ -204,61 +186,48 @@ export default function AddWidgetSettingsData(
                             >
                                 Groups
                             </Typography>
-                            <FormControl fullWidth>
-                                <InputLabel id="demo-simple-select-label">Type</InputLabel>
-                                <Select
-                                    labelId="demo-simple-select-label"
-                                    id="demo-simple-select"
-                                    MenuProps={{
-                                        PaperProps: {
-                                            sx: {
-                                                borderRadius: 2,
-                                                mt: 0.5,
-                                                boxShadow: '0 2px 6px rgba(0, 0, 0, 0.1)',
-                                            },
-                                        },
-                                    }}
-                                    sx={{ borderRadius: 2.4 }}
-                                    value={groupType}
-                                    label="Type"
-                                    onChange={(event) => groupBreakDownChange(event.target.value)}
-                                >
-                                    <MenuItem value="none">None</MenuItem>
-                                    <MenuItem value="name">Event</MenuItem>
-                                    <MenuItem value="default">Default Property</MenuItem>
-                                    <MenuItem value="custom">Custom Property</MenuItem>
-                                </Select>
-                            </FormControl>
-
+                            <Box
+                                onClick={() => {
+                                    setShowGroupPicker(true);
+                                }}
+                                sx={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    border: '1px solid',
+                                    borderColor: 'primary.main',
+                                    borderRadius: 2.4,
+                                    padding: '3.5px 5px',
+                                    minHeight: '56px',
+                                    cursor: 'pointer',
+                                }}
+                            >
+                                <Typography sx={{
+                                    marginLeft: 1,
+                                    color: (isPrimary(widget.group?.key ?? "")) ? 'primary.main' : "black"
+                                }}>
+                                    {pickerTitle(widget.group?.key ?? "", true)}
+                                </Typography>
+                                <Box flexGrow={1} />
+                            </Box>
                         </>
                     }
                 })()
             }
 
-            {(widget.group?.key.startsWith("default") || widget.group?.key.startsWith("custom")) && (
-                <SATextField
-                    id="metrics.group.key"
-                    label="Key"
-                    variant="outlined"
-                    fullWidth
-                    value={widget.group.key.replace(/^(custom|default)/, "")}
-                    onChange={(e) => {
-                        setWidget({
-                            ...widget,
-                            group: { key: groupType! + e.target.value, values: [] }
-                        })
-                    }
-                    }
-                    slotProps={{
-                        input: {
-                            sx: {
-                                borderRadius: 2.4,
-                                fontFamily: "monospace",
-                            },
-                        },
-                    }}
-                />
-            )}
+            <AddWidgetBreakdownPicker
+                title="Groups"
+                open={showGroupPicker}
+                onClose={() => {
+                    setShowGroupPicker(false);
+                }}
+                selection={widget.group?.key ?? ""}
+                update={(value) => {
+                    setWidget({
+                        ...widget,
+                        group: { key: value, values: [] }
+                    })
+                }}
+            />
         </Stack >
     );
 }
