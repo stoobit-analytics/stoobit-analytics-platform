@@ -1,12 +1,10 @@
-import { AddRounded } from "@mui/icons-material";
-import { Stack, Typography, Box, Button, MenuItem, FormControl, InputLabel, Select } from "@mui/material";
+import { AddRounded, DeleteRounded } from "@mui/icons-material";
+import { Stack, Typography, Box, Button } from "@mui/material";
 import { useState } from "react";
 import { SACheckbox } from "../../components/SACheckbox";
-import SATextField from "../../components/TextField";
 import { Widget, Tag } from "../../models/Widget";
 import AddWidgetBreakdownPicker from "./AddWidgetBreakdownPicker";
 import AddFilterSheet from "./AddWidgetFilterSheet";
-
 
 type AddWidgetTypePickerProps = {
     widget: Widget;
@@ -31,6 +29,10 @@ export default function AddWidgetSettingsData(
         return (isPrimary(value)) ? (isGroup ? "Select Group" : "Select Metric") :
             value === "name" ? "Event" :
                 value.replace(/^(custom|default)/, "")
+    }
+
+    function deleteDisabled() {
+        return (["", "default", "custom"].includes(widget.group?.key ?? ""))
     }
 
     return (
@@ -186,29 +188,72 @@ export default function AddWidgetSettingsData(
                             >
                                 Groups
                             </Typography>
-                            <Box
-                                onClick={() => {
-                                    setShowGroupPicker(true);
-                                }}
-                                sx={{
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    border: '1px solid',
-                                    borderColor: 'primary.main',
-                                    borderRadius: 2.4,
-                                    padding: '3.5px 5px',
-                                    minHeight: '56px',
-                                    cursor: 'pointer',
-                                }}
-                            >
-                                <Typography sx={{
-                                    marginLeft: 1,
-                                    color: (isPrimary(widget.group?.key ?? "")) ? 'primary.main' : "black"
-                                }}>
-                                    {pickerTitle(widget.group?.key ?? "", true)}
-                                </Typography>
-                                <Box flexGrow={1} />
-                            </Box>
+                            <Stack direction={"row"} spacing={1.6}>
+                                <Box
+                                    onClick={() => {
+                                        setShowGroupPicker(true);
+                                    }}
+                                    sx={{
+                                        flex: 1,
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        border: '1px solid',
+                                        borderColor: 'primary.main',
+                                        borderRadius: 2.4,
+                                        padding: '3.5px 5px',
+                                        minHeight: '56px',
+                                        cursor: 'pointer',
+                                    }}
+                                >
+                                    <Typography
+                                        sx={{
+                                            marginLeft: 1,
+                                            color: isPrimary(widget.group?.key ?? "") ? 'primary.main' : 'black',
+                                        }}
+                                    >
+                                        {pickerTitle(widget.group?.key ?? "", true)}
+                                    </Typography>
+                                    <Box flexGrow={1} />
+                                </Box>
+
+                                <Button
+                                    onClick={() => {
+                                        setWidget({
+                                            ...widget,
+                                            group: { key: "", values: [] }
+                                        })
+                                    }}
+                                    disabled={deleteDisabled()}
+                                    variant="outlined"
+                                    sx={{
+                                        flex: 1,
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        borderColor: 'error.main',
+                                        color: 'error.main',
+                                        borderRadius: 2.4,
+                                        padding: '3.5px 5px',
+                                        minHeight: '56px',
+                                        maxWidth: '56px',
+                                        minWidth: '56px',
+                                        '&:hover': {
+                                            backgroundColor: 'transparent',
+                                            borderColor: 'error.main',
+                                            color: 'error.main',
+                                        },
+                                        '&.Mui-disabled': {
+                                            borderColor: 'grey.500',
+                                            color: 'grey.500',
+                                            opacity: 0.5,
+                                        },
+                                    }}
+                                >
+                                    <DeleteRounded sx={{
+                                        color: deleteDisabled() ? 'grey.500' : 'error.main'
+                                    }} />
+                                </Button>
+                            </Stack>
                         </>
                     }
                 })()
