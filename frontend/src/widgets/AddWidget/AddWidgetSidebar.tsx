@@ -46,7 +46,7 @@ export default function AddWidgetSidebar(
                 <Tabs value={tab} onChange={handleChange} aria-label="basic tabs example">
                     <Tab label="Widget" value={'chart'} />
                     <Tab label="Data" value={'data'} />
-                    <Tab label="Preview" value={'preview'} />
+                    {/* <Tab label="Preview" value={'preview'} /> */}
                 </Tabs>
             </Box>
 
