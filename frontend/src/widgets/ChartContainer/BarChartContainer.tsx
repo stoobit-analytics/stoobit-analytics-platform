@@ -77,9 +77,11 @@ export const BarChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
         widget.start_time, widget.end_time,
         widget.unique_users, retrigger
     ]);
+    if (data != undefined) {
 
-    return (
-        <Box display="flex" justifyContent="center" alignItems="center" height="100%">
+
+        return (
+            <Box display="flex" justifyContent="center" alignItems="center" height="100%">
             {isLoading ? (
                 <CircularProgress />
             ) : data && data.length === 0 ? (
@@ -102,5 +104,8 @@ export const BarChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
                 <Typography>Error loading data</Typography>
             )}
         </Box>
-    );
+        );
+    } else {
+        return <></>
+    }
 }

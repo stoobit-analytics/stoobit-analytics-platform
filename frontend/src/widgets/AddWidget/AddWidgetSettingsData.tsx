@@ -16,7 +16,59 @@ type AddWidgetTypePickerProps = {
 export default function AddWidgetSettingsData(
     { widget, setWidget }: AddWidgetTypePickerProps
 ) {
+  
     const [showBreakdownPicker, setShowBreakdownPicker] = useState(false);
+
+    function breakdownChange(newType: string) {
+        let newBreakdown = "";
+
+        if (newType === "name") {
+            newBreakdown = newType;
+        } else if (widget.breakdown.startsWith("default")) {
+            newBreakdown = widget.breakdown.replace("default", "custom");
+        } else if (widget.breakdown.startsWith("custom")) {
+            newBreakdown = widget.breakdown.replace("custom", "default");
+        } else {
+            newBreakdown = newType;
+        }
+
+        setWidget({ ...widget, breakdown: newBreakdown });
+    }
+
+    function groupBreakDownChange(newType: string) {
+        let newBreakdown = "";
+
+        console.log(newType)
+        if (newType === "name") {
+            newBreakdown = newType;
+        } else if (newType === 'none') {
+            newBreakdown = '';
+        } else if (newType === 'default') {
+            if (widget.group?.key.startsWith('custom')) {
+                newBreakdown = widget.group.key.replace('custom', 'default')
+            } else { newBreakdown = 'default'; }
+        } else if (newType === 'custom') {
+            if (widget.group?.key.startsWith('default')) {
+                newBreakdown = widget.group.key.replace('default', 'custom')
+            } else { newBreakdown = 'custom'; }
+        }
+
+        setWidget({ ...widget, group: { key: newBreakdown, values: [] } });
+    }
+
+    const type = (() => {
+        if (widget.breakdown === "name") return "name";
+        if (widget.breakdown.startsWith("default")) return "default";
+        if (widget.breakdown.startsWith("custom")) return "custom";
+        return undefined;
+    })();
+
+    const groupType = (() => {
+        if (widget.group?.key === "name") return "name";
+        if (widget.group?.key.startsWith("default")) return "default";
+        if (widget.group?.key.startsWith("custom")) return "custom";
+        return undefined;
+    })();
 
     const [addFilter, setAddFilter] = useState(false);
     const [selectedFilter, setSelectedFilter] = useState<Tag | undefined>();
@@ -175,31 +227,61 @@ export default function AddWidgetSettingsData(
                             >
                                 Groups
                             </Typography>
-                            <SATextField
-                                id="groups.key"
-                                label="Key"
-                                variant="outlined"
-                                fullWidth
-                                value={widget.group?.key}
-                                onChange={(e) => setWidget({
-                                    ...widget, group: {
-                                        key: e.target.value,
-                                        values: widget.group?.values || []
-                                    }
-                                })}
-                                slotProps={{
-                                    input: {
-                                        sx: {
-                                            borderRadius: 2.4,
-                                            fontFamily: 'monospace'
+                            <FormControl fullWidth>
+                                <InputLabel id="demo-simple-select-label">Type</InputLabel>
+                                <Select
+                                    labelId="demo-simple-select-label"
+                                    id="demo-simple-select"
+                                    MenuProps={{
+                                        PaperProps: {
+                                            sx: {
+                                                borderRadius: 2,
+                                                mt: 0.5,
+                                                boxShadow: '0 2px 6px rgba(0, 0, 0, 0.1)',
+                                            },
                                         },
-                                    }
-                                }}
-                            />
+                                    }}
+                                    sx={{ borderRadius: 2.4 }}
+                                    value={groupType}
+                                    label="Type"
+                                    onChange={(event) => groupBreakDownChange(event.target.value)}
+                                >
+                                    <MenuItem value="none">None</MenuItem>
+                                    <MenuItem value="name">Event</MenuItem>
+                                    <MenuItem value="default">Default Property</MenuItem>
+                                    <MenuItem value="custom">Custom Property</MenuItem>
+                                </Select>
+                            </FormControl>
+
                         </>
                     }
                 })()
             }
+
+            {(widget.group?.key.startsWith("default") || widget.group?.key.startsWith("custom")) && (
+                <SATextField
+                    id="metrics.group.key"
+                    label="Key"
+                    variant="outlined"
+                    fullWidth
+                    value={widget.group.key.replace(/^(custom|default)/, "")}
+                    onChange={(e) => {
+                        setWidget({
+                            ...widget,
+                            group: { key: groupType! + e.target.value, values: [] }
+                        })
+                    }
+                    }
+                    slotProps={{
+                        input: {
+                            sx: {
+                                borderRadius: 2.4,
+                                fontFamily: "monospace",
+                            },
+                        },
+                    }}
+                />
+            )}
         </Stack >
     );
 }
