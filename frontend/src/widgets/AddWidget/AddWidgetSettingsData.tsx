@@ -76,7 +76,6 @@ export default function AddWidgetSettingsData(
                     setShowBreakdownPicker(false);
                 }}
                 widget={widget} setWidget={setWidget}
-                defaultFilter={selectedFilter}
             />
 
             <Box
