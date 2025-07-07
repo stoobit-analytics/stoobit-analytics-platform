@@ -14,7 +14,7 @@ interface CenterSheetProps {
     defaultFilter?: Tag;
 }
 
-export default function AddFilterSheetFilters({
+export default function AddFilterSidebar({
     open, onClose,
     filters, setFilters,
     defaultFilter,
