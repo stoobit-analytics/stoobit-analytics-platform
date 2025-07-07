@@ -66,6 +66,14 @@ export const BarChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
                 } else {
                     onStatusChanged('error');
                 }
+            })
+            .catch(error => {
+                console.error("Fehler beim Laden der Daten:", error);
+                setData([]);
+                onStatusChanged('error');
+            })
+            .finally(() => {
+                setLoading(false);
             });
 
         if (retrigger) {
@@ -78,32 +86,28 @@ export const BarChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
         widget.unique_users, retrigger
     ]);
     if (data != undefined) {
-
-
         return (
             <Box display="flex" justifyContent="center" alignItems="center" height="100%">
-            {isLoading ? (
-                <CircularProgress />
-            ) : data && data.length === 0 ? (
-                <Typography>No Data to Display</Typography>
-            ) : data ? (
-                <BarChart
-                    xAxis={[{ scaleType: 'band', data: data.map(val => ` ${val.key}`) }]}
-                    series={Array.from(new Set(data.flatMap(group => group.values.map(v => v.key))))
-                        .map((name) => ({
-                            label: name,
-                            data: data.map(group => {
-                                const match = group.values.find(v => v.key === name);
-                                return match ? match.value : 0;
-                            }),
-                        }))
-                    }
-                    height={height}
-                />
-            ) : (
-                <Typography>Error loading data</Typography>
-            )}
-        </Box>
+                {isLoading ? (
+                    <CircularProgress />
+                ) : data && data.length === 0 ? (
+                    <Typography>No Data to Display</Typography>
+                ) : (
+                    <BarChart
+                        xAxis={[{ scaleType: 'band', data: data.map(val => ` ${val.key}`) }]}
+                        series={Array.from(new Set(data.flatMap(group => group.values.map(v => v.key))))
+                            .map((name) => ({
+                                label: name,
+                                data: data.map(group => {
+                                    const match = group.values.find(v => v.key === name);
+                                    return match ? match.value : 0;
+                                }),
+                            }))
+                        }
+                        height={height}
+                    />
+                )}
+            </Box>
         );
     } else {
         return <></>
