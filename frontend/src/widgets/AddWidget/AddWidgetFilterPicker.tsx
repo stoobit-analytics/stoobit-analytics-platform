@@ -67,24 +67,21 @@ export default function AddWidgetFilterPicker({
             <AddWidgetFilterValuesPicker
                 title={"Filters"}
                 open={showValuesPicker}
-                onSelection={() => {
-                    setShowKeyPicker(false);
-                    setShowValuesPicker(false);
-
-                    onClose()
-                }}
                 onClose={() => {
                     setShowKeyPicker(false);
                     setShowValuesPicker(false);
 
                     onClose()
                 }}
+                onBack={() => {
+                    setShowValuesPicker(false);
+                    setShowKeyPicker(true);
+                }}
                 selection={"name"}
                 update={(value) => setFilter({ ...filter, key: value })}
                 setFilter={setFilter}
                 filter={filter}
                 defaultFilter={defaultFilter}
-                widget={widget}
                 setWidget={setWidget}
             />
         </div>

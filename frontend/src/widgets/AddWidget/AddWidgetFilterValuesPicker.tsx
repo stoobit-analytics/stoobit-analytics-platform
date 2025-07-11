@@ -1,49 +1,39 @@
 import { useEffect, useState } from 'react';
-import { Box, Typography, Dialog, List, ListItem, ListItemText, ListItemButton, Collapse, Fade, Button, FormControl, InputLabel, MenuItem, Select, Stack } from '@mui/material';
-import { useNavigate, useParams } from 'react-router';
-import { authenticatedFetch } from '../../utils/authentication';
-import { backendURL } from '../../utils/defaults';
+import { Box, Typography, Dialog, Button, Stack } from '@mui/material';
 import SATextField from '../../components/TextField';
 import { Tag, Widget } from '../../models/Widget';
 
 interface CenterSheetProps {
     title: string;
+    open: boolean;
 
-    open: boolean; onClose: () => void;
-    width?: number | string;
+    onClose: () => void;
+    onBack: () => void;
 
-    widget: Widget;
     setWidget: React.Dispatch<React.SetStateAction<Widget>>;
 
     filter: Tag,
     setFilter: React.Dispatch<React.SetStateAction<Tag>>;
+    defaultFilter?: Tag
 
     selection: string;
     update: (value: string) => void;
-
-    defaultFilter?: Tag
-
-    onSelection?: () => void;
 }
 
 export default function AddWidgetFilterValuesPicker({
     title,
-    open, onClose,
-    selection, update,
-    widget, setWidget,
+    open,
+    onClose,
+    onBack,
+    selection,
+    update,
+    setWidget,
     defaultFilter,
     filter,
     setFilter,
-    width = 500,
-    onSelection,
     ...rest
 }: CenterSheetProps) {
     const [values, setValues] = useState("");
-
-    const navigate = useNavigate();
-    const { projectid } = useParams();
-
-    const [object, setObject] = useState<any>({});
 
     useEffect(() => {
         if (open) {
@@ -55,28 +45,22 @@ export default function AddWidgetFilterValuesPicker({
         }
     }, [defaultFilter, open])
 
-    useEffect(() => {
-        authenticatedFetch(backendURL + `/metrics/keys/${projectid}`, {
-            method: "POST",
-        })
-            .then(json => {
-                if (json.status === 401) navigate("/signin");
-                return json.json();
-            })
-            .then((result) => {
-                setObject(result);
-            })
-            .catch(() => {
-                onClose();
-            });
-    }, [open])
-
     function close() {
         if (selection === "default") {
             update("");
         }
 
         onClose();
+    }
+
+    function removeType(value: string) {
+        if (filter.key.startsWith("default")) {
+            return filter.key.replace("default", "");
+        } else if (filter.key.startsWith("custom")) {
+            return filter.key.replace("custom", "");
+        } else {
+            return value;
+        }
     }
 
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -102,107 +86,114 @@ export default function AddWidgetFilterValuesPicker({
             onClose={close}
             sx={{
                 '& .MuiPaper-root': {
+                    display: 'flex',
+                    flexDirection: 'column',
                     borderRadius: 3,
                     paddingTop: 0,
-                    width: { width },
+                    width: 530,
                     height: 350,
                     maxWidth: '90vw',
                     textAlign: 'center',
                     boxShadow: 0,
+                    maxHeight: 293
                 },
             }}
             {...rest}
         >
-            <Stack
-                spacing={2}
-                sx={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignSelf: 'center',
-                    justifyContent: 'flex-start',
-                    padding: (theme) => theme.spacing(4),
-                    paddingTop: (theme) => theme.spacing(3),
-                }}
-            >
-                <Typography
-                    align="center"
-                    variant="h6"
-                    component="h1"
-                    fontWeight={600}
-                    sx={{ margin: 1 }}
-                    paddingTop={(theme) => theme.spacing(0.7)}
-                    paddingBottom={(theme) => theme.spacing(2)}
-                >
-                    {!defaultFilter ? "Add Filter" : "Edit Filter"}
-                </Typography>
-
-                <Stack direction="row" alignItems="center" spacing={2}>
-
-                </Stack>
-
-                <SATextField
-                    helperText={"Enter each value separated by a comma."}
-                    variant="filled"
-                    label="Values"
-                    value={{}}
-                    onChange={(e) => {
-                        setValues(e.target.value)
-                        const tags = e.target.value
-                            .split(',')
-                            .map(s => s.trim())
-                            .filter(s => s.length > 0);
-
-                        setFilter(prev => ({
-                            ...prev, values: tags,
-                        }));
+            <form onSubmit={handleSubmit}>
+                <Stack
+                    spacing={2}
+                    sx={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignSelf: 'center',
+                        justifyContent: 'flex-start',
+                        padding: (theme) => theme.spacing(4),
+                        paddingTop: (theme) => theme.spacing(3),
                     }}
-                />
-
-                <Stack direction="row" alignItems="center" paddingTop="27px" height="45px">
-                    <Button
-                        variant="outlined"
-                        color={defaultFilter ? "error" : "primary"}
-                        disableElevation
-                        onClick={() => {
-                            if (defaultFilter) {
-                                setWidget(prev => ({
-                                    ...prev,
-                                    filters: prev.filters.filter(f => f.key !== defaultFilter.key)
-                                }));
-                            }
-
-                            onClose();
-                        }}
-                        sx={{
-                            height: 45,
-                            borderRadius: 2.4,
-                        }}
+                >
+                    <Typography
+                        variant="h6"
+                        gutterBottom
+                        paddingLeft={0.9}
+                        paddingTop={0.4}
+                        align="left"
                     >
-                        {defaultFilter ? "Delete" : "Cancel"}
-                    </Button>
+                        Filter by {removeType(filter.key)}
+                    </Typography>
+
+                    <Stack direction="row" alignItems="center" spacing={2}>
+
+                    </Stack>
+
+                    <SATextField
+                        helperText={"Enter each value separated by a comma."}
+                        variant="filled"
+                        label="Values"
+                        value={values}
+                        onChange={(e) => {
+                            setValues(e.target.value)
+                            const tags = e.target.value
+                                .split(',')
+                                .map(s => s.trim())
+                                .filter(s => s.length > 0);
+
+                            setFilter(prev => ({
+                                ...prev, values: tags,
+                            }));
+                        }}
+                    />
 
                     <Box flexGrow={1} />
 
-                    <Button
-                        variant={defaultFilter ? "outlined" : "contained"}
-                        disableElevation
-                        disabled={
-                            filter.key === "" ||
-                            filter.key === "custom" ||
-                            filter.key === "default" ||
-                            filter.values.length === 0
-                        }
-                        type="submit"
-                        sx={{
-                            height: 45,
-                            width: 130,
-                            borderRadius: 2.4,
-                        }}
-                    >
-                        {defaultFilter ? "Edit" : "Add"}
-                    </Button>
+                    <Stack direction="row" alignItems="center" paddingTop="27px" height="45px">
+                        <Button
+                            variant="outlined"
+                            color={defaultFilter ? "error" : "primary"}
+                            disableElevation
+                            onClick={() => {
+                                if (defaultFilter) {
+                                    setWidget(prev => ({
+                                        ...prev,
+                                        filters: prev.filters.filter(f => f.key !== defaultFilter.key)
+                                    }));
+
+                                    onClose();
+                                } else {
+                                    onBack();
+                                }
+                            }}
+                            sx={{
+                                height: 45,
+                                borderRadius: 2.4,
+                            }}
+                        >
+                            {defaultFilter ? "Delete" : "Back"}
+                        </Button>
+
+                        <Box flexGrow={1} />
+
+                        <Button
+                            variant={defaultFilter ? "outlined" : "contained"}
+                            disableElevation
+                            disabled={
+                                filter.key === "" ||
+                                filter.key === "custom" ||
+                                filter.key === "default" ||
+                                filter.values.length === 0
+                            }
+                            type="submit"
+                            sx={{
+                                height: 45,
+                                width: 130,
+                                borderRadius: 2.4,
+                            }}
+                        >
+                            {defaultFilter ? "Done" : "Add"}
+                        </Button>
+                    </Stack>
                 </Stack>
-            </Stack>
+            </form>
         </Dialog>
 
     );
