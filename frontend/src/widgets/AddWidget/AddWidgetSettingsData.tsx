@@ -138,7 +138,7 @@ export default function AddWidgetSettingsData(
                     setAddFilter(false);
                     setSelectedFilter(undefined);
                 }}
-                widget={widget} setWidget={setWidget}
+                setWidget={setWidget}
                 defaultFilter={selectedFilter}
             />
 
