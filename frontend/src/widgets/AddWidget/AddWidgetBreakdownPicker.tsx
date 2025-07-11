@@ -5,21 +5,24 @@ import { authenticatedFetch } from '../../utils/authentication';
 import { backendURL } from '../../utils/defaults';
 
 interface CenterSheetProps {
-    title: string,
+    title: string;
 
     open: boolean; onClose: () => void;
     width?: number | string;
 
-    selection: string,
+    selection: string;
     update: (value: string) => void;
+
+    onSelection?: () => void;
 }
 
 export default function AddWidgetBreakdownPicker({
     title,
     open, onClose,
     selection, update,
-    width = 500, ...rest
-
+    width = 500,
+    onSelection,
+    ...rest
 }: CenterSheetProps) {
     const navigate = useNavigate();
     const { projectid } = useParams();
@@ -130,7 +133,11 @@ export default function AddWidgetBreakdownPicker({
                                             update(option.key);
 
                                             if (option.key === "name") {
-                                                onClose();
+                                                if (onSelection) {
+                                                    onSelection();
+                                                } else {
+                                                    onClose();
+                                                }
                                             }
                                         }
                                     }}
@@ -178,7 +185,12 @@ export default function AddWidgetBreakdownPicker({
                                                 selected={selection === prefix() + option}
                                                 onClick={() => {
                                                     update(prefix() + option);
-                                                    onClose();
+
+                                                    if (onSelection) {
+                                                        onSelection();
+                                                    } else {
+                                                        onClose();
+                                                    }
                                                 }}
                                                 sx={listItem}
                                             >
