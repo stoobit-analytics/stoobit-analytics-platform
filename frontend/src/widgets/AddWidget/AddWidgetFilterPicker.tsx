@@ -7,7 +7,6 @@ interface CenterSheetProps {
     open: boolean; onClose: () => void;
     width?: number | string;
 
-    widget: Widget;
     setWidget: React.Dispatch<React.SetStateAction<Widget>>;
 
     defaultFilter?: Tag;
@@ -15,7 +14,7 @@ interface CenterSheetProps {
 
 export default function AddWidgetFilterPicker({
     open, onClose,
-    widget, setWidget,
+    setWidget,
     defaultFilter
 
 }: CenterSheetProps) {
@@ -65,7 +64,6 @@ export default function AddWidgetFilterPicker({
                 update={(value) => setFilter({ ...filter, key: value })}
             />
             <AddWidgetFilterValuesPicker
-                title={"Filters"}
                 open={showValuesPicker}
                 onClose={() => {
                     setShowKeyPicker(false);
@@ -77,8 +75,6 @@ export default function AddWidgetFilterPicker({
                     setShowValuesPicker(false);
                     setShowKeyPicker(true);
                 }}
-                selection={"name"}
-                update={(value) => setFilter({ ...filter, key: value })}
                 setFilter={setFilter}
                 filter={filter}
                 defaultFilter={defaultFilter}

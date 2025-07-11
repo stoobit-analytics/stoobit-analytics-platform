@@ -4,7 +4,6 @@ import SATextField from '../../components/TextField';
 import { Tag, Widget } from '../../models/Widget';
 
 interface CenterSheetProps {
-    title: string;
     open: boolean;
 
     onClose: () => void;
@@ -15,18 +14,12 @@ interface CenterSheetProps {
     filter: Tag,
     setFilter: React.Dispatch<React.SetStateAction<Tag>>;
     defaultFilter?: Tag
-
-    selection: string;
-    update: (value: string) => void;
 }
 
 export default function AddWidgetFilterValuesPicker({
-    title,
     open,
     onClose,
     onBack,
-    selection,
-    update,
     setWidget,
     defaultFilter,
     filter,
@@ -44,14 +37,6 @@ export default function AddWidgetFilterValuesPicker({
             }
         }
     }, [defaultFilter, open])
-
-    function close() {
-        if (selection === "default") {
-            update("");
-        }
-
-        onClose();
-    }
 
     function removeType(value: string) {
         if (filter.key.startsWith("default")) {
@@ -83,7 +68,7 @@ export default function AddWidgetFilterValuesPicker({
     return (
         <Dialog
             open={open}
-            onClose={close}
+            onClose={onClose}
             sx={{
                 '& .MuiPaper-root': {
                     display: 'flex',
@@ -100,7 +85,7 @@ export default function AddWidgetFilterValuesPicker({
             }}
             {...rest}
         >
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={handleSubmit} onAbort={onClose}>
                 <Stack
                     spacing={2}
                     sx={{
