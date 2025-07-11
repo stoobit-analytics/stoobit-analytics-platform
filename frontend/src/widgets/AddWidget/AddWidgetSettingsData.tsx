@@ -4,7 +4,7 @@ import { useState } from "react";
 import { SACheckbox } from "../../components/SACheckbox";
 import { Widget, Tag } from "../../models/Widget";
 import AddWidgetBreakdownPicker from "./AddWidgetBreakdownPicker";
-import AddFilterSheet from "./AddWidgetFilterSheet";
+import AddWidgetFilterPicker from "./AddWidgetFilterPicker";
 
 type AddWidgetTypePickerProps = {
     widget: Widget;
@@ -132,7 +132,7 @@ export default function AddWidgetSettingsData(
                 </Button>
             </Stack>
 
-            <AddFilterSheet
+            <AddWidgetFilterPicker
                 open={addFilter}
                 onClose={() => {
                     setAddFilter(false);
