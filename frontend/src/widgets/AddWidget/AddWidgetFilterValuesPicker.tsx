@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Box, Typography, Dialog, List, ListItem, ListItemText, ListItemButton, Collapse, Fade, Button } from '@mui/material';
+import { Box, Typography, Dialog, List, ListItem, ListItemText, ListItemButton, Collapse, Fade, Button, FormControl, InputLabel, MenuItem, Select, Stack } from '@mui/material';
 import { useNavigate, useParams } from 'react-router';
 import { authenticatedFetch } from '../../utils/authentication';
 import { backendURL } from '../../utils/defaults';
+import SATextField from '../../components/TextField';
+import { Tag, Widget } from '../../models/Widget';
 
 interface CenterSheetProps {
     title: string;
@@ -10,8 +12,16 @@ interface CenterSheetProps {
     open: boolean; onClose: () => void;
     width?: number | string;
 
+    widget: Widget;
+    setWidget: React.Dispatch<React.SetStateAction<Widget>>;
+
+    filter: Tag,
+    setFilter: React.Dispatch<React.SetStateAction<Tag>>;
+
     selection: string;
     update: (value: string) => void;
+
+    defaultFilter?: Tag
 
     onSelection?: () => void;
 }
@@ -20,14 +30,30 @@ export default function AddWidgetFilterValuesPicker({
     title,
     open, onClose,
     selection, update,
+    widget, setWidget,
+    defaultFilter,
+    filter,
+    setFilter,
     width = 500,
     onSelection,
     ...rest
 }: CenterSheetProps) {
+    const [values, setValues] = useState("");
+
     const navigate = useNavigate();
     const { projectid } = useParams();
 
     const [object, setObject] = useState<any>({});
+
+    useEffect(() => {
+        if (open) {
+            if (defaultFilter) {
+                setValues(defaultFilter.values.join(", "));
+            } else {
+                setValues("");
+            }
+        }
+    }, [defaultFilter, open])
 
     useEffect(() => {
         authenticatedFetch(backendURL + `/metrics/keys/${projectid}`, {
@@ -45,11 +71,6 @@ export default function AddWidgetFilterValuesPicker({
             });
     }, [open])
 
-    function showDetail() {
-        return selection.startsWith("default") ||
-            selection.startsWith("custom")
-    }
-
     function close() {
         if (selection === "default") {
             update("");
@@ -58,32 +79,22 @@ export default function AddWidgetFilterValuesPicker({
         onClose();
     }
 
-    function prefix() {
-        return selection.startsWith("default") ? "default" : "custom"
-    }
+    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault()
+        if (defaultFilter) {
+            setWidget(prev => ({
+                ...prev,
+                filters: prev.filters.filter(f => f.key !== defaultFilter.key)
+            }));
+        }
 
-    const breakdownOptions = [
-        {
-            key: "name",
-            label: "Events",
-            disabled: false,
-        },
-        {
-            key: "default",
-            label: "System Properties",
-            disabled: false,
-        },
-        {
-            key: "custom",
-            label: "Custom Properties",
-            disabled: false,
-        },
-        {
-            key: "appstore",
-            label: "AppStore Connect",
-            disabled: true,
-        },
-    ];
+        setWidget(prev => ({
+            ...prev,
+            filters: [...prev.filters, filter],
+        }));
+
+        onClose();
+    }
 
     return (
         <Dialog
@@ -93,7 +104,7 @@ export default function AddWidgetFilterValuesPicker({
                 '& .MuiPaper-root': {
                     borderRadius: 3,
                     paddingTop: 0,
-
+                    width: { width },
                     height: 350,
                     maxWidth: '90vw',
                     textAlign: 'center',
@@ -102,107 +113,96 @@ export default function AddWidgetFilterValuesPicker({
             }}
             {...rest}
         >
-            <Box display="flex" height="100%" width="100%">
-                <Box
-                    width="230px"
-                    bgcolor="background.paper"
-                    borderRight={1}
-                    borderColor="divider"
-                    p={2}
-                    textAlign="left"
-                    height="100%"
-                    display="flex"
-                    flexDirection="column"
+            <Stack
+                spacing={2}
+                sx={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignSelf: 'center',
+                    justifyContent: 'flex-start',
+                    padding: (theme) => theme.spacing(4),
+                    paddingTop: (theme) => theme.spacing(3),
+                }}
+            >
+                <Typography
+                    align="center"
+                    variant="h6"
+                    component="h1"
+                    fontWeight={600}
+                    sx={{ margin: 1 }}
+                    paddingTop={(theme) => theme.spacing(0.7)}
+                    paddingBottom={(theme) => theme.spacing(2)}
                 >
-                    <Typography
-                        variant="h6"
-                        gutterBottom
-                        paddingLeft={0.9}
-                        paddingTop={0.4}
+                    {!defaultFilter ? "Add Filter" : "Edit Filter"}
+                </Typography>
+
+                <Stack direction="row" alignItems="center" spacing={2}>
+
+                </Stack>
+
+                <SATextField
+                    helperText={"Enter each value separated by a comma."}
+                    variant="filled"
+                    label="Values"
+                    value={{}}
+                    onChange={(e) => {
+                        setValues(e.target.value)
+                        const tags = e.target.value
+                            .split(',')
+                            .map(s => s.trim())
+                            .filter(s => s.length > 0);
+
+                        setFilter(prev => ({
+                            ...prev, values: tags,
+                        }));
+                    }}
+                />
+
+                <Stack direction="row" alignItems="center" paddingTop="27px" height="45px">
+                    <Button
+                        variant="outlined"
+                        color={defaultFilter ? "error" : "primary"}
+                        disableElevation
+                        onClick={() => {
+                            if (defaultFilter) {
+                                setWidget(prev => ({
+                                    ...prev,
+                                    filters: prev.filters.filter(f => f.key !== defaultFilter.key)
+                                }));
+                            }
+
+                            onClose();
+                        }}
+                        sx={{
+                            height: 45,
+                            borderRadius: 2.4,
+                        }}
                     >
-                        {title}
-                    </Typography>
-
-                    <List dense>
-                        {breakdownOptions.map(option => (
-                            <ListItem key={option.key} disablePadding sx={{ display: 'block' }}>
-                                <ListItemButton
-                                    selected={selection.startsWith(option.key)}
-                                    onClick={() => {
-                                        if (!option.disabled) {
-                                            update(option.key);
-
-                                            if (option.key === "name") {
-                                                if (onSelection) {
-                                                    onSelection();
-                                                } else {
-                                                    onClose();
-                                                }
-                                            }
-                                        }
-                                    }}
-                                    disabled={option.disabled}
-                                    sx={listItem}
-                                >
-                                    <ListItemText primary={option.label} />
-                                </ListItemButton>
-                            </ListItem>
-                        ))}
-                    </List>
+                        {defaultFilter ? "Delete" : "Cancel"}
+                    </Button>
 
                     <Box flexGrow={1} />
 
                     <Button
-                        variant="outlined"
+                        variant={defaultFilter ? "outlined" : "contained"}
                         disableElevation
-                        onClick={close}
+                        disabled={
+                            filter.key === "" ||
+                            filter.key === "custom" ||
+                            filter.key === "default" ||
+                            filter.values.length === 0
+                        }
+                        type="submit"
                         sx={{
                             height: 45,
+                            width: 130,
                             borderRadius: 2.4,
-                            mt: 3,
-                            mx: 3
                         }}
                     >
-                        Cancel
+                        {defaultFilter ? "Edit" : "Add"}
                     </Button>
-                </Box>
-
-                <Collapse in={true} timeout={300} unmountOnExit orientation="horizontal">
-                    <Fade in={true}>
-                        <Box
-                            p={2}
-                            width={300}
-                            height="100%"
-                            overflow="auto"
-                        >
-                            <List dense>
-                                {(selection.startsWith("default") ? object?.default : object?.custom)
-                                    ?.slice()
-                                    .sort((a: string, b: string) => a.localeCompare(b))
-                                    .map((option: any) => (
-                                        <ListItem key={option} disablePadding sx={{ display: 'block' }}>
-                                            <ListItemButton
-                                                selected={selection === prefix() + option}
-                                                onClick={() => {
-                                                    update(prefix() + option);
-
-                                                    if (onSelection) {
-                                                        onSelection();
-                                                    } else {
-                                                        onClose();
-                                                    }
-                                                }}
-                                                sx={listItem}
-                                            >
-                                                <ListItemText primary={option} />
-                                            </ListItemButton>
-                                        </ListItem>
-                                    ))}
-                            </List>
-                        </Box>
-                    </Fade>
-                </Collapse>
-            </Box>
+                </Stack>
+            </Stack>
         </Dialog>
 
     );

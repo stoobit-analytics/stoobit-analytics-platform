@@ -16,11 +16,9 @@ interface CenterSheetProps {
 export default function AddWidgetFilterPicker({
     open, onClose,
     widget, setWidget,
-    defaultFilter,
-    width = 500, ...rest
+    defaultFilter
 
 }: CenterSheetProps) {
-    const [values, setValues] = useState("");
     const [filter, setFilter] = useState<Tag>({
         key: "",
         values: []
@@ -36,12 +34,10 @@ export default function AddWidgetFilterPicker({
                 setShowKeyPicker(false);
 
                 setFilter(defaultFilter);
-                setValues(defaultFilter.values.join(", "));
             } else {
                 setShowKeyPicker(true);
                 setShowValuesPicker(false);
 
-                setValues("");
                 setFilter({
                     key: "",
                     values: []
@@ -49,24 +45,6 @@ export default function AddWidgetFilterPicker({
             }
         }
     }, [defaultFilter, open])
-
-
-    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault()
-        if (defaultFilter) {
-            setWidget(prev => ({
-                ...prev,
-                filters: prev.filters.filter(f => f.key !== defaultFilter.key)
-            }));
-        }
-
-        setWidget(prev => ({
-            ...prev,
-            filters: [...prev.filters, filter],
-        }));
-
-        onClose();
-    }
 
     return (
         <div>
@@ -92,6 +70,8 @@ export default function AddWidgetFilterPicker({
                 onSelection={() => {
                     setShowKeyPicker(false);
                     setShowValuesPicker(false);
+
+                    onClose()
                 }}
                 onClose={() => {
                     setShowKeyPicker(false);
@@ -99,8 +79,13 @@ export default function AddWidgetFilterPicker({
 
                     onClose()
                 }}
-                selection={"defaultcity"}
+                selection={"name"}
                 update={(value) => setFilter({ ...filter, key: value })}
+                setFilter={setFilter}
+                filter={filter}
+                defaultFilter={defaultFilter}
+                widget={widget}
+                setWidget={setWidget}
             />
         </div>
     );
