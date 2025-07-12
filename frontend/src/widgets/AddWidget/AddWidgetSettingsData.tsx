@@ -132,16 +132,6 @@ export default function AddWidgetSettingsData(
                 </Button>
             </Stack>
 
-            <AddWidgetFilterPicker
-                open={addFilter}
-                onClose={() => {
-                    setAddFilter(false);
-                    setSelectedFilter(undefined);
-                }}
-                setWidget={setWidget}
-                defaultFilter={selectedFilter}
-            />
-
             {
                 widget.filters.map((filter) => (
                     <Box
@@ -273,6 +263,17 @@ export default function AddWidgetSettingsData(
                     })
                 }}
             />
+
+             <AddWidgetFilterPicker
+                open={addFilter}
+                onClose={() => {
+                    setAddFilter(false);
+                    setSelectedFilter(undefined);
+                }}
+                setWidget={setWidget}
+                defaultFilter={selectedFilter}
+            />
+
         </Stack >
     );
 }
