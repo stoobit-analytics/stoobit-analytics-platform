@@ -5,4 +5,5 @@ time: string;
 description: string;
 upvotes: number;
 status: string;
+project_id: string | undefined;
 };

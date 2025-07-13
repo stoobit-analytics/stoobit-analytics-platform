@@ -1,4 +1,4 @@
-import { Box, Button, CircularProgress, Dialog, dividerClasses, FormControl, InputLabel, listClasses, MenuItem, paperClasses, Select, Stack } from "@mui/material";
+import { Box, Button, CircularProgress, Dialog, dividerClasses, FormControl, InputLabel, listClasses, MenuItem, paperClasses, Select, Stack, Typography } from "@mui/material";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import SATextField from "./TextField";
@@ -6,6 +6,9 @@ import { DateField, DatePicker, LocalizationProvider } from "@mui/x-date-pickers
 import dayjs, { Dayjs } from 'dayjs';
 import { CalendarTodayRounded } from "@mui/icons-material";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import { authenticatedFetch } from "../utils/authentication";
+import { backendURL } from "../utils/defaults";
+import { Wish } from "../models/Wish";
 
 export default function AddWishDialog({ width = 500, open, onClose, onSuccess }: {
     width?: number | string;
@@ -18,12 +21,43 @@ export default function AddWishDialog({ width = 500, open, onClose, onSuccess }:
 
     const [error, setError] = useState(false);
     const [loading, setLoading] = useState(false);
+    const [loadingCreate, setLoadingCreate] = useState(false);
     const [title, setTitle] = useState("");
     const { projectid } = useParams();
 
         const [dateValue, setDateValue] = useState<Dayjs | null>(dayjs());
         const [name, setName] = useState("");
+        const [description, setDescription] = useState("");
         const [status, setStatus] = useState("");
+
+        const handleCreate = () => {
+            setLoadingCreate(true);
+            var wish: Wish = {
+                name: name,
+                status: status,
+                time: dateValue!!.toISOString(),
+                project_id: projectid,
+                upvotes: 0,
+                description: description,
+                id: "",
+            };
+authenticatedFetch(
+    backendURL + "/newwish",
+    {
+        method: "POST",
+        body: JSON.stringify(wish)
+    }
+).then((res) => {
+    if(!res.ok) {
+setError(true);
+    } else {
+        onSuccess()
+        onClose()
+    }
+    setLoadingCreate(false);
+
+})
+        };
     
 
 
@@ -45,8 +79,12 @@ export default function AddWishDialog({ width = 500, open, onClose, onSuccess }:
                 }}
             >
 
-                <Stack padding={3} gap={1}>
+                <form onSubmit={handleCreate}>
+                    <Stack padding={3} gap={1}>
+                    <Typography typography={'h5'}>New Wish</Typography>
+                    <hr color="black"></hr>
                     <SATextField id="nametext" label={"Name"} value={name} onChange={(n) => setName(n.target.value)}/>
+                    <SATextField id="descriptiontext" label={"Description"} value={description} onChange={(n) => setDescription(n.target.value)}/>
                 
                 
                 <FormControl fullWidth>
@@ -112,6 +150,7 @@ export default function AddWishDialog({ width = 500, open, onClose, onSuccess }:
                                             }}
                                         >
                                             Cancel
+                                            
                                         </Button>
                 
                                         <Box flexGrow={1} />
@@ -122,20 +161,24 @@ export default function AddWishDialog({ width = 500, open, onClose, onSuccess }:
                                             </div>
                                         ) : (
                                             <Button
-                                                variant="contained"
+                                                variant={loading ? 'contained' : 'outlined'}
                                                 disableElevation
-                                                disabled={!title}
+                                                disabled={!(name.length > 0 && dateValue != null && status.length > 0)}
                                                 type="submit"
+                                                color={error ? 'error' : 'primary'}
+                                                onClick={handleCreate}
                                                 sx={{
                                                     height: 45,
                                                     width: 130,
                                                     borderRadius: 2.4,
                                                 }}
                                             >
-                                                Create
+                                                {loadingCreate && <CircularProgress />}
+                                            {!loadingCreate && "Create"}
                                             </Button>
                                         )}
                                     </Stack>
+                </form>
             </Dialog>
         </>
     )
