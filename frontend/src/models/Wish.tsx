@@ -1,5 +1,5 @@
 export type Wish = {
-id: string,
+id: string | undefined,
 name: string;
 time: string;
 description: string;

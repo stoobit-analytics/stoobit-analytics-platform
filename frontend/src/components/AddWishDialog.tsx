@@ -1,5 +1,5 @@
 import { Box, Button, CircularProgress, Dialog, dividerClasses, FormControl, InputLabel, listClasses, MenuItem, paperClasses, Select, Stack, Typography } from "@mui/material";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import SATextField from "./TextField";
 import { DateField, DatePicker, LocalizationProvider } from "@mui/x-date-pickers";
@@ -10,12 +10,22 @@ import { authenticatedFetch } from "../utils/authentication";
 import { backendURL } from "../utils/defaults";
 import { Wish } from "../models/Wish";
 
-export default function AddWishDialog({ width = 500, open, onClose, onSuccess }: {
+export default function AddWishDialog({ width = 500, open, onClose, onSuccess, currentWish }: {
     width?: number | string;
     open: boolean;
     onClose: () => void;
     onSuccess: () => void;
+    currentWish?: Wish | null; // Optional current wish for editing
 }) {
+
+    useEffect(() => {
+        if (currentWish) {
+            setName(currentWish.name);
+            setDescription(currentWish.description);
+            setStatus(currentWish.status);
+            setDateValue(dayjs(currentWish.time));
+        }
+    }, [currentWish]);
 
     const navigate = useNavigate();
 
@@ -25,40 +35,41 @@ export default function AddWishDialog({ width = 500, open, onClose, onSuccess }:
     const [title, setTitle] = useState("");
     const { projectid } = useParams();
 
-        const [dateValue, setDateValue] = useState<Dayjs | null>(dayjs());
-        const [name, setName] = useState("");
-        const [description, setDescription] = useState("");
-        const [status, setStatus] = useState("");
+    const [dateValue, setDateValue] = useState<Dayjs | null>(dayjs());
+    const [name, setName] = useState("");
+    const [description, setDescription] = useState("");
+    const [status, setStatus] = useState("open");
 
-        const handleCreate = () => {
-            setLoadingCreate(true);
-            var wish: Wish = {
-                name: name,
-                status: status,
-                time: dateValue!!.toISOString(),
-                project_id: projectid,
-                upvotes: 0,
-                description: description,
-                id: "",
-            };
-authenticatedFetch(
-    backendURL + "/newwish",
-    {
-        method: "POST",
-        body: JSON.stringify(wish)
-    }
-).then((res) => {
-    if(!res.ok) {
-setError(true);
-    } else {
-        onSuccess()
-        onClose()
-    }
-    setLoadingCreate(false);
-
-})
+    const handleCreate = (event: React.FormEvent) => {
+        event.preventDefault();
+        setLoadingCreate(true);
+        var wish: Wish = {
+            name: name,
+            status: status,
+            time: dateValue!!.toISOString(),
+            project_id: projectid,
+            upvotes: 0,
+            description: description,
+            id: currentWish!=null ? currentWish.id : "00000000-0000-0000-0000-000000000000" // Use existing ID if editing,
         };
-    
+        authenticatedFetch(
+            backendURL + ((currentWish == null) ? "/newwish" : "/updatewish"),
+            {
+                method: "POST",
+                body: JSON.stringify(wish)
+            }
+        ).then((res) => {
+            if (!res.ok) {
+                setError(true);
+            } else {
+                onSuccess()
+                onClose()
+            }
+            setLoadingCreate(false);
+
+        })
+    };
+
 
 
     return (
@@ -81,25 +92,25 @@ setError(true);
 
                 <form onSubmit={handleCreate}>
                     <Stack padding={3} gap={1}>
-                    <Typography typography={'h5'}>New Wish</Typography>
-                    <hr color="black"></hr>
-                    <SATextField id="nametext" label={"Name"} value={name} onChange={(n) => setName(n.target.value)}/>
-                    <SATextField id="descriptiontext" label={"Description"} value={description} onChange={(n) => setDescription(n.target.value)}/>
-                
-                
-                <FormControl fullWidth>
-                    <InputLabel id="status-select-label">Status</InputLabel>
-                <Select label="Status" labelId="status-select-label" onChange={(v) => setStatus(v.target.value as string)} value={status} displayEmpty>
-                    <MenuItem value="open">Open</MenuItem>
-                    <MenuItem value="finished">Finished</MenuItem>
-                    <MenuItem value="inprogress">In progress</MenuItem>
-                    <MenuItem value="refused">Refused</MenuItem>
-                </Select>
-                </FormControl>
+                        <Typography typography={'h5'}>New Wish</Typography>
+                        <hr color="black"></hr>
+                        <SATextField id="nametext" label={"Name"} value={name} onChange={(n) => setName(n.target.value)} />
+                        <SATextField id="descriptiontext" label={"Description"} value={description} onChange={(n) => setDescription(n.target.value)} />
 
 
-                    <LocalizationProvider dateAdapter={AdapterDayjs}>
-<DatePicker label="Date"
+                        <FormControl fullWidth>
+                            <InputLabel id="status-select-label">Status</InputLabel>
+                            <Select label="Status" id="statusselection" labelId="status-select-label" onChange={(v) => setStatus(v.target.value as string)} value={status}>
+                                <MenuItem value="open">Open</MenuItem>
+                                <MenuItem value="finished">Finished</MenuItem>
+                                <MenuItem value="inprogress">In progress</MenuItem>
+                                <MenuItem value="refused">Refused</MenuItem>
+                            </Select>
+                        </FormControl>
+
+
+                        <LocalizationProvider dateAdapter={AdapterDayjs}>
+                            <DatePicker label="Date"
                                 value={dateValue}
                                 onChange={(v) => setDateValue(v)}
                                 slots={{
@@ -111,7 +122,7 @@ setError(true);
                                             sx: { borderRadius: 2.4 },
                                         },
                                     },
-                                      popper: {
+                                    popper: {
                                         sx: {
                                             [`& .${listClasses.root}`]: {
                                                 padding: '4px',
@@ -131,53 +142,52 @@ setError(true);
                                     },
                                 }}
                             />
-                            </LocalizationProvider>
-                </Stack>
-                                            <Stack padding={3} direction="row" alignItems="center" paddingTop="15px" height="45px">
-                                        <Button
-                                            disabled={loading}
-                                            variant="outlined"
-                                            disableElevation
-                                            onClick={() => {
-                                                onClose();
-                                                setLoading(false);
-                                                setError(false);
-                                                setTitle("");
-                                            }}
-                                            sx={{
-                                                height: 45,
-                                                borderRadius: 2.4,
-                                            }}
-                                        >
-                                            Cancel
-                                            
-                                        </Button>
-                
-                                        <Box flexGrow={1} />
-                
-                                        {loading ? (
-                                            <div style={{ width: 130 }}>
-                                                <CircularProgress sx={{ height: 45 }} />
-                                            </div>
-                                        ) : (
-                                            <Button
-                                                variant={loading ? 'contained' : 'outlined'}
-                                                disableElevation
-                                                disabled={!(name.length > 0 && dateValue != null && status.length > 0)}
-                                                type="submit"
-                                                color={error ? 'error' : 'primary'}
-                                                onClick={handleCreate}
-                                                sx={{
-                                                    height: 45,
-                                                    width: 130,
-                                                    borderRadius: 2.4,
-                                                }}
-                                            >
-                                                {loadingCreate && <CircularProgress />}
-                                            {!loadingCreate && "Create"}
-                                            </Button>
-                                        )}
-                                    </Stack>
+                        </LocalizationProvider>
+                    </Stack>
+                    <Stack padding={3} direction="row" alignItems="center" paddingTop="15px" height="45px">
+                        <Button
+                            disabled={loading}
+                            variant="outlined"
+                            disableElevation
+                            onClick={() => {
+                                onClose();
+                                setLoading(false);
+                                setError(false);
+                                setTitle("");
+                            }}
+                            sx={{
+                                height: 45,
+                                borderRadius: 2.4,
+                            }}
+                        >
+                            Cancel
+
+                        </Button>
+
+                        <Box flexGrow={1} />
+
+                        {loading ? (
+                            <div style={{ width: 130 }}>
+                                <CircularProgress sx={{ height: 45 }} />
+                            </div>
+                        ) : (
+                            <Button
+                                variant={loading ? 'contained' : 'outlined'}
+                                disableElevation
+                                disabled={!(name.length > 0 && dateValue != null && status.length > 0)}
+                                type="submit"
+                                color={error ? 'error' : 'primary'}
+                                sx={{
+                                    height: 45,
+                                    width: 130,
+                                    borderRadius: 2.4,
+                                }}
+                            >
+                                {loadingCreate && <CircularProgress />}
+                                {!loadingCreate && currentWish==null ? "Create" : "Update"}
+                            </Button>
+                        )}
+                    </Stack>
                 </form>
             </Dialog>
         </>
