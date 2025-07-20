@@ -84,6 +84,7 @@ FROM (
     GROUP BY groupKey, bd
   ) counted
   GROUP BY groupKey
+  ORDER BY groupKey
 ) grouped;`, breakDown, secondBreakDown, breakDown)
 	} else {
 		sql += fmt.Sprintf(
@@ -111,6 +112,7 @@ FROM (
     FROM filtered
   	WHERE %v IS NOT NULL
     GROUP BY bd
+	ORDER BY bd
   ) as subquery);`, breakDown)
 	}
 
