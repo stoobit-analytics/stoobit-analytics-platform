@@ -8,7 +8,11 @@ import { backendURL } from "../utils/defaults";
 import AddDashboardSheet from "./DialogAddDashboard";
 
 
-export default function MenuContent() {
+export default function MenuContent({
+  onSelected
+} : {
+  onSelected: () => void
+}) {
     const navigate = useNavigate();
     const { projectid, dashboardid } = useParams();
 
@@ -71,6 +75,7 @@ export default function MenuContent() {
                 <ListItem key={"events"} disablePadding sx={{ display: 'block' }}>
                     <ListItemButton selected={false}
                         onClick={() => {
+                            onSelected();
                             navigate(`/projects/${projectid}/events`);
                         }}
                         sx={listItem}
@@ -82,6 +87,7 @@ export default function MenuContent() {
                 <ListItem key={"wishlist"} disablePadding sx={{ display: 'block' }}>
                     <ListItemButton selected={false}
                         onClick={() => {
+                            onSelected();
                             navigate(`/projects/${projectid}/wishlist`);
                         }}
                         sx={listItem}
@@ -93,6 +99,7 @@ export default function MenuContent() {
                 <ListItem key={"settings"} disablePadding sx={{ display: 'block' }}>
                     <ListItemButton selected={false}
                         onClick={() => {
+                            onSelected();
                             navigate(`/projects/${projectid}/settings`);
                         }}
                         sx={listItem}
@@ -126,6 +133,7 @@ export default function MenuContent() {
                         <ListItemButton
                             selected={item.id === dashboardid}
                             onClick={() => {
+                                onSelected();
                                 navigate(`/projects/${projectid}/${item.id}?title=${item.name}`)
                             }}
                             sx={listItem}

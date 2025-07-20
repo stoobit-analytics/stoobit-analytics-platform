@@ -1,6 +1,6 @@
 import { useNavigate, useParams } from "react-router";
 import Sidebar from "../components/ProjectsSidebar";
-import { Box, Stack } from "@mui/material";
+import { Box, Button, Stack } from "@mui/material";
 import DashboardUndefinedPage from "./DashboardUndefinedPage";
 import { DashboardPage } from "./DashboardPage";
 import { useEffect, useState } from "react";
@@ -8,6 +8,7 @@ import LoadingOverlay from "../components/LoadingOverlay";
 import { UserFields } from "../models/User";
 import { authenticatedFetch } from "../utils/authentication";
 import { backendURL } from "../utils/defaults";
+import { MenuRounded } from "@mui/icons-material";
 
 const ProjectPage: React.FC = () => {
     const { projectid, dashboardid } = useParams();
@@ -18,6 +19,10 @@ const ProjectPage: React.FC = () => {
         name: "",
         email: "",
     });
+    const [open, setOpen] = useState(false);
+
+
+    const displayValue = !open ? 'flex' : 'none';
 
     useEffect(() => {
         setLoading(true);
@@ -47,7 +52,8 @@ const ProjectPage: React.FC = () => {
     return (
         <>
             <Box sx={{ display: 'flex' }}>
-                <Sidebar user={user} />
+
+                <Sidebar user={user} open={open} setOpen={setOpen} />
                 <Box
                     component="main"
                     sx={(_) => ({
@@ -55,6 +61,14 @@ const ProjectPage: React.FC = () => {
                         overflow: 'auto',
                     })}
                 >
+                    <Button
+
+                        variant="text"
+                        onClick={() => setOpen(true)}
+                        sx={{ mt: 2, color: 'white', display: { xs: displayValue, sm: 'none' } }}
+                    >
+                        <MenuRounded fontSize="large" />
+                    </Button>
                     {dashboardid === undefined ? <DashboardUndefinedPage /> : <DashboardPage />}
                 </Box>
             </Box>

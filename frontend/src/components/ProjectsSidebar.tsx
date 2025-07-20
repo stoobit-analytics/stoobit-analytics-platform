@@ -11,25 +11,47 @@ import OptionsMenu from './ProjectsOptionsMenu';
 import theme from '../theme';
 import { useNavigate } from 'react-router';
 import { UserFields } from '../models/User';
+import { IconButton, useMediaQuery } from '@mui/material';
+import { useState } from 'react';
+import { CloseRounded } from '@mui/icons-material';
 
 
 type SidebarProps = {
     user: Record<UserFields, string>;
+    open: boolean;
+    setOpen: (o: boolean) => void;
+    
 };
 
-export default function Sidebar({ user }: SidebarProps) {
+export default function Sidebar({ user, open, setOpen }: SidebarProps) {
     let navigate = useNavigate();
-
+    const isSmallScreen = useMediaQuery(theme.breakpoints.down('sm'));
     return (
+        <>
         <Drawer
-            variant="permanent"
+            variant={!isSmallScreen ? "permanent" : "temporary"}
+            anchor='left'
+            open={open}
+            onToggle={() => setOpen(!open)}
             sx={{
-                display: { xs: 'none', md: 'block' },
                 [`& .${drawerClasses.paper}`]: {
                     backgroundColor: 'background.paper',
                 },
             }}
         >
+            {isSmallScreen &&
+            <Box
+                sx={{
+                  display: 'flex',
+                  justifyContent: 'flex-end',
+                  mt: 1,
+                }}
+              >
+                <IconButton onClick={() => setOpen(false)}>
+                  <CloseRounded />
+                </IconButton>
+              </Box>
+            }
             <Box
                 sx={{
                     display: 'flex',
@@ -48,7 +70,7 @@ export default function Sidebar({ user }: SidebarProps) {
                     flexDirection: 'column',
                 }}
             >
-                <MenuContent />
+                <MenuContent onSelected={() => setOpen(false)} />
             </Box>
             <Stack
                 direction="row"
@@ -61,7 +83,10 @@ export default function Sidebar({ user }: SidebarProps) {
                 }}
             >
                 <Avatar
-                    onClick={() => navigate("/profile")}
+                    onClick={() => {
+                        navigate("/profile");
+                    setOpen(false);
+                }}
                     sizes="small"
                     alt={user.name}
                     src="/static/images/avatar/7.jpg"
@@ -78,6 +103,7 @@ export default function Sidebar({ user }: SidebarProps) {
                 <OptionsMenu />
             </Stack>
         </Drawer>
+        </>
     );
 }
 
