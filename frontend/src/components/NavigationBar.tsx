@@ -8,8 +8,10 @@ import { useEffect, useState } from 'react';
 import { authenticatedFetch } from '../utils/authentication';
 import { useNavigate } from 'react-router';
 import { backendURL } from '../utils/defaults';
-import { Avatar, Typography } from '@mui/material';
+import { Avatar, Drawer, IconButton, Stack, Typography } from '@mui/material';
 import theme from '../theme';
+import MenuRoundedIcon from '@mui/icons-material/MenuRounded';
+import { CloseRounded } from '@mui/icons-material';
 
 const StyledToolbar = styled(Toolbar)(({ theme }) => ({
   display: 'flex',
@@ -30,6 +32,11 @@ type UserFields = "name" | "email";
 export default function NavigationBar() {
   const navigate = useNavigate();
   const [name, setName] = useState("");
+  const [open, setOpen] = useState(false);
+
+  const handleDrawerToggle = () => {
+    setOpen(!open);
+  };
 
   useEffect(() => {
     setName(localStorage.getItem('name') || "");
@@ -86,7 +93,7 @@ export default function NavigationBar() {
             />
           </Button>
 
-          <Box sx={{ flexGrow: 1, display: 'flex', alignItems: 'center' }}>
+          <Box sx={{ flexGrow: 1, display: { sm: 'flex', xs: 'none' }, alignItems: 'center' }}>
             <Button
               onClick={() => {
                 navigate('/projects');
@@ -179,6 +186,87 @@ export default function NavigationBar() {
                 </Button>
               </>
             )}
+            <Button
+              variant="text"
+              onClick={() => handleDrawerToggle()}
+              sx={{ color: 'white', display: { xs: 'flex', sm: 'none' } }}
+            >
+              <MenuRoundedIcon />
+            </Button>
+            <Drawer
+              anchor='right'
+              sx={
+                {
+                  display: {
+                    xs: 'inherit',
+                    sm: 'none'
+                  },
+                  '& .MuiDrawer-paper': {
+                    height: '100%',
+                    width: '100%',
+                  },
+                }
+              }
+              open={open}
+              onToggle={() => handleDrawerToggle}
+            >
+              <Box
+                sx={{
+                  display: 'flex',
+                  justifyContent: 'flex-end',
+                  p: 2,
+                }}
+              >
+                <IconButton onClick={handleDrawerToggle}>
+                  <CloseRounded />
+                </IconButton>
+              </Box>
+              <Stack>
+                <Button
+                  onClick={() => {
+                    navigate('/projects');
+                  }}
+                  variant="text"
+                  size="large"
+                  disableRipple
+                  disableFocusRipple
+                  sx={{
+                    color: 'black',
+                    '&:hover': {
+                      backgroundColor: 'transparent',
+                      textDecoration: 'none',
+                    },
+                    '&:focus': {
+                      outline: 'none',
+                    },
+                  }}
+                >
+                  Projects
+                </Button>
+
+                <Button
+                  onClick={() => {
+                    navigate('/documentation');
+                  }}
+                  variant="text"
+                  size="large"
+                  disableRipple
+                  disableFocusRipple
+                  sx={{
+                    color: 'black',
+                    '&:hover': {
+                      backgroundColor: 'transparent',
+                      textDecoration: 'none',
+                    },
+                    '&:focus': {
+                      outline: 'none',
+                    },
+                  }}
+                >
+                  Documentation
+                </Button>
+              </Stack>
+            </Drawer>
           </Box>
         </StyledToolbar>
       </Container>
