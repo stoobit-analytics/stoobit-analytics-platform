@@ -26,13 +26,12 @@ func barChartData(db *sql.DB, w http.ResponseWriter, r *http.Request, user strin
 	widget, projectID := getWidgetData(w, r)
 
 	query, args := buildChartDataQuery(widget, projectID)
-	fmt.Println(query)
-	fmt.Println(args)
 
 	var res BarChartRes
-	err := db.QueryRow(query, args...).Scan(&res.Res)
-	fmt.Print(err)
+	db.QueryRow(query, args...).Scan(&res.Res)
+
 	fmt.Println(res)
+
 	w.Write([]byte(res.Res))
 }
 
@@ -57,11 +56,11 @@ func buildChartDataQuery(w Widget, project_id string) (string, []any) {
 	if len(argSecondBreakdown) > 0 {
 		sql += fmt.Sprintf(
 			`SELECT jsonb_agg(
-       jsonb_build_object(
-         'key', groupKey,
-         'values', values
-       )
-     ) AS result
+     jsonb_build_object(
+       'key', groupKey,
+       'values', values
+     )
+   ) AS result
 FROM (
   SELECT
     groupKey,
@@ -78,13 +77,14 @@ FROM (
 
 		sql += fmt.Sprintf(
 			`%v AS bd,
-      COUNT(*) AS event_count
-    FROM filtered
-    WHERE %v IS NOT NULL AND %v IS NOT NULL
-    GROUP BY groupKey, bd
-  ) counted
-  GROUP BY groupKey
-  ORDER BY groupKey
+    COUNT(*) AS event_count
+  FROM filtered
+  WHERE %v IS NOT NULL AND %v IS NOT NULL
+  GROUP BY groupKey, bd
+  ORDER BY groupKey, bd
+) counted
+GROUP BY groupKey
+ORDER BY groupKey
 ) grouped;`, breakDown, secondBreakDown, breakDown)
 	} else {
 		sql += fmt.Sprintf(

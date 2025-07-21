@@ -95,6 +95,11 @@ export default function MapChart({ widget, events }: { widget: Widget, events: E
                         map.addAnnotation(annotation);
                     });
 
+                    if (events.length > 0) {
+                        const firstEvent = events[0];
+                        const centerCoordinate = new mapkit.Coordinate(firstEvent.defaultProps.lat, firstEvent.defaultProps.lon);
+                        map.setCenterAnimated(centerCoordinate);
+                    }
 
                     setMapLoaded(true);
                 }
