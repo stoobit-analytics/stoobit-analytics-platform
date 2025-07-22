@@ -9,9 +9,9 @@ import AddDashboardSheet from "./DialogAddDashboard";
 
 
 export default function MenuContent({
-  onSelected
-} : {
-  onSelected: () => void
+    onSelected
+}: {
+    onSelected: () => void
 }) {
     const navigate = useNavigate();
     const { projectid, dashboardid } = useParams();
@@ -36,9 +36,9 @@ export default function MenuContent({
                 setDashboards(data);
             })
     }
-    function handleDelete() {
+    function handleDelete(id: string) {
         setDeleteLoading(true);
-        authenticatedFetch(backendURL + `/deletedashboard?` + `dashboard_id=${dashboardid}`,
+        authenticatedFetch(backendURL + `/deletedashboard?` + `dashboard_id=${id}`,
             {
                 method: "DELETE"
             }
@@ -48,8 +48,14 @@ export default function MenuContent({
                     navigate(`/signin`);
                     throw new Error("unauthorized");
                 }
+
+                if (id === dashboardid) {
+                    navigate(`/projects/${projectid}`);
+                } else {
+                    navigate(`/projects/${projectid}/${dashboardid}`);
+                }
+
                 fetchDashboards();
-                navigate(`/projects/${projectid}`);
                 setDeleteLoading(false);
             });
     }
@@ -84,7 +90,7 @@ export default function MenuContent({
                         <ListItemText primary={"Events"} />
                     </ListItemButton>
                 </ListItem>
-                <ListItem key={"wishlist"} disablePadding sx={{ display: 'block' }}>
+               {/*  <ListItem key={"wishlist"} disablePadding sx={{ display: 'block' }}>
                     <ListItemButton selected={false}
                         onClick={() => {
                             onSelected();
@@ -95,7 +101,7 @@ export default function MenuContent({
                         <ListItemIcon>{<StarBorderRounded />}</ListItemIcon>
                         <ListItemText primary={"Wishlist"} />
                     </ListItemButton>
-                </ListItem>
+                </ListItem> */}
                 <ListItem key={"settings"} disablePadding sx={{ display: 'block' }}>
                     <ListItemButton selected={false}
                         onClick={() => {
@@ -161,7 +167,7 @@ export default function MenuContent({
                                     <IconButton
                                         onClick={(e) => {
                                             e.preventDefault();
-                                            handleDelete();
+                                            handleDelete(item.id);
                                         }}
                                         sx={{ padding: 0.5 }}>
                                         <DeleteRounded fontSize='small' />
