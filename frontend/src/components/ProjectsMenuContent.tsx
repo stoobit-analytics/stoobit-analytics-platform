@@ -90,7 +90,7 @@ export default function MenuContent({
                         <ListItemText primary={"Events"} />
                     </ListItemButton>
                 </ListItem>
-                <ListItem key={"wishlist"} disablePadding sx={{ display: 'block' }}>
+               {/*  <ListItem key={"wishlist"} disablePadding sx={{ display: 'block' }}>
                     <ListItemButton selected={false}
                         onClick={() => {
                             onSelected();
@@ -101,7 +101,7 @@ export default function MenuContent({
                         <ListItemIcon>{<StarBorderRounded />}</ListItemIcon>
                         <ListItemText primary={"Wishlist"} />
                     </ListItemButton>
-                </ListItem>
+                </ListItem> */}
                 <ListItem key={"settings"} disablePadding sx={{ display: 'block' }}>
                     <ListItemButton selected={false}
                         onClick={() => {
