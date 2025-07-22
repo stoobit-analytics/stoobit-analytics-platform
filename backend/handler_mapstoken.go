@@ -14,7 +14,7 @@ func mapstoken(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) 
 		})
 	} else {
 		json.NewEncoder(w).Encode(map[string]string{
-			"token": "eyJraWQiOiI4ODNLUDhEVlVaIiwidHlwIjoiSldUIiwiYWxnIjoiRVMyNTYifQ.eyJpc3MiOiJYOFpETU05VjRVIiwiaWF0IjoxNzUxMzg5NDY0LCJleHAiOjE3NTIwNDQzOTl9.bBShG6tZNbx1pSqa-HCgBpOoOoA3-I-RP7YUcYWvHzZcQYmRLx3bE-_TZBP7JCSA0IHKGuBlkEDJL-3bbwcVGw",
+			"token": "eyJraWQiOiJSRjNUMzc0VFgzIiwidHlwIjoiSldUIiwiYWxnIjoiRVMyNTYifQ.eyJpc3MiOiJYOFpETU05VjRVIiwiaWF0IjoxNzUzMTk4OTE3LCJleHAiOjE3NTM4NTg3OTl9.bdxqxojui2qf5l4C3V6TNCN1A81iZ4CTlMSEWEibZrBxzX160DZejmgvreh_OmlEsdDerOG7Aeqrta0Nm27Ebw",
 		})
 	}
 }
