@@ -49,7 +49,7 @@ export default function MenuContent({
                     throw new Error("unauthorized");
                 }
 
-                if (id === dashboardid) {
+                if (id === dashboardid || dashboardid === undefined) {
                     navigate(`/projects/${projectid}`);
                 } else {
                     navigate(`/projects/${projectid}/${dashboardid}`);
