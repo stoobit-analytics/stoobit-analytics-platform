@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Box, Typography, Dialog, Button, Stack } from '@mui/material';
+import { Box, Typography, Dialog, Button, Stack, Autocomplete, TextField } from '@mui/material';
 import SATextField from '../../components/TextField';
 import { Tag, Widget } from '../../models/Widget';
 
@@ -27,6 +27,7 @@ export default function AddWidgetFilterValuesPicker({
     ...rest
 }: CenterSheetProps) {
     const [values, setValues] = useState("");
+    const options = ["Apfel", "Banane", "Kirsche", "Orange", "Pfirsich"];
 
     useEffect(() => {
         if (open) {
@@ -111,22 +112,37 @@ export default function AddWidgetFilterValuesPicker({
 
                     </Stack>
 
-                    <SATextField
-                        helperText={"Enter each value separated by a comma."}
-                        variant="filled"
-                        label="Values"
-                        value={values}
-                        onChange={(e) => {
-                            setValues(e.target.value)
-                            const tags = e.target.value
-                                .split(',')
-                                .map(s => s.trim())
-                                .filter(s => s.length > 0);
-
+                    <Autocomplete
+                        multiple
+                        freeSolo
+                        options={options}
+                        value={filter.values}
+                        onChange={(_, values) => {
                             setFilter(prev => ({
-                                ...prev, values: tags,
+                                ...prev, values: values,
                             }));
                         }}
+                        slotProps={{
+                            paper: {
+                                sx: {
+                                    boxShadow: '0 2px 6px rgba(0, 0, 0, 0.1)',
+                                    borderRadius: 2,
+                                    mt: 0.5,
+                                },
+                            },
+                        }}
+                        renderInput={(params) => (
+                            <TextField
+                                {...params}
+                                helperText={"Press Enter after each value."}
+                                label="Values"
+                                sx={{
+                                    "& .MuiOutlinedInput-root": {
+                                        borderRadius: 2.4
+                                    }
+                                }}
+                            />
+                        )}
                     />
 
                     <Box flexGrow={1} />
