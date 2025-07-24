@@ -3,6 +3,7 @@ package main
 import (
 	"database/sql"
 	"encoding/json"
+	"fmt"
 	"net/http"
 
 	"slices"
@@ -61,7 +62,11 @@ func keys(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
 
 func values(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
 	vars := mux.Vars(r)
+
 	id := vars["id"]
+	key := vars["key"]
+
+	fmt.Println(key)
 
 	query := `
     SELECT name, defaultprops, customprops

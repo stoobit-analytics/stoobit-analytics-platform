@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react';
 import { Box, Typography, Dialog, Button, Stack, Autocomplete, TextField } from '@mui/material';
 import SATextField from '../../components/TextField';
 import { Tag, Widget } from '../../models/Widget';
+import { authenticatedFetch } from '../../utils/authentication';
+import { backendURL } from '../../utils/defaults';
+import { useNavigate, useParams } from 'react-router';
 
 interface CenterSheetProps {
     open: boolean;
@@ -26,18 +29,26 @@ export default function AddWidgetFilterValuesPicker({
     setFilter,
     ...rest
 }: CenterSheetProps) {
-    const [values, setValues] = useState("");
-    const options = ["Apfel", "Banane", "Kirsche", "Orange", "Pfirsich"];
+    const navigate = useNavigate();
+    const { projectid } = useParams();
+
+    const [values, setValues] = useState<string[]>([]);
 
     useEffect(() => {
-        if (open) {
-            if (defaultFilter) {
-                setValues(defaultFilter.values.join(", "));
-            } else {
-                setValues("");
-            }
-        }
-    }, [defaultFilter, open])
+        authenticatedFetch(backendURL + `/metrics/values/${projectid}/${filter.key}`, {
+            method: "POST",
+        })
+            .then(json => {
+                if (json.status === 401) navigate("/signin");
+                return json.json();
+            })
+            .then((result) => {
+                setValues([result]);
+            })
+            .catch(() => {
+                onClose();
+            });
+    }, [open])
 
     function removeType(value: string) {
         if (filter.key.startsWith("default")) {
@@ -115,7 +126,7 @@ export default function AddWidgetFilterValuesPicker({
                     <Autocomplete
                         multiple
                         freeSolo
-                        options={options}
+                        options={values}
                         value={filter.values}
                         onChange={(_, values) => {
                             setFilter(prev => ({
