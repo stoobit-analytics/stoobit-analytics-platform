@@ -43,7 +43,8 @@ export default function AddWidgetFilterValuesPicker({
                 return json.json();
             })
             .then((result) => {
-                setValues([result]);
+                const sorted = [...result].sort();
+                setValues(sorted);
             })
             .catch(() => {
                 onClose();
