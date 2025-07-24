@@ -35,6 +35,8 @@ export default function AddWidgetFilterValuesPicker({
     const [values, setValues] = useState<string[]>([]);
 
     useEffect(() => {
+        setValues([]);
+
         authenticatedFetch(backendURL + `/metrics/values/${projectid}/${filter.key}`, {
             method: "POST",
         })
@@ -43,8 +45,10 @@ export default function AddWidgetFilterValuesPicker({
                 return json.json();
             })
             .then((result) => {
-                const sorted = [...result].sort();
-                setValues(sorted);
+                if (Array.isArray(result)) {
+                    const sorted = [...result].sort();
+                    setValues(sorted);
+                }
             })
             .catch(() => {
                 onClose();
@@ -81,7 +85,9 @@ export default function AddWidgetFilterValuesPicker({
     return (
         <Dialog
             open={open}
-            onClose={onClose}
+            onClose={() => {
+                onClose();
+            }}
             sx={{
                 '& .MuiPaper-root': {
                     display: 'flex',

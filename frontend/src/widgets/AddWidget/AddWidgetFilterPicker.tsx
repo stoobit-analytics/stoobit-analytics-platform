@@ -91,7 +91,7 @@ export default function AddWidgetFilterPicker({
         } else if (value.startsWith("custom")) {
             return "custom";
         } else {
-            return "";
+            return "event";
         }
     }
 }
