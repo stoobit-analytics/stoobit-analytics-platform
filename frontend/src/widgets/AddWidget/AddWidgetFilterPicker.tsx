@@ -86,9 +86,9 @@ export default function AddWidgetFilterPicker({
     );
 
     function removeDetail(value: string) {
-        if (filter.key.startsWith("default")) {
+        if (value.startsWith("default")) {
             return "default";
-        } else if (filter.key.startsWith("custom")) {
+        } else if (value.startsWith("custom")) {
             return "custom";
         } else {
             return "";
