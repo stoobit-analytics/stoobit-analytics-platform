@@ -74,6 +74,8 @@ export default function AddWidgetFilterPicker({
                 onBack={() => {
                     setShowValuesPicker(false);
                     setShowKeyPicker(true);
+
+                    setFilter({ ...filter, key: removeDetail(filter.key) });
                 }}
                 setFilter={setFilter}
                 filter={filter}
@@ -82,4 +84,14 @@ export default function AddWidgetFilterPicker({
             />
         </div>
     );
+
+    function removeDetail(value: string) {
+        if (filter.key.startsWith("default")) {
+            return "default";
+        } else if (filter.key.startsWith("custom")) {
+            return "custom";
+        } else {
+            return "";
+        }
+    }
 }

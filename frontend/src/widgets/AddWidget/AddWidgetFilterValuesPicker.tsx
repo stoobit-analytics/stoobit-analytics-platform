@@ -105,7 +105,7 @@ export default function AddWidgetFilterValuesPicker({
                         paddingTop={0.4}
                         align="left"
                     >
-                        Filter by {removeType(filter.key)}
+                        Filter by {filter.key === "name" ? "Events" : removeType(filter.key)}
                     </Typography>
 
                     <Stack direction="row" alignItems="center" spacing={2}>
@@ -199,16 +199,3 @@ export default function AddWidgetFilterValuesPicker({
 
     );
 }
-
-const listItem = {
-    my: 0.5,
-    paddingY: 0.8,
-    borderRadius: 2,
-    '&.Mui-selected': {
-        borderRadius: 2,
-    },
-    '& .MuiListItemIcon-root': {
-        minWidth: 32,
-        mr: 1,
-    },
-};
