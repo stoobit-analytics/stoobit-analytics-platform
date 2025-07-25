@@ -70,7 +70,7 @@ func main() {
 	router.HandleFunc("/{id}/newWidget", withAuthenticatedCORS(addWidget, database))
 
 	router.HandleFunc("/metrics/keys/{id}", withAuthenticatedCORS(keys, database))
-	router.HandleFunc("/metrics/values/{id}", withAuthenticatedCORS(values, database))
+	router.HandleFunc("/metrics/values/{id}/{key}", withAuthenticatedCORS(values, database))
 
 	router.HandleFunc("/widgets/data/map", withAuthenticatedCORS(mapWidget, database))
 	router.HandleFunc("/widgets/data/piechart", withAuthenticatedCORS(piechartData, database))

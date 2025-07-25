@@ -3,6 +3,7 @@ package main
 import (
 	"database/sql"
 	"encoding/json"
+	"fmt"
 	"net/http"
 
 	"slices"
@@ -61,7 +62,9 @@ func keys(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
 
 func values(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
 	vars := mux.Vars(r)
+
 	id := vars["id"]
+	key := vars["key"]
 
 	query := `
     SELECT name, defaultprops, customprops
@@ -128,7 +131,14 @@ func values(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(result)
+
+	fmt.Println(key)
+
+	if key == "name" {
+		json.NewEncoder(w).Encode(result["events"])
+	} else {
+		json.NewEncoder(w).Encode(result[key])
+	}
 }
 
 func contains(slice []any, val any) bool {

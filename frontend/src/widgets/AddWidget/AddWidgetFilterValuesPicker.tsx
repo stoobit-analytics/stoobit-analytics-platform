@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Box, Typography, Dialog, Button, Stack } from '@mui/material';
+import { Box, Typography, Dialog, Button, Stack, Autocomplete, TextField } from '@mui/material';
 import SATextField from '../../components/TextField';
 import { Tag, Widget } from '../../models/Widget';
+import { authenticatedFetch } from '../../utils/authentication';
+import { backendURL } from '../../utils/defaults';
+import { useNavigate, useParams } from 'react-router';
 
 interface CenterSheetProps {
     open: boolean;
@@ -26,17 +29,31 @@ export default function AddWidgetFilterValuesPicker({
     setFilter,
     ...rest
 }: CenterSheetProps) {
-    const [values, setValues] = useState("");
+    const navigate = useNavigate();
+    const { projectid } = useParams();
+
+    const [values, setValues] = useState<string[]>([]);
 
     useEffect(() => {
-        if (open) {
-            if (defaultFilter) {
-                setValues(defaultFilter.values.join(", "));
-            } else {
-                setValues("");
-            }
-        }
-    }, [defaultFilter, open])
+        setValues([]);
+
+        authenticatedFetch(backendURL + `/metrics/values/${projectid}/${filter.key}`, {
+            method: "POST",
+        })
+            .then(json => {
+                if (json.status === 401) navigate("/signin");
+                return json.json();
+            })
+            .then((result) => {
+                if (Array.isArray(result)) {
+                    const sorted = [...result].sort();
+                    setValues(sorted);
+                }
+            })
+            .catch(() => {
+                onClose();
+            });
+    }, [open])
 
     function removeType(value: string) {
         if (filter.key.startsWith("default")) {
@@ -68,7 +85,9 @@ export default function AddWidgetFilterValuesPicker({
     return (
         <Dialog
             open={open}
-            onClose={onClose}
+            onClose={() => {
+                onClose();
+            }}
             sx={{
                 '& .MuiPaper-root': {
                     display: 'flex',
@@ -104,29 +123,44 @@ export default function AddWidgetFilterValuesPicker({
                         paddingTop={0.4}
                         align="left"
                     >
-                        Filter by {removeType(filter.key)}
+                        Filter by {filter.key === "name" ? "Events" : removeType(filter.key)}
                     </Typography>
 
                     <Stack direction="row" alignItems="center" spacing={2}>
 
                     </Stack>
 
-                    <SATextField
-                        helperText={"Enter each value separated by a comma."}
-                        variant="filled"
-                        label="Values"
-                        value={values}
-                        onChange={(e) => {
-                            setValues(e.target.value)
-                            const tags = e.target.value
-                                .split(',')
-                                .map(s => s.trim())
-                                .filter(s => s.length > 0);
-
+                    <Autocomplete
+                        multiple
+                        freeSolo
+                        options={values}
+                        value={filter.values}
+                        onChange={(_, values) => {
                             setFilter(prev => ({
-                                ...prev, values: tags,
+                                ...prev, values: values,
                             }));
                         }}
+                        slotProps={{
+                            paper: {
+                                sx: {
+                                    boxShadow: '0 2px 6px rgba(0, 0, 0, 0.1)',
+                                    borderRadius: 2,
+                                    mt: 0.5,
+                                },
+                            },
+                        }}
+                        renderInput={(params) => (
+                            <TextField
+                                {...params}
+                                helperText={"Press Enter after each value."}
+                                label="Values"
+                                sx={{
+                                    "& .MuiOutlinedInput-root": {
+                                        borderRadius: 2.4
+                                    }
+                                }}
+                            />
+                        )}
                     />
 
                     <Box flexGrow={1} />
@@ -146,6 +180,9 @@ export default function AddWidgetFilterValuesPicker({
                                     onClose();
                                 } else {
                                     onBack();
+                                    setFilter(prev => ({
+                                        ...prev, values: [],
+                                    }));
                                 }
                             }}
                             sx={{
@@ -183,16 +220,3 @@ export default function AddWidgetFilterValuesPicker({
 
     );
 }
-
-const listItem = {
-    my: 0.5,
-    paddingY: 0.8,
-    borderRadius: 2,
-    '&.Mui-selected': {
-        borderRadius: 2,
-    },
-    '& .MuiListItemIcon-root': {
-        minWidth: 32,
-        mr: 1,
-    },
-};
