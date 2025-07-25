@@ -180,6 +180,9 @@ export default function AddWidgetFilterValuesPicker({
                                     onClose();
                                 } else {
                                     onBack();
+                                    setFilter(prev => ({
+                                        ...prev, values: [],
+                                    }));
                                 }
                             }}
                             sx={{

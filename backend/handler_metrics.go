@@ -3,6 +3,7 @@ package main
 import (
 	"database/sql"
 	"encoding/json"
+	"fmt"
 	"net/http"
 
 	"slices"
@@ -130,7 +131,14 @@ func values(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(result[key])
+
+	fmt.Println(key)
+
+	if key == "name" {
+		json.NewEncoder(w).Encode(result["events"])
+	} else {
+		json.NewEncoder(w).Encode(result[key])
+	}
 }
 
 func contains(slice []any, val any) bool {
