@@ -98,13 +98,12 @@ export const LineChartContainer: React.FC<WidgetContainerProps> = ({ widget, hei
                 <Typography>No Data to Display</Typography>
             ) : (
                 <LineChart
-                    margin={{ left: 0, right: 30, top: 5, bottom: 0 }}
+                    margin={{ left: 0, right: 30, top: 10, bottom: 0 }}
                     sx={{ height }}
                     xAxis={[
                         {
                             data: labels,
-                            scaleType: "point",
-                            disableTicks: true
+                            scaleType: "band"
                         }
                     ]}
                     yAxis={[
@@ -179,7 +178,6 @@ function generateSeries(
             data: dates.map(date => pointMap.get(date) ?? 0),
             label,
             curve: 'linear',
-            showMark: false,
             strictStepCurve: false,
             area: chartType === "stackedline",
             stack: chartType === "stackedline" ? "total" : undefined,
