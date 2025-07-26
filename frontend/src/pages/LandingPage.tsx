@@ -1,26 +1,25 @@
-import { Box, Typography } from "@mui/material";
+import { Box } from "@mui/material";
 import NavigationBar from "../components/NavigationBar";
 
-import BlurText from "../components/BlurText";
 import { useEffect } from "react";
-import checkIfSignedIn from "../utils/authentication";
+import { authenticatedFetch } from "../utils/authentication";
 import { useNavigate } from "react-router";
+import { backendURL } from "../utils/defaults";
 
 const LandingPage: React.FC = () => {
   let navigate = useNavigate();
-  const handleAnimationComplete = () => {
-    console.log('Animation completed!');
-  };
 
   useEffect(() => {
-    if (checkIfSignedIn()) {
-      navigate("/projects");
-    }
+    authenticatedFetch(backendURL + '/verify-token')
+      .then((res) => {
+        if (res.ok) {
+          navigate("/projects");
+        }
+      })
   }, []);
 
   return (
     <Box sx={{ height: "100vh", display: "flex", flexDirection: "column", p: 3, position: "relative" }}>
-
       <NavigationBar />
       <Box
         sx={{
@@ -35,19 +34,7 @@ const LandingPage: React.FC = () => {
           zIndex: 1,
         }}
       >
-        <BlurText
-          text="Build better apps with data."
-          delay={150}
-          animateBy="words"
-          direction="top"
-          onAnimationComplete={handleAnimationComplete}
-          style={{
-            fontSize: '80px',
-            fontWeight: 800,
-            fontFamily: `'Plus Jakarta Sans', sans-serif`,
-            lineHeight: 1.2,
-          }}
-        />
+
 
       </Box>
     </Box>
