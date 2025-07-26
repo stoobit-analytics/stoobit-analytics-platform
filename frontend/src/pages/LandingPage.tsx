@@ -1,10 +1,11 @@
-import { Box } from "@mui/material";
+import { Stack, Typography } from "@mui/material";
 import NavigationBar from "../components/NavigationBar";
 
 import { useEffect } from "react";
 import { authenticatedFetch } from "../utils/authentication";
 import { useNavigate } from "react-router";
 import { backendURL } from "../utils/defaults";
+import BlurText from "../components/BlurText";
 
 const LandingPage: React.FC = () => {
   let navigate = useNavigate();
@@ -19,25 +20,32 @@ const LandingPage: React.FC = () => {
   }, []);
 
   return (
-    <Box sx={{ height: "100vh", display: "flex", flexDirection: "column", p: 3, position: "relative" }}>
+    <div>
       <NavigationBar />
-      <Box
-        sx={{
-          flex: 1,
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "center",
-          alignItems: "center",
-          textAlign: "center",
-          p: 1,
-          position: "relative", // Ensure content stays above background
-          zIndex: 1,
-        }}
-      >
 
-
-      </Box>
-    </Box>
+      <Stack direction="column" alignItems="center" paddingTop={6}>
+        <BlurText
+          text="stoobit analytics"
+          delay={20}
+          animateBy="words"
+          direction="top"
+          style={{
+            fontSize: '65px',
+            fontWeight: 800,
+            fontFamily: `'Plus Jakarta Sans', sans-serif`,
+            lineHeight: 1.2,
+            marginBottom: 5
+          }}
+        />
+        <Typography
+          variant="subtitle1"
+          color="grey"
+          fontSize={18}
+        >
+          See what matters. Ship what works.
+        </Typography>
+      </Stack>
+    </div>
   );
 };
 
