@@ -1,16 +1,17 @@
 // @ts-ignore if needed
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 
-import { Box, Stack, Typography } from "@mui/material";
+import { Box, Button, Stack, Typography } from "@mui/material";
 import NavigationBar from "../components/NavigationBar";
 
-import { useEffect } from "react";
+import { ReactNode, useEffect } from "react";
 import { authenticatedFetch } from "../utils/authentication";
 import { useNavigate } from "react-router";
 import { backendURL } from "../utils/defaults";
 import BlurText from "../components/BlurText";
-import { BarChart } from '@mui/x-charts/BarChart';
 import { LineChart } from '@mui/x-charts/LineChart';
+import { BarChartRounded, MoreHorizRounded, PieChartRounded, PublicRounded, TimelineRounded } from '@mui/icons-material';
+import theme from '../theme';
 
 const LandingPage: React.FC = () => {
   let navigate = useNavigate();
@@ -118,7 +119,7 @@ struct ContentView: View {
     <div>
       <NavigationBar />
 
-      <Stack direction="column" alignItems="center" paddingTop={7}>
+      <Stack direction="column" alignItems="center" paddingTop={7} paddingBottom={6}>
         <BlurText
           text="stoobit analytics"
           delay={20}
@@ -140,23 +141,116 @@ struct ContentView: View {
           See what matters. Ship what works.
         </Typography>
 
-        <Stack width="100%" padding={6} spacing={5}>
+        <Stack width="100%" padding={6} paddingTop={9} spacing={10}>
           <Stack
             direction={"row"}
-            spacing={1.7}
+            spacing={5}
             height={440}
             width={"100%"}
           >
             <Stack
               direction="column"
               height={440}
+              spacing={3.7}
               style={{
                 overflow: 'hidden',
                 width: "100%",
                 padding: 0
               }}
             >
+              <Typography
+                style={{
+                  fontSize: '35px',
+                  fontWeight: 700,
+                  fontFamily: `'Plus Jakarta Sans', sans-serif`,
+                  lineHeight: 1.2,
+                  marginBottom: 5
+                }}>
+                Real-Time Insights
+              </Typography>
 
+              <Box
+                sx={{
+                  display: 'flex',
+                  flexDirection: {
+                    xs: 'column',
+                    sm: 'column',
+                    md: 'row',
+                  },
+                  gap: 2,
+                }}
+              >
+                <ChartBox title={
+                  <>
+                    Line<br />
+                    Charts
+                  </>
+                } image={
+                  <TimelineRounded style={{
+                    fontSize: 30,
+                    color: theme.palette.primary.main
+                  }} />
+                } />
+                <ChartBox title={
+                  <>
+                    Bar<br />
+                    Charts
+                  </>
+                } image={
+                  <BarChartRounded style={{
+                    fontSize: 30,
+                    color: theme.palette.primary.main
+                  }} />
+                } />
+                <ChartBox title={
+                  <>
+                    Pie<br />
+                    Charts
+                  </>
+                } image={
+                  <PieChartRounded style={{
+                    fontSize: 30,
+                    color: theme.palette.primary.main
+                  }} />
+                } />
+                <ChartBox title={
+                  <>
+                    Interactive<br />
+                    Maps
+                  </>
+                } image={
+                  <PublicRounded style={{
+                    fontSize: 30,
+                    color: theme.palette.primary.main
+                  }} />
+                } />
+                <ChartBox title={
+                  <>
+                    ...and<br />
+                    more.
+                  </>
+                } image={
+                  <MoreHorizRounded style={{
+                    fontSize: 30,
+                    color: theme.palette.primary.main
+                  }} />
+                } />
+              </Box>
+
+              <Typography
+                style={{
+                  fontSize: '18px',
+                  lineHeight: 2,
+                  whiteSpace: 'pre-line'
+                }}
+              >
+                {
+                  `Track usage, behavior, and conversion events the moment they happen — with charts that are fast, flexible, and built to scale.
+                  From line and bar charts to interactive maps, stoobit analytics gives you the full toolkit to visualize what matters — instantly.
+
+                  No setup delay. No analytics lag. Just live data, beautifully visualized.`
+                }
+              </Typography>
             </Stack>
 
             <Box
@@ -183,7 +277,7 @@ struct ContentView: View {
 
           <Stack
             direction={"row"}
-            spacing={1.7}
+            spacing={5}
             height={440}
             width={"100%"}
           >
@@ -203,7 +297,7 @@ struct ContentView: View {
                 height="100%"
                 showLineNumbers
                 customStyle={{
-                  backgroundColor: '#fafafa',
+                  backgroundColor: '#f2f2f739',
                   overflow: 'hidden',
                   margin: 0,
                 }}
@@ -215,19 +309,122 @@ struct ContentView: View {
             <Stack
               direction="column"
               height={440}
+              spacing={3.7}
               style={{
                 overflow: 'hidden',
                 width: "100%",
                 padding: 0
               }}
             >
+              <Typography
+                style={{
+                  fontSize: '35px',
+                  fontWeight: 700,
+                  fontFamily: `'Plus Jakarta Sans', sans-serif`,
+                  lineHeight: 1.2,
+                  marginBottom: 5
+                }}>
+                Easy Integration
+              </Typography>
 
+              <Box
+                sx={{
+                  display: 'flex',
+                  flexDirection: {
+                    xs: 'column',
+                    sm: 'column',
+                    md: 'row',
+                  },
+                  gap: 2,
+                }}
+              >
+                <LanguageBox title="Swift" image="swift.svg" />
+                <LanguageBox title="Kotlin" image="kotlin.svg" />
+                <LanguageBox title="React Native" image="react.svg" />
+              </Box>
+
+              <Typography
+                style={{
+                  fontSize: '18px',
+                  lineHeight: 2,
+                  whiteSpace: 'pre-line'
+                }}
+              >
+                {
+                  `Integrate in seconds with just a few lines of code.
+                Whether you're building in Swift, Kotlin, or React Native — stoobit analytics gets out of your way and lets you focus on building features, not setting up infrastructure.
+                No boilerplate, no config hell — just clean APIs, real-time tracking, and insights that work out of the box.`
+                }
+              </Typography>
             </Stack>
           </Stack>
         </Stack>
+
+        <Button
+          variant="outlined"
+          style={{ fontSize: "15px" }}
+          onClick={() => {
+            navigate('/register');
+          }}
+          sx={{
+            height: 55,
+            borderRadius: 2.4,
+            paddingX: 5
+          }}
+        >
+          Get Started
+        </Button>
       </Stack>
     </div>
   );
 };
+
+const LanguageBox = ({ title, image }: { title: string; image: string }) => (
+  <Box
+    style={{ width: 200 }}
+    sx={{
+      borderRadius: 2.4,
+      height: 120,
+      px: 3,
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 1.5,
+      borderColor: 'secondary',
+      backgroundColor: '#f2f2f7a1',
+      color: 'black',
+    }}
+  >
+    <img src={image} alt={`${title} logo`} style={{ height: 50 }} />
+    {title}
+  </Box>
+);
+
+const ChartBox = ({ title, image }: { title: ReactNode; image: ReactNode }) => (
+  <Box
+    sx={{
+      width: 200,
+      borderRadius: 2.4,
+      height: 120,
+      px: 3,
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 0,
+      borderColor: 'secondary',
+      backgroundColor: '#f2f2f7a1',
+      color: 'black',
+    }}
+  >
+    <Box sx={{ height: 50, display: 'flex', alignItems: 'center' }}>
+      {image}
+    </Box>
+    <Typography variant="body2" fontWeight={500} textAlign={'center'}>
+      {title}
+    </Typography>
+  </Box>
+);
 
 export default LandingPage;

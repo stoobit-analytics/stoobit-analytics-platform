@@ -10,9 +10,6 @@ const theme = createTheme({
     primary: {
       main: '#0048FF',
     },
-    secondary: {
-      main: '#19857b',
-    },
     error: {
       main: red.A400,
     },
