@@ -88,7 +88,7 @@ const RegisterPage: React.FC = () => {
     }
 
     useEffect(() => {
-        if(checkIfSignedIn()) {
+        if (checkIfSignedIn()) {
             navigate("/projects");
         }
     }, []);
@@ -101,7 +101,33 @@ const RegisterPage: React.FC = () => {
         }}>
             <AbsoluteCenter>
                 <FloatingCard>
+                    <Typography align="center" color="text.secondary" variant="body1" component="p" sx={{ mt: 1 }}>
+                        Registrations are currently not available.
+                    </Typography>
 
+                    <Box display="flex" justifyContent="center" alignItems="center" mt={1}>
+                        <Button
+                            variant="text"
+                            disableRipple
+                            onClick={() => navigate("/signin")}
+                            sx={{
+                                textTransform: "none",
+                                p: 0,
+                                minWidth: 0,
+                                fontWeight: 600,
+                                fontSize: "0.9rem",
+                                color: "primary.main",
+                                '&:hover': {
+                                    backgroundColor: "transparent",
+                                    textDecoration: "underline",
+                                },
+                            }}
+                        >
+                            Sign in...
+                        </Button>
+                    </Box>
+
+                    {/*
                     <Stack direction="row" alignItems="center">
                         <Box flexGrow={1} />
                         <Stack direction="column" alignItems="center">
@@ -198,6 +224,7 @@ const RegisterPage: React.FC = () => {
 
                         <Box flexGrow={1} />
                     </Stack>
+                    */}
                 </FloatingCard>
             </AbsoluteCenter >
         </form>
