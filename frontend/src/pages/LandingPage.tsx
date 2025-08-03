@@ -4,17 +4,24 @@ import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { Box, Button, Stack, Typography } from "@mui/material";
 import NavigationBar from "../components/NavigationBar";
 
-import { ReactNode, useEffect } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { authenticatedFetch } from "../utils/authentication";
 import { useNavigate } from "react-router";
 import { backendURL } from "../utils/defaults";
 import BlurText from "../components/BlurText";
 import { LineChart } from '@mui/x-charts/LineChart';
-import { BarChartRounded, MoreHorizRounded, PieChartRounded, PublicRounded, TimelineRounded } from '@mui/icons-material';
+import { BarChartRounded, MoreHorizRounded, PieChartRounded, PublicRounded, TagRounded, TimelineRounded } from '@mui/icons-material';
 import theme from '../theme';
 
 const LandingPage: React.FC = () => {
   let navigate = useNavigate();
+  const [width, setWidth] = useState(window.innerWidth);
+
+  useEffect(() => {
+    const handleResize = () => setWidth(window.innerWidth);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   useEffect(() => {
     authenticatedFetch(backendURL + '/verify-token')
@@ -118,7 +125,6 @@ struct ContentView: View {
   return (
     <div>
       <NavigationBar />
-
       <Stack direction="column" alignItems="center" paddingTop={7} paddingBottom={6}>
         <BlurText
           text="stoobit analytics"
@@ -126,7 +132,7 @@ struct ContentView: View {
           animateBy="words"
           direction="top"
           style={{
-            fontSize: '65px',
+            fontSize: '45px',
             fontWeight: 800,
             fontFamily: `'Plus Jakarta Sans', sans-serif`,
             lineHeight: 1.2,
@@ -143,9 +149,8 @@ struct ContentView: View {
 
         <Stack width="100%" padding={6} paddingTop={9} spacing={10}>
           <Stack
-            direction={"row"}
+            direction="row"
             spacing={5}
-            height={440}
             width={"100%"}
           >
             <Stack
@@ -173,18 +178,15 @@ struct ContentView: View {
                 sx={{
                   display: 'flex',
                   flexDirection: {
-                    xs: 'column',
-                    sm: 'column',
+                    xs: 'row',
+                    sm: 'row',
                     md: 'row',
                   },
                   gap: 2,
                 }}
               >
                 <ChartBox title={
-                  <>
-                    Line<br />
-                    Charts
-                  </>
+                  <>Charts</>
                 } image={
                   <TimelineRounded style={{
                     fontSize: 30,
@@ -192,34 +194,17 @@ struct ContentView: View {
                   }} />
                 } />
                 <ChartBox title={
-                  <>
-                    Bar<br />
-                    Charts
-                  </>
-                } image={
-                  <BarChartRounded style={{
-                    fontSize: 30,
-                    color: theme.palette.primary.main
-                  }} />
-                } />
-                <ChartBox title={
-                  <>
-                    Pie<br />
-                    Charts
-                  </>
-                } image={
-                  <PieChartRounded style={{
-                    fontSize: 30,
-                    color: theme.palette.primary.main
-                  }} />
-                } />
-                <ChartBox title={
-                  <>
-                    Interactive<br />
-                    Maps
-                  </>
+                  <>Maps</>
                 } image={
                   <PublicRounded style={{
+                    fontSize: 30,
+                    color: theme.palette.primary.main
+                  }} />
+                } />
+                <ChartBox title={
+                  <>Numbers</>
+                } image={
+                  <TagRounded style={{
                     fontSize: 30,
                     color: theme.palette.primary.main
                   }} />
@@ -242,7 +227,8 @@ struct ContentView: View {
               </Typography>
             </Stack>
 
-            <Box
+
+            {(width > 722) && <Box
               justifyContent="center"
               alignItems="center"
               height={440}
@@ -261,7 +247,8 @@ struct ContentView: View {
                 series={series}
                 margin={{ top: 40, right: 30, bottom: 10, left: 30 }}
               />
-            </Box>
+            </Box>}
+
           </Stack>
 
           <Stack
@@ -270,7 +257,8 @@ struct ContentView: View {
             height={440}
             width={"100%"}
           >
-            <Stack
+
+            {(width > 722) && <Stack
               direction="column"
               height={440}
               style={{
@@ -293,7 +281,7 @@ struct ContentView: View {
               >
                 {swiftCode}
               </SyntaxHighlighter>
-            </Stack>
+            </Stack>}
 
             <Stack
               direction="column"
@@ -320,8 +308,8 @@ struct ContentView: View {
                 sx={{
                   display: 'flex',
                   flexDirection: {
-                    xs: 'column',
-                    sm: 'column',
+                    xs: 'row',
+                    sm: 'row',
                     md: 'row',
                   },
                   gap: 2,
@@ -329,7 +317,7 @@ struct ContentView: View {
               >
                 <LanguageBox title="Swift" image="swift.svg" />
                 <LanguageBox title="Kotlin" image="kotlin.svg" />
-                <LanguageBox title="React Native" image="react.svg" />
+                <LanguageBox title="React" image="react.svg" />
               </Box>
 
               <Typography
