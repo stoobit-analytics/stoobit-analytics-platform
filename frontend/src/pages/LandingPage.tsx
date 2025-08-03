@@ -224,17 +224,6 @@ struct ContentView: View {
                     color: theme.palette.primary.main
                   }} />
                 } />
-                <ChartBox title={
-                  <>
-                    ...and<br />
-                    more.
-                  </>
-                } image={
-                  <MoreHorizRounded style={{
-                    fontSize: 30,
-                    color: theme.palette.primary.main
-                  }} />
-                } />
               </Box>
 
               <Typography
@@ -298,7 +287,7 @@ struct ContentView: View {
                 showLineNumbers
                 customStyle={{
                   backgroundColor: '#f2f2f739',
-                  overflow: 'hidden',
+                  overflowY: 'hidden',
                   margin: 0,
                 }}
               >
