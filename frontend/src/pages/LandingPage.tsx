@@ -126,19 +126,20 @@ struct ContentView: View {
     <div>
       <NavigationBar />
       <Stack direction="column" alignItems="center" paddingTop={7} paddingBottom={6}>
-        <BlurText
-          text="stoobit analytics"
-          delay={20}
-          animateBy="words"
-          direction="top"
+        <Typography
           style={{
-            fontSize: '45px',
+            fontSize: '55px',
             fontWeight: 800,
+            textAlign: 'center',
             fontFamily: `'Plus Jakarta Sans', sans-serif`,
             lineHeight: 1.2,
-            marginBottom: 5
+            marginBottom: 5,
+            paddingTop: 65
           }}
-        />
+        >
+          stoobit analytics
+        </Typography>
+
         <Typography
           variant="subtitle1"
           color="grey"
@@ -147,7 +148,7 @@ struct ContentView: View {
           See what matters. Ship what works.
         </Typography>
 
-        <Stack width="100%" padding={6} paddingTop={9} spacing={10}>
+        <Stack width="100%" padding={3} paddingTop={9} spacing={10}>
           <Stack
             direction="row"
             spacing={5}
