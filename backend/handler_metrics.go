@@ -50,6 +50,7 @@ func keys(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
 	for rows.Next() {
 		var key, typ string
 		if err := rows.Scan(&key, &typ); err != nil {
+			fmt.Println("Error scanning keys row:", err)
 			w.WriteHeader(http.StatusInternalServerError)
 			return
 		}
@@ -95,6 +96,7 @@ func values(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
 		for rows.Next() {
 			var name string
 			if err := rows.Scan(&name); err != nil {
+				fmt.Println("Error scanning event name:", err)
 				w.WriteHeader(http.StatusInternalServerError)
 				return
 			}
@@ -143,6 +145,7 @@ func values(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
 
 	rows, err := db.Query(query, propKey, id)
 	if err != nil {
+		fmt.Println("Error querying property values:", err)
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
@@ -152,6 +155,7 @@ func values(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
 	for rows.Next() {
 		var value string
 		if err := rows.Scan(&value); err != nil {
+			fmt.Println("Error scanning property value:", err)
 			w.WriteHeader(http.StatusInternalServerError)
 			return
 		}

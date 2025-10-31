@@ -87,8 +87,9 @@ func aggregateLine(events []Event, breakdown string, start, end time.Time) (map[
 		copy(eventpoints, points)
 
 		// Create a map from time bucket to index for O(1) lookup
+		// Use original points to ensure correct bucket mappings
 		timeToIndex := make(map[string]int, len(points))
-		for i, point := range eventpoints {
+		for i, point := range points {
 			timeToIndex[getTimeBucket(point.Date, duration)] = i
 		}
 

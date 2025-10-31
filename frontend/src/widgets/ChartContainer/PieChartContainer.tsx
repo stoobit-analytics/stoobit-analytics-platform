@@ -1,6 +1,6 @@
 import { PieChart } from "@mui/x-charts";
 import { Widget } from "../../models/Widget";
-import { useEffect, useState, memo } from "react";
+import { useEffect, useState, memo, useCallback } from "react";
 import { authenticatedFetch } from "../../utils/authentication";
 import { PieChartRes, PieChartValues } from "../../models/PieChartResult";
 import { backendURL } from "../../utils/defaults";
@@ -20,11 +20,13 @@ type WidgetContainerProps = {
 // Optimized: Memoized component to prevent unnecessary re-renders
 const PieChartContainerComponent: React.FC<WidgetContainerProps> = ({ widget, height, onStatusChanged, onUpdateRetrigger, retrigger }) => {
     const { projectid } = useParams();
+    const navigate = useNavigate();
 
     const [data, setData] = useState<PieChartValues[]>([]);
     const [isLoading, setLoading] = useState(true);
 
-    const fetchData = () => {
+    // Use useCallback to ensure stable function reference
+    const fetchData = useCallback(() => {
         onStatusChanged('loading');
         setLoading(true);
         setData([]);
@@ -68,8 +70,7 @@ const PieChartContainerComponent: React.FC<WidgetContainerProps> = ({ widget, he
                     onStatusChanged('error');
                 }
             });
-    };
-    const navigate = useNavigate();
+    }, [projectid, widget, navigate, onStatusChanged]);
     
     // Optimized: Consolidated useEffect hooks to prevent duplicate fetches
     useEffect(() => {
@@ -77,12 +78,13 @@ const PieChartContainerComponent: React.FC<WidgetContainerProps> = ({ widget, he
         if (retrigger) {
             onUpdateRetrigger(!retrigger);
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [
         widget.breakdown, widget.group, widget.filters,
         widget.start_time, widget.end_time,
         widget.unique_users,
-        retrigger
+        retrigger,
+        fetchData,
+        onUpdateRetrigger
     ]);
 
     return (<>
