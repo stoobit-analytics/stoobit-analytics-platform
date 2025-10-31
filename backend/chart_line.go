@@ -80,15 +80,23 @@ func aggregateLine(events []Event, breakdown string, start, end time.Time) (map[
 
 	data := make(map[string][]TimelinePoint)
 
-	for key, events := range grouped {
+	// Optimized: Process events once and update corresponding points
+	// Instead of O(points * events), we now do O(events + points)
+	for key, eventList := range grouped {
 		eventpoints := make([]TimelinePoint, len(points))
 		copy(eventpoints, points)
 
-		for i := range eventpoints {
-			for j := range events {
-				if matchTime(eventpoints[i].Date, events[j].Time, duration) {
-					eventpoints[i].Count++
-				}
+		// Create a map from time bucket to index for O(1) lookup
+		timeToIndex := make(map[string]int, len(points))
+		for i, point := range eventpoints {
+			timeToIndex[getTimeBucket(point.Date, duration)] = i
+		}
+
+		// Single pass through events
+		for _, event := range eventList {
+			bucket := getTimeBucket(event.Time, duration)
+			if idx, exists := timeToIndex[bucket]; exists {
+				eventpoints[idx].Count++
 			}
 		}
 
@@ -96,6 +104,25 @@ func aggregateLine(events []Event, breakdown string, start, end time.Time) (map[
 	}
 
 	return data, format
+}
+
+// Helper function to get time bucket key for an event
+func getTimeBucket(t time.Time, duration time.Duration) string {
+	switch {
+	case duration.Hours() <= 72:
+		// Hour bucket
+		return t.Truncate(time.Hour).Format(time.RFC3339)
+	case duration.Hours() <= 24*30:
+		// Day bucket
+		return time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, t.Location()).Format(time.RFC3339)
+	case duration.Hours() <= 24*30*6:
+		// Week bucket
+		y, w := t.ISOWeek()
+		return fmt.Sprintf("%d-W%02d", y, w)
+	default:
+		// Month bucket
+		return time.Date(t.Year(), t.Month(), 1, 0, 0, 0, 0, t.Location()).Format(time.RFC3339)
+	}
 }
 
 func dataPoints(start, end time.Time, duration time.Duration) ([]TimelinePoint, string) {

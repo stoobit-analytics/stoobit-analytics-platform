@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"time"
 
 	_ "github.com/lib/pq"
 
@@ -42,6 +43,11 @@ func main() {
 		fmt.Println("Successfully connected to PostgreSQL via IP.")
 	}
 	defer database.Close()
+
+	// Configure database connection pool for better performance
+	database.SetMaxOpenConns(25)                 // Maximum number of open connections
+	database.SetMaxIdleConns(5)                  // Maximum number of idle connections
+	database.SetConnMaxLifetime(5 * time.Minute) // Maximum lifetime of a connection
 
 	// ROUTER
 	router := mux.NewRouter()
