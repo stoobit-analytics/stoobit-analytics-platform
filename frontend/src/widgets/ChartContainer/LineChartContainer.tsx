@@ -1,7 +1,7 @@
 import { LineChart, LineSeriesType } from "@mui/x-charts";
 import { Widget } from "../../models/Widget";
 import { MakeOptional } from "@mui/x-internals/types";
-import { useEffect, useState } from "react";
+import { useEffect, useState, memo } from "react";
 import { authenticatedFetch } from "../../utils/authentication";
 import { backendURL } from "../../utils/defaults";
 import { useNavigate, useParams } from "react-router";
@@ -30,7 +30,8 @@ type DataPoints = {
     }[];
 };
 
-export const LineChartContainer: React.FC<WidgetContainerProps> = ({ widget, height, onStatusChanged, onUpdateRetrigger, retrigger }) => {
+// Optimized: Memoized component to prevent unnecessary re-renders
+const LineChartContainerComponent: React.FC<WidgetContainerProps> = ({ widget, height, onStatusChanged, onUpdateRetrigger, retrigger }) => {
     const { projectid } = useParams();
     const navigate = useNavigate();
 
@@ -184,3 +185,6 @@ function generateSeries(
         };
     });
 }
+
+// Export memoized component for better performance
+export const LineChartContainer = memo(LineChartContainerComponent);

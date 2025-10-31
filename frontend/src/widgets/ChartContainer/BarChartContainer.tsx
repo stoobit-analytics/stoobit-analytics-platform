@@ -1,6 +1,6 @@
 import { BarChart } from "@mui/x-charts";
 import { Widget } from "../../models/Widget";
-import { useEffect, useState } from "react";
+import { useEffect, useState, memo } from "react";
 import { Status } from "../WidgetContainer";
 import { useNavigate, useParams } from "react-router";
 import { isIsoDate } from "./PieChartContainer";
@@ -27,7 +27,8 @@ type BarChartRes = {
     values: BarChartResValue[];
 };
 
-export const BarChartContainer: React.FC<WidgetContainerProps> = ({ widget, height, onStatusChanged, onUpdateRetrigger, retrigger }) => {
+// Optimized: Memoized component to prevent unnecessary re-renders
+const BarChartContainerComponent: React.FC<WidgetContainerProps> = ({ widget, height, onStatusChanged, onUpdateRetrigger, retrigger }) => {
     const { projectid } = useParams();
     const navigate = useNavigate();
 
@@ -111,3 +112,6 @@ export const BarChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
         </Box>
     );
 }
+
+// Export memoized component for better performance
+export const BarChartContainer = memo(BarChartContainerComponent);

@@ -72,7 +72,8 @@ func filteredEvents(widget Widget, projectID string, db *sql.DB) ([]Event, error
 		}
 	}
 
-	query += "\n" + querySuffix
+	// Add reasonable LIMIT to prevent unbounded queries that could impact performance
+	query += "\n" + querySuffix + " LIMIT 100000"
 
 	rows, err := db.Query(query, args...)
 	if err != nil {

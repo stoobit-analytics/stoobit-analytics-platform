@@ -1,6 +1,6 @@
 import { PieChart } from "@mui/x-charts";
 import { Widget } from "../../models/Widget";
-import { useEffect, useState } from "react";
+import { useEffect, useState, memo } from "react";
 import { authenticatedFetch } from "../../utils/authentication";
 import { PieChartRes, PieChartValues } from "../../models/PieChartResult";
 import { backendURL } from "../../utils/defaults";
@@ -17,7 +17,8 @@ type WidgetContainerProps = {
     onUpdateRetrigger: (b: boolean) => void;
 };
 
-export const PieChartContainer: React.FC<WidgetContainerProps> = ({ widget, height, onStatusChanged, onUpdateRetrigger, retrigger }) => {
+// Optimized: Memoized component to prevent unnecessary re-renders
+const PieChartContainerComponent: React.FC<WidgetContainerProps> = ({ widget, height, onStatusChanged, onUpdateRetrigger, retrigger }) => {
     const { projectid } = useParams();
 
     const [data, setData] = useState<PieChartValues[]>([]);
@@ -69,20 +70,18 @@ export const PieChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
             });
     };
     const navigate = useNavigate();
+    
+    // Optimized: Consolidated useEffect hooks to prevent duplicate fetches
     useEffect(() => {
         fetchData();
+        if (retrigger) {
+            onUpdateRetrigger(!retrigger);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [
         widget.breakdown, widget.group, widget.filters,
         widget.start_time, widget.end_time,
         widget.unique_users,
-    ]);
-
-    useEffect(() => {
-        if (retrigger) {
-            fetchData();
-            onUpdateRetrigger(!retrigger);
-        }
-    }, [
         retrigger
     ]);
 
@@ -122,6 +121,10 @@ export const PieChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
         </Box>
     </>);
 };
+
+// Export memoized component for better performance
+export const PieChartContainer = memo(PieChartContainerComponent);
+
 export function isIsoDate(str: string) {
     if (!/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}.\d{3}Z/.test(str)) return false;
     const d = new Date(str);

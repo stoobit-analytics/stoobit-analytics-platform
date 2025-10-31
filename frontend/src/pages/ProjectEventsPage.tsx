@@ -82,11 +82,11 @@ const ProjectEventsPage: React.FC = () => {
                 navigate("/signin");
             });
     };
+    
+    // Optimized: Combined useEffect with proper dependencies
     useEffect(() => {
         loadMore(0);
-    }, []);
-    useEffect(() => {
-        loadMore(0);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [filters]);
 
     return (
