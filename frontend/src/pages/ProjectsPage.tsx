@@ -5,7 +5,6 @@ import React, { useEffect, useState } from "react";
 import { authenticatedFetch } from "../utils/authentication";
 import { backendURL } from "../utils/defaults";
 import DialogCreateProject from "../components/DialogCreateProject";
-import NavigationBar from "../components/NavigationBar";
 import ProjectCard from "../components/ProjectCard";
 import { Project } from "../models/Project";
 import NoProjectsPlaceholder from "../components/NoProjectsPlaceholder";
@@ -92,7 +91,6 @@ const ProjectsPage: React.FC = () => {
   return (
     <div>
       {loading ? <LoadingOverlay /> : <Box sx={{ height: "80vh", display: "flex", flexDirection: "column", p: 3 }}>
-        <NavigationBar />
 
         <Container maxWidth="lg" sx={{ pt: 4, paddingTop: 13, paddingBottom: 3 }} >
 

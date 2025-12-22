@@ -12,7 +12,6 @@ import theme from '../theme';
 import { useNavigate } from 'react-router';
 import { UserFields } from '../models/User';
 import { IconButton, useMediaQuery } from '@mui/material';
-import { useState } from 'react';
 import { CloseRounded } from '@mui/icons-material';
 
 
@@ -30,11 +29,13 @@ export default function Sidebar({ user, open, setOpen }: SidebarProps) {
         <>
         <Drawer
             variant={!isSmallScreen ? "permanent" : "temporary"}
+            onClose={() => setOpen(false)}
             anchor='left'
             open={open}
             onToggle={() => setOpen(!open)}
             sx={{
                 [`& .${drawerClasses.paper}`]: {
+                    pt: '64px', // Wegen der NewNavigationBar
                     backgroundColor: 'background.paper',
                 },
             }}

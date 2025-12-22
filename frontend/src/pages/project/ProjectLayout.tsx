@@ -1,17 +1,16 @@
-import { useNavigate, useParams } from "react-router";
-import Sidebar from "../components/ProjectsSidebar";
-import { Box, Button, Stack } from "@mui/material";
-import DashboardUndefinedPage from "./DashboardUndefinedPage";
-import { DashboardPage } from "./DashboardPage";
-import { useEffect, useState } from "react";
-import LoadingOverlay from "../components/LoadingOverlay";
-import { UserFields } from "../models/User";
-import { authenticatedFetch } from "../utils/authentication";
-import { backendURL } from "../utils/defaults";
+import { Outlet, useNavigate, useParams } from "react-router-dom";
+import Sidebar from "../../components/ProjectsSidebar";
+import React, {useEffect, useState} from "react";
+import {UserFields} from "../../models/User";
+import {authenticatedFetch} from "../../utils/authentication";
+import {backendURL} from "../../utils/defaults";
+import LoadingOverlay from "../../components/LoadingOverlay";
+import {Box, Button} from "@mui/material";
 import { MenuRounded } from "@mui/icons-material";
 
-const ProjectPage: React.FC = () => {
-    const { projectid, dashboardid } = useParams();
+function ProjectLayout() {
+
+    const { projectid } = useParams();
     const navigate = useNavigate();
 
     const [loading, setLoading] = useState(true);
@@ -20,9 +19,6 @@ const ProjectPage: React.FC = () => {
         email: "",
     });
     const [open, setOpen] = useState(false);
-
-
-    const displayValue = !open ? 'flex' : 'none';
 
     useEffect(() => {
         setLoading(true);
@@ -54,27 +50,38 @@ const ProjectPage: React.FC = () => {
             <Box sx={{ display: 'flex' }}>
 
                 <Sidebar user={user} open={open} setOpen={setOpen} />
+
                 <Box
                     component="main"
-                    sx={(_) => ({
+                    sx={{
                         flexGrow: 1,
                         overflow: 'auto',
-                    })}
+                    }}
                 >
+                    {/* Mobile Menü-Button */}
                     <Button
-
                         variant="text"
                         onClick={() => setOpen(true)}
-                        sx={{ mt: 2, color: 'white', display: { xs: displayValue, sm: 'none' } }}
+                        sx={{
+                            mt: 2,
+                            ml: 2,
+                            color: 'white',
+                            display: { xs: 'flex', sm: 'none' },
+                        }}
                     >
                         <MenuRounded fontSize="large" />
                     </Button>
-                    {dashboardid === undefined ? <DashboardUndefinedPage /> : <DashboardPage />}
+
+                    {/* Seiteninhalt */}
+                    <Box style={{paddingTop: '40px', paddingLeft: '40px', paddingRight: '40px'}}>
+                        <Outlet />
+                    </Box>
                 </Box>
             </Box>
+
             {loading && <LoadingOverlay />}
         </>
     );
 }
 
-export default ProjectPage;
+export default ProjectLayout;

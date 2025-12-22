@@ -1,18 +1,16 @@
 import React, { useEffect, useState } from "react";
-import NavigationBar from "../components/NavigationBar";
+import NavigationBar from "../../components/NavigationBar";
 import EditRoundedIcon from '@mui/icons-material/EditRounded';
-import { Badge, Box, Collapse, IconButton, List, ListItem, ListItemIcon, ListItemText, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from "@mui/material";
-import { authenticatedFetch } from "../utils/authentication";
-import { backendURL } from "../utils/defaults";
+import { Badge, Box, Collapse, IconButton, List, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
+import { authenticatedFetch } from "../../utils/authentication";
+import { backendURL } from "../../utils/defaults";
 import { useNavigate, useParams } from "react-router";
-import { Wish } from "../models/Wish";
+import { Wish } from "../../models/Wish";
 import ThumbUpAltRoundedIcon from '@mui/icons-material/ThumbUpAltRounded';
-import { formatDate } from "../utils/dateformatter";
-import { time } from "framer-motion";
-import PropsGrid from "../components/PropsGrid";
-import { AddRounded, EditLocationAltRounded } from "@mui/icons-material";
-import { Global } from "@emotion/react";
-import AddWishDialog from "../components/AddWishDialog";
+import { formatDate } from "../../utils/dateformatter";
+import PropsGrid from "../../components/PropsGrid";
+import { AddRounded } from "@mui/icons-material";
+import AddWishDialog from "../../components/AddWishDialog";
 const ProjectWishlistPage: React.FC = () => {
   const { projectid } = useParams();
   let navigate = useNavigate();
@@ -174,4 +172,4 @@ function formatNumberShort(num: number): string {
     return (num / 1_000).toFixed(1).replace(/\.0$/, '') + 'K';
   }
   return num.toString();
-};
+}

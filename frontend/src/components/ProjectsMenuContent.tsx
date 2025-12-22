@@ -1,7 +1,8 @@
-import { FormatListBulletedRounded, StarBorderRounded, SettingsRounded, BarChartRounded, DeleteRounded, AddRounded } from "@mui/icons-material";
+import { FormatListBulletedRounded, SettingsRounded, BarChartRounded, DeleteRounded, AddRounded } from "@mui/icons-material";
 import { Stack, List, ListItem, ListItemButton, ListItemIcon, ListItemText, Divider, CircularProgress, IconButton, Box } from "@mui/material";
 import { useState, useRef, useEffect } from "react";
-import { useNavigate, useParams } from "react-router";
+import { useNavigate, useParams} from "react-router";
+import { useLocation } from 'react-router-dom';
 import { Dashboard } from "../models/Dashboard";
 import { authenticatedFetch } from "../utils/authentication";
 import { backendURL } from "../utils/defaults";
@@ -14,6 +15,7 @@ export default function MenuContent({
     onSelected: () => void
 }) {
     const navigate = useNavigate();
+    const location = useLocation();
     const { projectid, dashboardid } = useParams();
 
     const [open, setOpen] = useState(false);
@@ -79,7 +81,8 @@ export default function MenuContent({
         <Stack sx={{ flexGrow: 1, p: 1, justifyContent: 'space-between' }}>
             <List dense>
                 <ListItem key={"events"} disablePadding sx={{ display: 'block' }}>
-                    <ListItemButton selected={false}
+                    <ListItemButton
+                        selected={location.pathname === `/projects/${projectid}/events`}
                         onClick={() => {
                             onSelected();
                             navigate(`/projects/${projectid}/events`);
@@ -91,7 +94,7 @@ export default function MenuContent({
                     </ListItemButton>
                 </ListItem>
                {/*  <ListItem key={"wishlist"} disablePadding sx={{ display: 'block' }}>
-                    <ListItemButton selected={false}
+                    <ListItemButton selected={location.pathname === `/projects/${projectid}/wishlist`}
                         onClick={() => {
                             onSelected();
                             navigate(`/projects/${projectid}/wishlist`);
@@ -103,7 +106,8 @@ export default function MenuContent({
                     </ListItemButton>
                 </ListItem> */}
                 <ListItem key={"settings"} disablePadding sx={{ display: 'block' }}>
-                    <ListItemButton selected={false}
+                    <ListItemButton
+                        selected={location.pathname === `/projects/${projectid}/settings`}
                         onClick={() => {
                             onSelected();
                             navigate(`/projects/${projectid}/settings`);

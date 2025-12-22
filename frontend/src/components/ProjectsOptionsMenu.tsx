@@ -12,6 +12,7 @@ import MoreVertRoundedIcon from '@mui/icons-material/MoreVertRounded';
 import MenuButton from './ProjectsMenuButton';
 import { useNavigate } from 'react-router';
 import { backendURL } from '../utils/defaults';
+import {useAuth} from "../context/AuthContext";
 
 
 const MenuItem = styled(MuiMenuItem)({
@@ -20,6 +21,7 @@ const MenuItem = styled(MuiMenuItem)({
 
 export default function OptionsMenu() {
   let navigate = useNavigate();
+  const { setName } = useAuth();
 
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
@@ -42,6 +44,7 @@ export default function OptionsMenu() {
     })
       .then(response => {
         if (response.ok) {
+          setName("");
           navigate('/');
         } else {
           console.error("Logout failed");

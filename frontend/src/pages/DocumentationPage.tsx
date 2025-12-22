@@ -1,9 +1,7 @@
-import { Box, Button, Stack, Typography } from "@mui/material";
-import NavigationBar from "../components/NavigationBar"
+import { Box, Button } from "@mui/material";
 
 const DocumentationPage: React.FC = () => {
   return (<>
-    <NavigationBar />
     <Box
       sx={{
         position: 'absolute',
@@ -28,6 +26,7 @@ const DocumentationPage: React.FC = () => {
         <DocumentationButton title="Swift" image="swift.svg" link="https://github.com/stoobit-analytics/stoobit-analytics-swift" />
         <DocumentationButton title="Kotlin" image="kotlin.svg" link="https://github.com/stoobit-analytics/stoobit-analytics-android" />
         <DocumentationButton title="React Native" image="react.svg" link="https://github.com/stoobit-analytics/stoobit-analytics-reactnative" />
+        <DocumentationButton title="Flutter" image="flutter.svg" link="https://github.com/stoobit-analytics/stoobit-analytics-flutter" />
       </Box>
     </Box>
   </>);

@@ -1,5 +1,4 @@
-import { Box, Button, CircularProgress, OutlinedInput, Stack, Typography } from "@mui/material"
-import SATextField from "../components/TextField";
+import { Box, Button, Typography } from "@mui/material"
 import { useNavigate } from "react-router";
 
 import FloatingCard from "../components/FloatingCard";
@@ -7,7 +6,6 @@ import AbsoluteCenter from "../components/AbsoluteCenter";
 import { useEffect, useState } from "react";
 
 import { backendURL } from "../utils/defaults";
-import checkIfSignedIn, { authenticatedFetch } from "../utils/authentication";
 
 const RegisterPage: React.FC = () => {
     let navigate = useNavigate();
@@ -86,12 +84,6 @@ const RegisterPage: React.FC = () => {
                 setLoading(false);
             });
     }
-
-    useEffect(() => {
-        if (checkIfSignedIn()) {
-            navigate("/projects");
-        }
-    }, []);
 
     const isButtonDisabled = !name || !password || !email;
 

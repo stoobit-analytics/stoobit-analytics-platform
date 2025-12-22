@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
-import SATextField from "../components/TextField";
-import { backendURL } from "../utils/defaults";
-import { authenticatedFetch } from "../utils/authentication";
+import SATextField from "../../components/TextField";
+import { backendURL } from "../../utils/defaults";
+import { authenticatedFetch } from "../../utils/authentication";
 import { Box, Button, Card, Stack, Typography } from "@mui/material";
 import { useNavigate, useParams } from "react-router";
-import NavigationBar from "../components/NavigationBar";
-import DialogDeleteProject from "../components/DialogDeleteProject";
+import DialogDeleteProject from "../../components/DialogDeleteProject";
 
 const ProjectSettingsPage: React.FC = () => {
     const navigate = useNavigate();
@@ -58,7 +57,6 @@ const ProjectSettingsPage: React.FC = () => {
 
     return (
         <>
-            <NavigationBar />
             <Card
             style={{ paddingTop: 130 }}
                 sx={(theme) => ({

@@ -2,15 +2,13 @@
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 
 import { Box, Button, Stack, Typography } from "@mui/material";
-import NavigationBar from "../components/NavigationBar";
 
 import { ReactNode, useEffect, useState } from "react";
 import { authenticatedFetch } from "../utils/authentication";
 import { useNavigate } from "react-router";
 import { backendURL } from "../utils/defaults";
-import BlurText from "../components/BlurText";
 import { LineChart } from '@mui/x-charts/LineChart';
-import { BarChartRounded, MoreHorizRounded, PieChartRounded, PublicRounded, TagRounded, TimelineRounded } from '@mui/icons-material';
+import { PublicRounded, TagRounded, TimelineRounded } from '@mui/icons-material';
 import theme from '../theme';
 
 const LandingPage: React.FC = () => {
@@ -124,7 +122,6 @@ struct ContentView: View {
 
   return (
     <div>
-      <NavigationBar />
       <Stack direction="column" alignItems="center" paddingTop={7} paddingBottom={6}>
         <Typography
           style={{

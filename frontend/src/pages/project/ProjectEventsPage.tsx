@@ -1,25 +1,22 @@
-import NavigationBar from "../components/NavigationBar";
 import { useNavigate, useParams } from "react-router";
 
-import { Stack, Table, TableBody, TableContainer, TableHead, TableRow, Box, Collapse, Button, Typography, Grid, Paper, tableCellClasses, withStyles, TableCell, IconButton, Menu, MenuItem } from "@mui/material";
-import { ChevronRightRounded, Pause } from "@mui/icons-material";
+import { Stack, Table, TableBody, TableContainer, TableHead, TableRow, Box, Collapse, Button, Typography, TableCell, IconButton, } from "@mui/material";
+import { ChevronRightRounded } from "@mui/icons-material";
 import { useEffect, useState } from "react";
-import { authenticatedFetch } from "../utils/authentication";
-import { backendURL } from "../utils/defaults";
-import { formatDate } from "../utils/dateformatter";
-import { Event } from "../models/Event";
+import { authenticatedFetch } from "../../utils/authentication";
+import { backendURL } from "../../utils/defaults";
+import { formatDate } from "../../utils/dateformatter";
+import { Event } from "../../models/Event";
 
 import React from "react";
-import PropsGrid from "../components/PropsGrid";
-import NoEventsPlaceholder from "../components/NoEventsPlaceholder";
-import LoadingOverlay from "../components/LoadingOverlay";
-import LoadingComponent from "../components/LoadingComponent";
-import { Tag, Widget } from "../models/Widget";
+import PropsGrid from "../../components/PropsGrid";
+import NoEventsPlaceholder from "../../components/NoEventsPlaceholder";
+import LoadingOverlay from "../../components/LoadingOverlay";
+import LoadingComponent from "../../components/LoadingComponent";
+import { Tag } from "../../models/Widget";
 import FilterAltRoundedIcon from '@mui/icons-material/FilterAltRounded';
 import FilterAltOffRoundedIcon from '@mui/icons-material/FilterAltOffRounded';
-import Sidebar from "../components/ProjectsSidebar";
-import AddWidgetSidebar from "../widgets/AddWidget/AddWidgetSidebar";
-import FiltersSidebar from "../widgets/AddWidget/FiltersSidebar";
+import FiltersSidebar from "../../widgets/AddWidget/FiltersSidebar";
 
 export type Filters = {
     unique_users: boolean;
@@ -90,22 +87,28 @@ const ProjectEventsPage: React.FC = () => {
     }, [filters]);
 
     return (
-        <div>
-{filtersMenuExpanded && <FiltersSidebar filters={filters} setFilters={setFilters}
-            onSubmit={(f) => {
-                setFilters(f);
-                setFiltersMenuExpanded(false);
-            }}/> }
-            <NavigationBar />
+        <>
+            <Typography
+                variant="h4"
+                component="h1"
+                fontWeight={700}
+            >
+                Events
+            </Typography>
+
+
+            {filtersMenuExpanded && <FiltersSidebar filters={filters} setFilters={setFilters}
+                                                    onSubmit={(f) => {
+                                                        setFilters(f);
+                                                        setFiltersMenuExpanded(false);
+                                                    }}/> }
             
 
             {loading && <LoadingOverlay />}
             {events ? <Stack
                 direction="column"
-                alignItems="center"
-                justifyContent="center"
                 spacing={3}
-                sx={{ paddingTop: 15 }}
+                sx={{ paddingTop: 0 }}
             >
 
                 <TableContainer sx={{ width: "90vw" }}>
@@ -204,7 +207,7 @@ const ProjectEventsPage: React.FC = () => {
                 </Box>
             </Stack> : <NoEventsPlaceholder />
             }
-        </div>
+        </>
     );
 };
 

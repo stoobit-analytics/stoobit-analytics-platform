@@ -1,6 +1,5 @@
 import { Box, Typography, Button } from '@mui/material';
 import { useNavigate } from 'react-router';
-import NavigationBar from '../components/NavigationBar';
 
 const NotFoundPage = () => {
     const navigate = useNavigate();
@@ -34,7 +33,6 @@ const NotFoundPage = () => {
                    Go Home
                 </Button>
             </Box>
-            <NavigationBar />
         </>
     );
 };

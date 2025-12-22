@@ -4,8 +4,8 @@ import { backendURL } from "../utils/defaults";
 import { authenticatedFetch } from "../utils/authentication";
 import { Box, Button, Card, Stack, Typography } from "@mui/material";
 import { useNavigate } from "react-router";
-import NavigationBar from "../components/NavigationBar";
 import DeleteAccountDialog from "../components/DialogDeleteAccount";
+import {useAuth} from "../context/AuthContext";
 
 const ProfileSettingsPage: React.FC = () => {
 
@@ -15,6 +15,7 @@ const ProfileSettingsPage: React.FC = () => {
     const [dialog, setDialog] = useState(false);
     const [deleting, setDeleting] = useState(false);
     const [err, setErr] = useState(false);
+    const { setName } = useAuth();
 
     useEffect(() => {
         authenticatedFetch(backendURL + "/profile", {
@@ -64,6 +65,7 @@ const ProfileSettingsPage: React.FC = () => {
         })
             .then(response => {
                 if (response.ok) {
+                    setName("");
                     navigate('/');
                 } else {
                     console.error("Logout failed");
@@ -76,7 +78,6 @@ const ProfileSettingsPage: React.FC = () => {
 
     return (
         <>
-            <NavigationBar />
             <Card
                 style={{ paddingTop: 130 }}
                 sx={(theme) => ({

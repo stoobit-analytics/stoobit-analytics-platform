@@ -1,16 +1,18 @@
-import { Box, Button, CircularProgress, OutlinedInput, Stack, Typography } from "@mui/material"
+import { Box, Button, Stack, Typography } from "@mui/material"
 import SATextField from "../components/TextField";
 import { useNavigate } from "react-router";
 
 import FloatingCard from "../components/FloatingCard";
 import AbsoluteCenter from "../components/AbsoluteCenter";
-import { useEffect, useState } from "react";
-import checkIfSignedIn, { authenticatedFetch } from "../utils/authentication";
+import { useState } from "react";
 import { backendURL } from "../utils/defaults";
 import LoadingComponent from "../components/LoadingComponent";
+import {useAuth} from "../context/AuthContext";
+import {authenticatedFetch} from "../utils/authentication";
 
 const SigninPage: React.FC = () => {
   let navigate = useNavigate();
+  const { setName } = useAuth();
 
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -29,30 +31,29 @@ const SigninPage: React.FC = () => {
         "Content-Type": "application/json",
         "Authorization": basicAuth
       },
-      credentials: 'include'
+      credentials: "include"
     })
-      .then(response => {
-        setLoading(false);
-
-        if (!response.ok) {
-          throw new Error(`HTTP Error. Status: ${response.status}`);
-        }
-        return response.json();
-      })
-      .then(_ => {
-        navigate("/projects");
-      })
-      .catch(_ => {
-        setLoading(false);
-        setError(true);
-      });
+        .then(r => {
+          setLoading(false);
+          if (!r.ok) throw new Error("signin failed");
+          return r.json();
+        })
+        .then(() => {
+          return authenticatedFetch(backendURL + "/userdata");
+        })
+        .then(r => {
+          if (!r.ok) throw new Error("userdata failed");
+          return r.json();
+        })
+        .then(data => {
+          setName(data.name);
+          navigate("/projects");
+        })
+        .catch(() => {
+          setLoading(false);
+          setError(true);
+        });
   }
-
-  useEffect(() => {    
-    if(checkIfSignedIn()) {
-      navigate("/projects");
-    }
-  }, []);
 
   const isButtonDisabled = !password || !email;
 

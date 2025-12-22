@@ -3,7 +3,7 @@ import MuiDrawer, { drawerClasses } from '@mui/material/Drawer';
 import { Tag } from '../../models/Widget';
 import { Box, Button, Stack, Typography } from '@mui/material';
 import { useState } from 'react';
-import { Filters } from '../../pages/ProjectEventsPage';
+import { Filters } from '../../pages/project/ProjectEventsPage';
 import { SACheckbox } from '../../components/SACheckbox';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import theme from '../../theme';
@@ -38,6 +38,7 @@ export default function FiltersSidebar(
                 sx={{
                     display: { xs: 'none', md: 'block' },
                     [`& .${drawerClasses.paper}`]: {
+                        pt: '64px', // Wegen der NewNavigationBar
                         backgroundColor: 'background.paper',
                     },
 
