@@ -1,7 +1,8 @@
 import Button from "@mui/material/Button";
 import theme from "../../theme";
+import {ReactNode} from "react";
 
-export default function NewNavigationBarButton({ label, onClick }: { label: string; onClick: () => void }) {
+export default function NavigationBarButton({ children, onClick }: { children: ReactNode; onClick: () => void }) {
 
     return (
         <Button
@@ -22,7 +23,7 @@ export default function NewNavigationBarButton({ label, onClick }: { label: stri
                 },
             }}
         >
-            {label}
+            {children}
         </Button>
     );
 }

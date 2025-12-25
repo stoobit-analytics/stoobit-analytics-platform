@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import NavigationBar from "../../components/NavigationBar";
 import EditRoundedIcon from '@mui/icons-material/EditRounded';
 import { Badge, Box, Collapse, IconButton, List, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
 import { authenticatedFetch } from "../../utils/authentication";
@@ -49,7 +48,6 @@ authenticatedFetch(
 
   return (
     <div>
-      <NavigationBar />
       <Stack
         direction="column"
         alignItems="center"

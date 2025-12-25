@@ -1,5 +1,10 @@
-import { FormatListBulletedRounded, SettingsRounded, BarChartRounded, DeleteRounded, AddRounded } from "@mui/icons-material";
-import { Stack, List, ListItem, ListItemButton, ListItemIcon, ListItemText, Divider, CircularProgress, IconButton, Box } from "@mui/material";
+import {
+    FormatListBulletedRounded,
+    SettingsRounded,
+    BarChartRounded,
+    AddRounded,
+} from "@mui/icons-material";
+import { Divider } from "@mui/material";
 import { useState, useRef, useEffect } from "react";
 import { useNavigate, useParams} from "react-router";
 import { useLocation } from 'react-router-dom';
@@ -7,6 +12,8 @@ import { Dashboard } from "../models/Dashboard";
 import { authenticatedFetch } from "../utils/authentication";
 import { backendURL } from "../utils/defaults";
 import AddDashboardSheet from "./DialogAddDashboard";
+import {SidenavLink} from "./navigation/SidenavLink";
+import {SidenavLinkGroup} from "./navigation/SidenavLinkGroup";
 
 
 export default function MenuContent({
@@ -22,7 +29,6 @@ export default function MenuContent({
     const [deleteLoading, setDeleteLoading] = useState(false);
 
     const [dashboards, setDashboards] = useState<Dashboard[]>([]);
-    const [showDelete, setShowDelete] = useState<number[]>([]);
 
     const itemRefs = useRef<Record<string, HTMLLIElement | null>>({});
 
@@ -78,47 +84,40 @@ export default function MenuContent({
     }, [dashboards]);
 
     return (
-        <Stack sx={{ flexGrow: 1, p: 1, justifyContent: 'space-between' }}>
-            <List dense>
-                <ListItem key={"events"} disablePadding sx={{ display: 'block' }}>
-                    <ListItemButton
-                        selected={location.pathname === `/projects/${projectid}/events`}
-                        onClick={() => {
-                            onSelected();
-                            navigate(`/projects/${projectid}/events`);
-                        }}
-                        sx={listItem}
-                    >
-                        <ListItemIcon>{<FormatListBulletedRounded />}</ListItemIcon>
-                        <ListItemText primary={"Events"} />
-                    </ListItemButton>
-                </ListItem>
-               {/*  <ListItem key={"wishlist"} disablePadding sx={{ display: 'block' }}>
-                    <ListItemButton selected={location.pathname === `/projects/${projectid}/wishlist`}
-                        onClick={() => {
-                            onSelected();
-                            navigate(`/projects/${projectid}/wishlist`);
-                        }}
-                        sx={listItem}
-                    >
-                        <ListItemIcon>{<StarBorderRounded />}</ListItemIcon>
-                        <ListItemText primary={"Wishlist"} />
-                    </ListItemButton>
-                </ListItem> */}
-                <ListItem key={"settings"} disablePadding sx={{ display: 'block' }}>
-                    <ListItemButton
-                        selected={location.pathname === `/projects/${projectid}/settings`}
-                        onClick={() => {
-                            onSelected();
-                            navigate(`/projects/${projectid}/settings`);
-                        }}
-                        sx={listItem}
-                    >
-                        <ListItemIcon>{<SettingsRounded />}</ListItemIcon>
-                        <ListItemText primary={"Settings"} />
-                    </ListItemButton>
-                </ListItem>
-            </List>
+        <>
+            <SidenavLinkGroup>
+
+                <SidenavLink
+                    label="Events"
+                    selected={location.pathname === `/projects/${projectid}/events`}
+                    icon={<FormatListBulletedRounded />}
+                    onClick={() => {
+                        onSelected();
+                        navigate(`/projects/${projectid}/events`);
+                    }}
+                />
+
+                {/*<SidenavLink*/}
+                {/*    label="Wishlist"*/}
+                {/*    selected={location.pathname === `/projects/${projectid}/wishlist`}*/}
+                {/*    icon={<StarBorderRounded />}*/}
+                {/*    onClick={() => {*/}
+                {/*        onSelected();*/}
+                {/*        navigate(`/projects/${projectid}/wishlist`);*/}
+                {/*    }}*/}
+                {/*/>*/}
+
+                <SidenavLink
+                    label="Settings"
+                    selected={location.pathname === `/projects/${projectid}/settings`}
+                    icon={<SettingsRounded />}
+                    onClick={() => {
+                        onSelected();
+                        navigate(`/projects/${projectid}/settings`);
+                    }}
+                />
+
+            </SidenavLinkGroup>
 
             <AddDashboardSheet
                 open={open}
@@ -126,84 +125,32 @@ export default function MenuContent({
                 onSuccess={() => fetchDashboards()}
             />
 
-            <div style={{ paddingLeft: 12, paddingRight: 12 }}>
-                <Divider />
-            </div>
+            <Divider sx={{ marginLeft: '12px', marginRight: '12px' }} />
 
-            <List dense>
-                {dashboards && dashboards.length > 0 && dashboards.map((item, index) => {
-                    return (<ListItem
-                        key={index}
-                        disablePadding
-                        ref={(el) => {
-                            if (el) itemRefs.current[item.id] = el;
-                        }}
-                        sx={{ display: 'block' }}
-                    >
-                        <ListItemButton
+            <SidenavLinkGroup>
+                {dashboards && dashboards.length > 0 && dashboards.map((item) => {
+                    return (
+
+                        <SidenavLink
+                            label={item.name}
                             selected={item.id === dashboardid}
+                            icon={<BarChartRounded />}
                             onClick={() => {
                                 onSelected();
                                 navigate(`/projects/${projectid}/${item.id}?title=${item.name}`)
                             }}
-                            sx={listItem}
-                            onMouseEnter={() => {
-                                setShowDelete(prev => {
-                                    if (!prev.includes(index)) {
-                                        return [...prev, index];
-                                    }
-                                    return prev;
-                                });
-                            }}
-                            onMouseLeave={() => {
-                                setShowDelete(prev => prev.filter(i => i !== index));
-                            }}
-
-                        >
-                            <ListItemIcon>
-                                <BarChartRounded />
-                            </ListItemIcon>
-                            <ListItemText primary={item.name} />
-                            {showDelete.includes(index) && (
-                                deleteLoading ?
-                                    <CircularProgress size={20} sx={{ color: 'grey.500' }} />
-                                    :
-                                    <IconButton
-                                        onClick={(e) => {
-                                            e.preventDefault();
-                                            handleDelete(item.id);
-                                        }}
-                                        sx={{ padding: 0.5 }}>
-                                        <DeleteRounded fontSize='small' />
-                                    </IconButton>)
-                            }
-                        </ListItemButton>
-                    </ListItem>);
+                            deleteLoading={deleteLoading}
+                            onDelete={() => handleDelete(item.id)}
+                        />
+                );
                 })}
-                <ListItem key={"add dashboard"} disablePadding sx={{ display: 'block' }}>
-                    <ListItemButton selected={false}
-                        onClick={() => { setOpen(true); }}
-                        sx={listItem}
-                    >
-                        <ListItemIcon>{<AddRounded />}</ListItemIcon>
-                        <ListItemText primary={"Add Dashboard"} />
-                    </ListItemButton>
-                </ListItem>
-            </List>
-            <Box sx={{ flexGrow: 1, minHeight: 0 }} />
-        </Stack>
+
+                <SidenavLink
+                    label="Add Dashboard"
+                    icon={<AddRounded />}
+                    onClick={() => { setOpen(true); }}
+                />
+            </SidenavLinkGroup>
+        </>
     );
 }
-
-const listItem = {
-    my: 0.5,
-    paddingY: 0.8,
-    borderRadius: 2,
-    '&.Mui-selected': {
-        borderRadius: 2,
-    },
-    '& .MuiListItemIcon-root': {
-        minWidth: 32,
-        mr: 1,
-    },
-};
