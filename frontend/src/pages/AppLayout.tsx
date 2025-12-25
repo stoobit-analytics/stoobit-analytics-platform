@@ -3,6 +3,7 @@ import NewNavigationBar from "../components/navigation_bar/NewNavigationBar";
 import {Box, useMediaQuery} from "@mui/material";
 import Sidenav from "../components/navigation/Sidenav";
 import {useMatch} from "react-router";
+import {useAuth} from "../context/AuthContext";
 import {useEffect, useState} from "react";
 import theme from "../theme";
 import {authenticatedFetch} from "../utils/authentication";
@@ -13,6 +14,7 @@ import LoadingOverlay from "../components/LoadingOverlay";
 export default function AppLayout() {
 
     const [loading, setLoading] = useState(true);
+    const { setName } = useAuth();
     const [open, setOpen] = useState(false);
     const [user, setUser] = useState<Record<UserFields, string>>({
         name: "",
