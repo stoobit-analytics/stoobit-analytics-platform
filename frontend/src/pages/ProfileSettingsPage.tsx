@@ -15,7 +15,7 @@ const ProfileSettingsPage: React.FC = () => {
     const [dialog, setDialog] = useState(false);
     const [deleting, setDeleting] = useState(false);
     const [err, setErr] = useState(false);
-    const { setName } = useAuth();
+    const { logout } = useAuth();
 
     useEffect(() => {
         authenticatedFetch(backendURL + "/profile", {
@@ -58,22 +58,13 @@ const ProfileSettingsPage: React.FC = () => {
             })
     };
 
-    const handleLogout = () => {
-        fetch(backendURL + "/signout", {
-            method: "POST",
-            credentials: "include",
-        })
-            .then(response => {
-                if (response.ok) {
-                    setName("");
-                    navigate('/');
-                } else {
-                    console.error("Logout failed");
-                }
-            })
-            .catch(error => {
-                console.error("Error during logout:", error);
-            });
+    const handleLogout = async () => {
+        try {
+            logout();
+            navigate('/');
+        } catch (err) {
+            console.error("Logout failed", err);
+        }
     };
 
     return (

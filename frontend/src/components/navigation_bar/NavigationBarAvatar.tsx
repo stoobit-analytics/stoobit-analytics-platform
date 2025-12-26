@@ -1,60 +1,48 @@
-import {Avatar, Divider, listClasses, ListItemText} from '@mui/material';
-import theme from "../../theme";
+import { Avatar, Divider, listClasses, ListItemText } from '@mui/material';
 import Menu from '@mui/material/Menu';
 import Button from "@mui/material/Button";
-import {useNavigate} from "react-router";
-import {useAuth} from "../../context/AuthContext";
+import { useNavigate } from "react-router";
+import { useAuth } from "../../context/AuthContext";
 import * as React from "react";
-import {styled} from "@mui/material/styles";
+import { styled } from "@mui/material/styles";
 import MuiMenuItem from "@mui/material/MenuItem";
-import {paperClasses} from "@mui/material/Paper";
-import {dividerClasses} from "@mui/material/Divider";
-import ListItemIcon, {listItemIconClasses} from "@mui/material/ListItemIcon";
+import { paperClasses } from "@mui/material/Paper";
+import { dividerClasses } from "@mui/material/Divider";
+import ListItemIcon, { listItemIconClasses } from "@mui/material/ListItemIcon";
 import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
-import {backendURL} from "../../utils/defaults";
-
+import theme from "../../theme";
 
 const MenuItem = styled(MuiMenuItem)({
     margin: '2px 0',
 });
 
-export function NavigationBarAvatar({name}: {name: string}) {
-
-    let navigate = useNavigate();
-    const { setName } = useAuth();
-
+export function NavigationBarAvatar() {
+    const navigate = useNavigate();
+    const { user, logout } = useAuth(); // nutzt neuen Context
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
     const open = Boolean(anchorEl);
+
+    if (!user) return null; // keine Anzeige, falls nicht eingeloggt
+
     const handleClick = (event: React.MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
     };
-    const handleClose = () => {
-        setAnchorEl(null);
-    };
+    const handleClose = () => setAnchorEl(null);
 
     const handleSettings = () => {
         navigate('/profile');
-        setAnchorEl(null);
-    }
+        handleClose();
+    };
 
-    const handleLogout = () => {
-        fetch(backendURL + "/signout", {
-            method: "POST",
-            credentials: "include",
-        })
-            .then(response => {
-                if (response.ok) {
-                    setName("");
-                    navigate('/');
-                } else {
-                    console.error("Logout failed");
-                }
-            })
-            .catch(error => {
-                console.error("Error during logout:", error);
-            });
-
-        setAnchorEl(null);
+    const handleLogout = async () => {
+        try {
+            await logout(); // Context kümmert sich um State und ggf Backend
+            navigate('/');
+        } catch (err) {
+            console.error("Logout failed", err);
+        } finally {
+            handleClose();
+        }
     };
 
     return (
@@ -69,34 +57,27 @@ export function NavigationBarAvatar({name}: {name: string}) {
             }}
         >
             <Avatar
-                sizes="small"
-                alt={name}
-                src="/static/images/avatar/7.jpg"
+                alt={user.name}
                 sx={{
                     width: 36,
                     height: 36,
                     backgroundColor: theme.palette.primary.main,
                 }}
-            />
+            >
+                {user.name.charAt(0).toUpperCase()}
+            </Avatar>
         </Button>
+
         <Menu
             anchorEl={anchorEl}
-            id="menu"
             open={open}
             onClose={handleClose}
-            onClick={handleClose}
             transformOrigin={{ horizontal: 'right', vertical: 'top' }}
             anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
             sx={{
-                [`& .${listClasses.root}`]: {
-                    padding: '4px',
-                },
-                [`& .${paperClasses.root}`]: {
-                    padding: 0,
-                },
-                [`& .${dividerClasses.root}`]: {
-                    margin: '4px -4px',
-                },
+                [`& .${listClasses.root}`]: { padding: '4px' },
+                [`& .${paperClasses.root}`]: { padding: 0 },
+                [`& .${dividerClasses.root}`]: { margin: '4px -4px' },
                 '& .MuiPaper-root': {
                     boxShadow: '0 2px 6px rgba(0, 0, 0, 0.1)',
                     borderRadius: 2,
@@ -104,33 +85,23 @@ export function NavigationBarAvatar({name}: {name: string}) {
                 },
             }}
         >
-            <MenuItem
-                onClick={handleSettings}
-                sx={{
-                    '&:hover': {
-                        borderRadius: 1,
-                    },
-                }}
-            >Profile</MenuItem>
+            <MenuItem onClick={handleSettings} sx={{ '&:hover': { borderRadius: 1 } }}>
+                Profile
+            </MenuItem>
             <Divider />
             <MenuItem
                 onClick={handleLogout}
                 sx={{
-                    [`& .${listItemIconClasses.root}`]: {
-                        ml: 'auto',
-                        minWidth: 0,
-                    },
-                    '&:hover': {
-                        borderRadius: 1,
-                    },
+                    [`& .${listItemIconClasses.root}`]: { ml: 'auto', minWidth: 0 },
+                    '&:hover': { borderRadius: 1 },
                 }}
             >
                 <ListItemText>Sign Out</ListItemText>
-                <ListItemIcon style={{ paddingLeft: 30 }}>
+                <ListItemIcon sx={{ pl: 3 }}>
                     <LogoutRoundedIcon fontSize="small" />
                 </ListItemIcon>
             </MenuItem>
         </Menu>
         </>
-    )
+    );
 }

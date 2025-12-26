@@ -3,10 +3,7 @@ import Box from '@mui/material/Box';
 import AppBar from '@mui/material/AppBar';
 import Toolbar from '@mui/material/Toolbar';
 import Button from '@mui/material/Button';
-import { useEffect } from 'react';
-import { authenticatedFetch } from '../../utils/authentication';
 import { useNavigate } from 'react-router';
-import { backendURL } from '../../utils/defaults';
 import { IconButton } from '@mui/material';
 import MenuRoundedIcon from '@mui/icons-material/MenuRounded';
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
@@ -30,21 +27,7 @@ const StyledToolbar = styled(Toolbar)(({ theme }) => ({
 export default function NewNavigationBar({open, handleDrawerToggle} : {open: boolean, handleDrawerToggle: () => void}) {
 
     const navigate = useNavigate();
-    const { name, setName } = useAuth();
-
-    useEffect(() => {
-        authenticatedFetch(backendURL + "/userdata")
-            .then(r => {
-                if (!r.ok) throw new Error("unauthenticated");
-                return r.json();
-            })
-            .then(data => {
-                setName(data.name);
-            })
-            .catch(() => {
-                setName("");
-            });
-    }, []);
+    const { isAuthenticated } = useAuth();
 
     return (
         <AppBar
@@ -81,8 +64,8 @@ export default function NewNavigationBar({open, handleDrawerToggle} : {open: boo
                 </Box>
 
                 <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-                    {name !== "" ? (
-                        <NavigationBarAvatar name={name} />
+                    {isAuthenticated ? (
+                        <NavigationBarAvatar />
                     ) : (
                         <>
                             <Button
@@ -107,80 +90,6 @@ export default function NewNavigationBar({open, handleDrawerToggle} : {open: boo
                             </Button>
                         </>
                     )}
-                    {/*<Drawer*/}
-                    {/*    anchor='left'*/}
-                    {/*    sx={*/}
-                    {/*        {*/}
-                    {/*            display: {*/}
-                    {/*                xs: 'inherit',*/}
-                    {/*                sm: 'none'*/}
-                    {/*            },*/}
-                    {/*            '& .MuiDrawer-paper': {*/}
-                    {/*                height: '100%',*/}
-                    {/*                width: '100%',*/}
-                    {/*            },*/}
-                    {/*        }*/}
-                    {/*    }*/}
-                    {/*    open={open}*/}
-                    {/*    onToggle={() => handleDrawerToggle}*/}
-                    {/*>*/}
-                    {/*    <Box*/}
-                    {/*        sx={{*/}
-                    {/*            display: 'flex',*/}
-                    {/*            justifyContent: 'flex-end',*/}
-                    {/*            p: 2,*/}
-                    {/*        }}*/}
-                    {/*    >*/}
-                    {/*        <IconButton onClick={handleDrawerToggle}>*/}
-                    {/*            <CloseRoundedIcon />*/}
-                    {/*        </IconButton>*/}
-                    {/*    </Box>*/}
-                    {/*    <Stack>*/}
-                    {/*        <Button*/}
-                    {/*            onClick={() => {*/}
-                    {/*                navigate('/projects');*/}
-                    {/*            }}*/}
-                    {/*            variant="text"*/}
-                    {/*            size="large"*/}
-                    {/*            disableRipple*/}
-                    {/*            disableFocusRipple*/}
-                    {/*            sx={{*/}
-                    {/*                color: 'black',*/}
-                    {/*                '&:hover': {*/}
-                    {/*                    backgroundColor: 'transparent',*/}
-                    {/*                    textDecoration: 'none',*/}
-                    {/*                },*/}
-                    {/*                '&:focus': {*/}
-                    {/*                    outline: 'none',*/}
-                    {/*                },*/}
-                    {/*            }}*/}
-                    {/*        >*/}
-                    {/*            Projects*/}
-                    {/*        </Button>*/}
-
-                    {/*        <Button*/}
-                    {/*            onClick={() => {*/}
-                    {/*                navigate('/documentation');*/}
-                    {/*            }}*/}
-                    {/*            variant="text"*/}
-                    {/*            size="large"*/}
-                    {/*            disableRipple*/}
-                    {/*            disableFocusRipple*/}
-                    {/*            sx={{*/}
-                    {/*                color: 'black',*/}
-                    {/*                '&:hover': {*/}
-                    {/*                    backgroundColor: 'transparent',*/}
-                    {/*                    textDecoration: 'none',*/}
-                    {/*                },*/}
-                    {/*                '&:focus': {*/}
-                    {/*                    outline: 'none',*/}
-                    {/*                },*/}
-                    {/*            }}*/}
-                    {/*        >*/}
-                    {/*            Documentation*/}
-                    {/*        </Button>*/}
-                    {/*    </Stack>*/}
-                    {/*</Drawer>*/}
                 </Box>
             </StyledToolbar>
         </AppBar>

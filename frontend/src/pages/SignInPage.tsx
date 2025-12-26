@@ -5,14 +5,12 @@ import { useNavigate } from "react-router";
 import FloatingCard from "../components/FloatingCard";
 import AbsoluteCenter from "../components/AbsoluteCenter";
 import { useState } from "react";
-import { backendURL } from "../utils/defaults";
 import LoadingComponent from "../components/LoadingComponent";
 import {useAuth} from "../context/AuthContext";
-import {authenticatedFetch} from "../utils/authentication";
 
 const SigninPage: React.FC = () => {
   let navigate = useNavigate();
-  const { setName } = useAuth();
+  const { signIn } = useAuth();
 
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -20,40 +18,21 @@ const SigninPage: React.FC = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const basicAuth = "Basic " + btoa(`${email}:${password}`);
-
     setLoading(true);
-    fetch(backendURL + "/signin", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": basicAuth
-      },
-      credentials: "include"
-    })
-        .then(r => {
-          setLoading(false);
-          if (!r.ok) throw new Error("signin failed");
-          return r.json();
-        })
-        .then(() => {
-          return authenticatedFetch(backendURL + "/userdata");
-        })
-        .then(r => {
-          if (!r.ok) throw new Error("userdata failed");
-          return r.json();
-        })
-        .then(data => {
-          setName(data.name);
-          navigate("/projects");
-        })
-        .catch(() => {
-          setLoading(false);
-          setError(true);
-        });
-  }
+    setError(false);
+
+    try {
+        await signIn(email, password); // Context macht alles
+        navigate("/projects");
+    } catch {
+        setError(true);
+    } finally {
+        setLoading(false);
+    }
+  };
+
 
   const isButtonDisabled = !password || !email;
 

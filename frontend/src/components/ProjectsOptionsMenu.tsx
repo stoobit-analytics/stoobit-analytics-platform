@@ -11,7 +11,6 @@ import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded';
 import MoreVertRoundedIcon from '@mui/icons-material/MoreVertRounded';
 import MenuButton from './ProjectsMenuButton';
 import { useNavigate } from 'react-router';
-import { backendURL } from '../utils/defaults';
 import {useAuth} from "../context/AuthContext";
 
 
@@ -21,7 +20,7 @@ const MenuItem = styled(MuiMenuItem)({
 
 export default function OptionsMenu() {
   let navigate = useNavigate();
-  const { setName } = useAuth();
+  const { logout } = useAuth();
 
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
@@ -37,25 +36,16 @@ export default function OptionsMenu() {
     setAnchorEl(null);
   }
 
-  const handleLogout = () => {
-    fetch(backendURL + "/signout", {
-      method: "POST",
-      credentials: "include", 
-    })
-      .then(response => {
-        if (response.ok) {
-          setName("");
-          navigate('/');
-        } else {
-          console.error("Logout failed");
+    const handleLogout = async () => {
+        try {
+            await logout(); // Context kümmert sich um State und ggf Backend
+            navigate('/');
+        } catch (err) {
+            console.error("Logout failed", err);
+        } finally {
+            handleClose();
         }
-      })
-      .catch(error => {
-        console.error("Error during logout:", error);
-      });
-
-      setAnchorEl(null);
-  };
+    };
   
 
   return (

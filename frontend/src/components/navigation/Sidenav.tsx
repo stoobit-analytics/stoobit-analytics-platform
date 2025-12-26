@@ -8,17 +8,17 @@ import Typography from '@mui/material/Typography';
 import { useNavigate } from 'react-router';
 import {useMediaQuery} from '@mui/material';
 import {DescriptionRounded, WorkRounded} from '@mui/icons-material';
-import {UserFields} from "../../models/User";
 import theme from "../../theme";
 import MenuContent from "../ProjectsMenuContent";
 import SelectContent from "../ProjectsSelectContent";
 import OptionsMenu from "../ProjectsOptionsMenu";
 import {SidenavLink} from "./SidenavLink";
 import {SidenavLinkGroup} from "./SidenavLinkGroup";
+import {User} from "../../context/AuthContext";
 
 
 type SidebarProps = {
-    user: Record<UserFields, string>;
+    user: User | null;
     open: boolean;
     setOpen: (o: boolean) => void;
     showProjectNav: boolean;
@@ -96,7 +96,7 @@ export default function Sidenav({ user, open, setOpen, showProjectNav }: Sidebar
                 </> }
 
                 {/* User area / Logout (mobile) */}
-                { user.name &&
+                { user &&
                     <Box sx={{ display: { sm: 'none' } }}>
                         <Stack
                             direction="row"
