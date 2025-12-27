@@ -1,10 +1,9 @@
 import { Widget } from "../../models/Widget";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
-import { Box, CircularProgress, Stack, Typography } from "@mui/material";
+import { Box, CircularProgress, Typography } from "@mui/material";
 import { Status } from "../WidgetContainer";
 import MapChart from "../Charts/MapChart";
-import { Event } from "../../models/Event"
 import { isIsoDate } from "./PieChartContainer";
 import { getStartTime } from "../AddWidget/TimeRangeSelector";
 import { authenticatedFetch } from "../../utils/authentication";
@@ -22,14 +21,14 @@ export const MapChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
     const { projectid } = useParams();
     const navigate = useNavigate();
 
-    const [events, setEvents] = useState<Event[]>([]);
+    const [events, setEvents] = useState<Record<string, number>>({});
     const [isLoading, setLoading] = useState(true);
 
     useEffect(() => {
         onStatusChanged('loading');
         setLoading(true);
 
-        setEvents([]);
+        setEvents({});
 
         const sendable = { ...widget };
         if (!isIsoDate(sendable.end_time))
@@ -69,6 +68,9 @@ export const MapChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
         widget.unique_users, retrigger
     ]);
 
+    console.log("events");
+    console.log(events);
+
     return (<>
         <Box
             display="flex"
@@ -81,7 +83,7 @@ export const MapChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
             ) : events.length === 0 ? (
                 <Typography>No Data to Display</Typography>
             ) : (
-                <MapChart widget={widget} events={events} />
+                <MapChart widget={widget} events={[]} mode="choropleth" countryData={events} />
             )}
         </Box>
     </>);
