@@ -140,39 +140,45 @@ export default function MapChart({
 
                 /* Hover-Logik */
                 let hoveredId: number | null = null;
+                const popup = new maplibregl.Popup({
+                    closeButton: false,
+                    closeOnClick: false,
+                });
 
                 map.on("mousemove", "countries-fill", (e: any) => {
                     if (!e.features?.length) return;
 
-                    const id = e.features[0].id;
+                    const feature = e.features[0];
+                    const id = feature.id;
                     if (id == null) return;
 
                     if (hoveredId !== null) {
-                        map.setFeatureState(
-                            { source: "countries", id: hoveredId },
-                            { hover: false }
-                        );
+                        map.setFeatureState({ source: "countries", id: hoveredId }, { hover: false });
                     }
 
                     hoveredId = id;
-                    map.setFeatureState(
-                        { source: "countries", id },
-                        { hover: true }
-                    );
+                    map.setFeatureState({ source: "countries", id }, { hover: true });
 
                     map.getCanvas().style.cursor = "pointer";
+
+                    // Tooltip direkt an Mausposition
+                    const countryName = feature.properties.NAME_EN || "Unknown";
+                    const countryValue = feature.properties.value ?? 0;
+                    popup
+                        .setLngLat(e.lngLat) // Mauskoordinaten
+                        .setHTML(`${countryName}: ${countryValue}`)
+                        .addTo(map);
                 });
 
                 map.on("mouseleave", "countries-fill", () => {
                     if (hoveredId !== null) {
-                        map.setFeatureState(
-                            { source: "countries", id: hoveredId },
-                            { hover: false }
-                        );
+                        map.setFeatureState({ source: "countries", id: hoveredId }, { hover: false });
                     }
                     hoveredId = null;
                     map.getCanvas().style.cursor = "";
+                    popup.remove();
                 });
+
             }
 
             /* ============================
