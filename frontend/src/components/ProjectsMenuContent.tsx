@@ -16,11 +16,8 @@ import {SidenavLink} from "./navigation/SidenavLink";
 import {SidenavLinkGroup} from "./navigation/SidenavLinkGroup";
 
 
-export default function MenuContent({
-    onSelected
-}: {
-    onSelected: () => void
-}) {
+export default function MenuContent() {
+
     const navigate = useNavigate();
     const location = useLocation();
     const { projectid, dashboardid } = useParams();
@@ -92,7 +89,6 @@ export default function MenuContent({
                     selected={location.pathname === `/projects/${projectid}/events`}
                     icon={<FormatListBulletedRounded />}
                     onClick={() => {
-                        onSelected();
                         navigate(`/projects/${projectid}/events`);
                     }}
                 />
@@ -112,7 +108,6 @@ export default function MenuContent({
                     selected={location.pathname === `/projects/${projectid}/settings`}
                     icon={<SettingsRounded />}
                     onClick={() => {
-                        onSelected();
                         navigate(`/projects/${projectid}/settings`);
                     }}
                 />
@@ -136,7 +131,6 @@ export default function MenuContent({
                             selected={item.id === dashboardid}
                             icon={<BarChartRounded />}
                             onClick={() => {
-                                onSelected();
                                 navigate(`/projects/${projectid}/${item.id}?title=${item.name}`)
                             }}
                             deleteLoading={deleteLoading}

@@ -1,4 +1,4 @@
-import { Box, Button, Stack, Typography } from "@mui/material"
+import { Box, Stack, Typography } from "@mui/material"
 import SATextField from "../components/TextField";
 import { useNavigate } from "react-router";
 
@@ -7,6 +7,7 @@ import AbsoluteCenter from "../components/AbsoluteCenter";
 import { useState } from "react";
 import LoadingComponent from "../components/LoadingComponent";
 import {useAuth} from "../context/AuthContext";
+import {SAButton} from "../components/buttons/SAButton";
 
 const SigninPage: React.FC = () => {
   let navigate = useNavigate();
@@ -58,24 +59,12 @@ const SigninPage: React.FC = () => {
                 Don't have an account yet?
               </Typography>
               <Box display="flex" justifyContent="center" alignItems="center" mt={1}>
-                <Button
-                  variant="text"
-                  disableRipple
-                  onClick={() => navigate("/register")}
-                  sx={{
-                    textTransform: "none",
-                    p: 0,
-                    fontWeight: 600,
-                    fontSize: "0.9rem",
-                    color: "primary.main",
-                    '&:hover': {
-                      backgroundColor: "transparent",
-                      textDecoration: "underline",
-                    },
-                  }}
-                >
-                  Register here...
-                </Button>
+                  <SAButton
+                      variant="text"
+                      onClick={() => navigate("/register")}
+                  >
+                      Register here...
+                  </SAButton>
               </Box>
             </Stack>
             <Box flexGrow={1} />
@@ -113,19 +102,15 @@ const SigninPage: React.FC = () => {
             <Box flexGrow={1} />
 
             <LoadingComponent open={loading}>
-              <Button
-                variant="contained"
-                disableElevation
-                disabled={isButtonDisabled}
-                type="submit"
-                sx={{
-                  height: 45,
-                  borderRadius: 2.4,
-                  px: 10,
-                }}
-              >
-                Sign In
-              </Button>
+                <SAButton
+                    variant="contained"
+                    disabled={isButtonDisabled}
+                    type="submit"
+                    sx={{ px: 10, }}
+                >
+                    Sign In
+                </SAButton>
+
             </LoadingComponent>
           
 

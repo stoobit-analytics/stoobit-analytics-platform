@@ -1,7 +1,7 @@
 // @ts-ignore if needed
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 
-import { Box, Button, Stack, Typography } from "@mui/material";
+import { Box, Stack, Typography } from "@mui/material";
 
 import { ReactNode, useEffect, useState } from "react";
 import { authenticatedFetch } from "../utils/authentication";
@@ -10,6 +10,7 @@ import { backendURL } from "../utils/defaults";
 import { LineChart } from '@mui/x-charts/LineChart';
 import { PublicRounded, TagRounded, TimelineRounded } from '@mui/icons-material';
 import theme from '../theme';
+import {SAButton} from "../components/buttons/SAButton";
 
 const LandingPage: React.FC = () => {
   let navigate = useNavigate();
@@ -122,7 +123,7 @@ struct ContentView: View {
 
   return (
     <div>
-      <Stack direction="column" alignItems="center" paddingTop={7} paddingBottom={6}>
+      <Stack direction="column" alignItems="center" paddingBottom={6}>
         <Typography
           style={{
             fontSize: '55px',
@@ -316,6 +317,7 @@ struct ContentView: View {
                 <LanguageBox title="Swift" image="swift.svg" />
                 <LanguageBox title="Kotlin" image="kotlin.svg" />
                 <LanguageBox title="React" image="react.svg" />
+                <LanguageBox title="Flutter" image="flutter.svg" />
               </Box>
 
               <Typography
@@ -327,7 +329,7 @@ struct ContentView: View {
               >
                 {
                   `Integrate in seconds with just a few lines of code.
-                Whether you're building in Swift, Kotlin, or React Native — stoobit analytics gets out of your way and lets you focus on building features, not setting up infrastructure.
+                Whether you're building in Swift, Kotlin, React Native or Flutter — stoobit analytics gets out of your way and lets you focus on building features, not setting up infrastructure.
                 No boilerplate, no config hell — just clean APIs, real-time tracking, and insights that work out of the box.`
                 }
               </Typography>
@@ -335,20 +337,19 @@ struct ContentView: View {
           </Stack>
         </Stack>
 
-        <Button
-          variant="outlined"
-          style={{ fontSize: "15px" }}
-          onClick={() => {
-            navigate('/register');
-          }}
-          sx={{
-            height: 55,
-            borderRadius: 2.4,
-            paddingX: 5
-          }}
-        >
-          Get Started
-        </Button>
+          <SAButton
+              variant="outlined"
+              onClick={() => {
+                  navigate('/register');
+              }}
+              sx={{
+                  height: 55,
+                  px: 5,
+                  fontSize: "15px",
+              }}
+          >
+              Get started
+          </SAButton>
       </Stack>
     </div>
   );

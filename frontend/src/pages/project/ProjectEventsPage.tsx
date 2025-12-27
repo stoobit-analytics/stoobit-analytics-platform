@@ -1,6 +1,6 @@
 import { useNavigate, useParams } from "react-router";
 
-import { Stack, Table, TableBody, TableContainer, TableHead, TableRow, Box, Collapse, Button, Typography, TableCell, IconButton, } from "@mui/material";
+import { Stack, Table, TableBody, TableContainer, TableHead, TableRow, Box, Collapse, TableCell, IconButton, } from "@mui/material";
 import { ChevronRightRounded } from "@mui/icons-material";
 import { useEffect, useState } from "react";
 import { authenticatedFetch } from "../../utils/authentication";
@@ -17,6 +17,8 @@ import { Tag } from "../../models/Widget";
 import FilterAltRoundedIcon from '@mui/icons-material/FilterAltRounded';
 import FilterAltOffRoundedIcon from '@mui/icons-material/FilterAltOffRounded';
 import FiltersSidebar from "../../widgets/AddWidget/FiltersSidebar";
+import {Heading} from "../../components/text/Heading";
+import {SAButton} from "../../components/buttons/SAButton";
 
 export type Filters = {
     unique_users: boolean;
@@ -88,13 +90,7 @@ const ProjectEventsPage: React.FC = () => {
 
     return (
         <>
-            <Typography
-                variant="h4"
-                component="h1"
-                fontWeight={700}
-            >
-                Events
-            </Typography>
+            <Heading title="Events" subtitle="View, filter and analyze events of the last minutes" />
 
 
             {filtersMenuExpanded && <FiltersSidebar filters={filters} setFilters={setFilters}
@@ -196,13 +192,13 @@ const ProjectEventsPage: React.FC = () => {
 
                 <Box sx={{ paddingBottom: 3 }}>
                     <LoadingComponent open={loading}>
-                        <Button
+                        <SAButton
                             variant="outlined"
-                            color="primary"
-                            onClick={()=>loadMore(events.length)}
                             disabled={!loadMoreEnabled}
-                            sx={{ borderRadius: 2.4, height: 45, px: 5, }}
-                        >Load More...</Button>
+                            onClick={()=>loadMore(events.length)}
+                        >
+                            Load more...
+                        </SAButton>
                     </LoadingComponent>
                 </Box>
             </Stack> : <NoEventsPlaceholder />

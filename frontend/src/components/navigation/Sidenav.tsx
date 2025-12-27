@@ -29,12 +29,13 @@ export default function Sidenav({ user, open, setOpen, showProjectNav }: Sidebar
     let navigate = useNavigate();
     const isSmallScreen = useMediaQuery(theme.breakpoints.down('sm'));
 
+
     return (
         <>
             <Drawer
                 variant={!isSmallScreen ? "permanent" : "temporary"}
                 onClose={() => setOpen(false)}
-                anchor='left'
+                anchor="left"
                 open={open}
                 onToggle={() => setOpen(!open)}
                 sx={{
@@ -64,13 +65,15 @@ export default function Sidenav({ user, open, setOpen, showProjectNav }: Sidebar
                     </SidenavLinkGroup>
 
 
-                    <Divider />
                 </> }
 
 
 
                 {/* Project Links (mobile & desktop) */}
                 { showProjectNav && <>
+
+                    <Divider />
+
                     <Box
                         sx={{
                             display: 'flex',
@@ -86,14 +89,15 @@ export default function Sidenav({ user, open, setOpen, showProjectNav }: Sidebar
                     <Box
                         sx={{
                             overflow: 'auto',
-                            height: '100%',
                             display: 'flex',
                             flexDirection: 'column',
                         }}
                     >
-                        <MenuContent onSelected={() => setOpen(false)} />
+                        <MenuContent />
                     </Box>
                 </> }
+
+                <Box flexGrow={1} />
 
                 {/* User area / Logout (mobile) */}
                 { user &&
@@ -111,7 +115,6 @@ export default function Sidenav({ user, open, setOpen, showProjectNav }: Sidebar
                             <Avatar
                                 onClick={() => {
                                     navigate("/profile");
-                                    setOpen(false);
                                 }}
                                 sizes="small"
                                 alt={user.name}

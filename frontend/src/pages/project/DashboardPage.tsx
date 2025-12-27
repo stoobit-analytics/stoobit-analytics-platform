@@ -5,12 +5,13 @@ import { useEffect, useState } from 'react';
 import { authenticatedFetch } from '../../utils/authentication';
 import { backendURL } from '../../utils/defaults';
 import { Widget } from '../../models/Widget';
-import { Button, Stack, Typography } from '@mui/material';
+import { Button, Stack } from '@mui/material';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import { WidgetContainer } from '../../widgets/WidgetContainer';
 import LoadingOverlay from '../../components/LoadingOverlay';
 import NoWidgetsPlaceholder from '../../components/NoWidgetsPlaceholder';
 import AddWidgetModal from '../../widgets/AddWidget/AddWidgetModal';
+import {Heading} from "../../components/text/Heading";
 
 export const widgetHeight = 370;
 export const DashboardPage: React.FC = () => {
@@ -93,14 +94,7 @@ export const DashboardPage: React.FC = () => {
     return <>
         {loading && <LoadingOverlay showSidebar={true} />}
 
-        <Typography
-            variant="h4"
-            component="h1"
-            fontWeight={700}
-            sx={{ pb: 3 }}
-        >
-            {title}
-        </Typography>
+        <Heading title={title ?? ""} />
 
         {widgets.length === 0 ? <NoWidgetsPlaceholder onClick={
             () => handleOpen(0, 0)

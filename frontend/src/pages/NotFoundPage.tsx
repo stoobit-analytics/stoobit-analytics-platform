@@ -1,5 +1,6 @@
-import { Box, Typography, Button } from '@mui/material';
+import { Box, Typography } from '@mui/material';
 import { useNavigate } from 'react-router';
+import {SAButton} from "../components/buttons/SAButton";
 
 const NotFoundPage = () => {
     const navigate = useNavigate();
@@ -7,7 +8,6 @@ const NotFoundPage = () => {
     return (
         <>
             <Box
-                height="100vh"
                 display="flex"
                 flexDirection="column"
                 justifyContent="center"
@@ -18,20 +18,13 @@ const NotFoundPage = () => {
                 <Typography variant="h1" fontWeight={700} fontSize="10rem">
                     404
                 </Typography>
-                <Button
+                <SAButton
                     variant="outlined"
-                    color="primary"
-                    onClick={() => {
-                        navigate("/")
-                    }}
-                    sx={{
-                        height: 45,
-                        borderRadius: 2.4,
-                        px: 5,
-                    }}
+                    onClick={() => { navigate("/"); }}
+                    sx={{ px: 5, }}
                 >
-                   Go Home
-                </Button>
+                    Go home
+                </SAButton>
             </Box>
         </>
     );
