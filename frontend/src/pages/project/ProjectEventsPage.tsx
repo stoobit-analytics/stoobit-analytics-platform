@@ -1,7 +1,6 @@
 import { useNavigate, useParams } from "react-router";
 
-import { Stack, Table, TableBody, TableContainer, TableHead, TableRow, Box, Collapse, TableCell, IconButton, } from "@mui/material";
-import { ChevronRightRounded } from "@mui/icons-material";
+import { Stack, Box, IconButton, } from "@mui/material";
 import { useEffect, useState } from "react";
 import { authenticatedFetch } from "../../utils/authentication";
 import { backendURL } from "../../utils/defaults";
@@ -19,6 +18,7 @@ import FilterAltOffRoundedIcon from '@mui/icons-material/FilterAltOffRounded';
 import FiltersSidebar from "../../widgets/AddWidget/FiltersSidebar";
 import {Heading} from "../../components/text/Heading";
 import {SAButton} from "../../components/buttons/SAButton";
+import {SATable} from "../../components/SATable";
 
 export type Filters = {
     unique_users: boolean;
@@ -32,23 +32,16 @@ const ProjectEventsPage: React.FC = () => {
     const navigate = useNavigate();
     const { projectid } = useParams();
 
-    const [expandedRow, setExpandedRow] = useState<number | null>(null);
-    const handleRowClick = (rowIndex: number) => {
-        setExpandedRow(expandedRow === rowIndex ? null : rowIndex);
-    };
-
 
     const [loading, setLoading] = useState(true);
     const [events, setEvents] = useState<Event[]>([]);
     const [loadMoreEnabled, setLoadMoreEnabled] = useState(true);
     const [filtersMenuExpanded, setFiltersMenuExpanded] = useState(false);
     const [filters, setFilters] = useState<Filters>({ unique_users: false, start_time: '', end_time: '', filters: [] });
-    const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
 
-    const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-    setAnchorEl(event.currentTarget);
-    setFiltersMenuExpanded(!filtersMenuExpanded);
-  };
+    const handleClick = () => {
+      setFiltersMenuExpanded(!filtersMenuExpanded);
+    };
     const loadMore = (l: number) => {
         authenticatedFetch(
             backendURL + `/events/${projectid}/` + l,
@@ -90,7 +83,16 @@ const ProjectEventsPage: React.FC = () => {
 
     return (
         <>
-            <Heading title="Events" subtitle="View, filter and analyze events of the last minutes" />
+            <Heading title="Events" subtitle="View, filter and analyze events of the last minutes" >
+
+                <IconButton onClick={handleClick}>
+                    {(filters.end_time === '' && filters.start_time === '' && !filters.unique_users && filters.filters.length === 0) ?
+                        <FilterAltOffRoundedIcon />
+                        : <FilterAltRoundedIcon />
+                    }
+                </IconButton>
+
+            </Heading>
 
 
             {filtersMenuExpanded && <FiltersSidebar filters={filters} setFilters={setFilters}
@@ -107,88 +109,30 @@ const ProjectEventsPage: React.FC = () => {
                 sx={{ paddingTop: 0 }}
             >
 
-                <TableContainer sx={{ width: "90vw" }}>
-                    <Table>
-                        <TableHead>
-                            <TableRow key={"filters"}>
-                            
-                                <TableCell sx={{
-                                    borderBottom: "none"
-                                }}>
-                                    <IconButton onClick={handleClick}>
-                                    {(filters.end_time === '' && filters.start_time === '' && filters.unique_users == false && filters.filters.length === 0) ?
-                                        <FilterAltOffRoundedIcon />
-                                        : <FilterAltRoundedIcon />
-                                    }
-                                    </IconButton>
-                                </TableCell>
-                            </TableRow>
-                            <TableRow key={"header"}>
-                                <TableCell>Event</TableCell>
-                                <TableCell
-                                    sx={{
-                                        display: { xs: 'none', sm: 'none', md: 'table-cell' }
-                                    }}
-                                >
-                                    User
-                                </TableCell>
-                                <TableCell>Time</TableCell>
-                                <TableCell>Country</TableCell>
-                                <TableCell></TableCell>
-                            </TableRow>
-                        </TableHead>
-                        <TableBody>
-                            {events.map((event, index) => (
-                                <React.Fragment key={event.id}>
-                                    <TableRow
-                                        onClick={() => handleRowClick(index)}
-                                        sx={{
-                                            cursor: 'pointer',
-                                            '&:hover': {
-                                                backgroundColor: 'rgba(0, 0, 0, 0.04)',
-                                            },
-                                            '& .MuiTableCell-root': {
-                                                border: expandedRow === index ? 'bottom' : 'none',
-                                            },
-                                        }}
-                                    >
-                                        <TableCell>{event.name}</TableCell>
-                                        <TableCell
-                                            sx={{
-                                                display: { xs: 'none', sm: 'none', md: 'table-cell' }
-                                            }}
-                                        >
-                                            {event.defaultProps.user_id}
-                                        </TableCell>
-                                        <TableCell>{formatDate(event.time)}</TableCell>
-                                        <TableCell>{event.defaultProps.country}</TableCell>
-                                        <TableCell>
-                                            <ChevronRightRounded
-                                                sx={{
-                                                    transition: 'transform 0.3s ease',
-                                                    transform: expandedRow === index ? 'translateY(4.5px) rotate(90deg)' : 'translateY(4.5px) rotate(0deg)',
-                                                    color: 'grey.400',
-                                                    marginTop: '0px',
-                                                }}
-                                            />
-                                        </TableCell>
-                                    </TableRow>
+                <SATable
+                    columns={[
+                        { label: "Event", field: "name" },
+                        { label: "User", field: "user_id", hiddenOn: "md" },
+                        { label: "Time", field: "time" },
+                        { label: "Country", field: "country" },
+                    ]}
+                    data={events.map(e => ({
+                        id: e.id,
+                        name: e.name,
+                        user_id: e.defaultProps.user_id,
+                        time: formatDate(e.time),
+                        country: e.defaultProps.country,
+                        defaultProps: e.defaultProps,
+                        customProps: e.customProps,
+                    }))}
+                    renderExpanded={(row) => (
+                        <>
+                            <PropsGrid data={row.defaultProps} />
+                            <PropsGrid data={row.customProps} />
+                        </>
+                    )}
+                />
 
-                                    <TableRow>
-                                        <TableCell colSpan={6} sx={{ padding: 0, }}>
-                                            <Collapse in={expandedRow === index} timeout="auto" unmountOnExit>
-                                                <Stack direction="column" sx={{ padding: 2 }} spacing={4.5}>
-                                                    <PropsGrid data={event.defaultProps} />
-                                                    <PropsGrid data={event.customProps} />
-                                                </Stack>
-                                            </Collapse>
-                                        </TableCell>
-                                    </TableRow>
-                                </React.Fragment>
-                            ))}
-                        </TableBody>
-                    </Table>
-                </TableContainer>
 
                 <Box sx={{ paddingBottom: 3 }}>
                     <LoadingComponent open={loading}>
