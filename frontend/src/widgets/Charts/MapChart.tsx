@@ -7,7 +7,8 @@ import theme from "../../theme";
 
 interface MapChartProps {
     widget: Widget;
-    data: Record<string, number>;
+    mapType: "coordinates" | "countries";
+    data: Record<string, number> | { lon: number; lat: number }[];
 }
 
 /* ============================
@@ -24,59 +25,10 @@ function getFirstLabelLayerId(map: maplibregl.Map): string | undefined {
     }
 }
 
-/* ---------- Coordinate Parsing ---------- */
-
-function isDecimalPair(key: string): boolean {
-    return /^-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$/.test(key);
-}
-
-function isGeoURI(key: string): boolean {
-    return /^geo:-?\d+(\.\d+)?,-?\d+(\.\d+)?/.test(key);
-}
-
-function isDMS(key: string): boolean {
-    return /[NS].*[EW]/i.test(key);
-}
-
-function dmsToDecimal(d: number, m: number, s: number, dir: string): number {
-    let val = d + m / 60 + s / 3600;
-    return dir === "S" || dir === "W" ? -val : val;
-}
-
-function parseDMS(input: string): number {
-    const m = input.match(/(\d+)°\s*(\d+)′\s*([\d.]+)″\s*([NSEW])/i);
-    if (!m) throw new Error("Invalid DMS");
-    return dmsToDecimal(+m[1], +m[2], +m[3], m[4].toUpperCase());
-}
-
-function parseCoordinates(key: string): [number, number] | null {
-    try {
-        if (isGeoURI(key)) {
-            const [, lat, lon] = key.match(/^geo:([^,]+),([^,]+)/)!;
-            return [+lon, +lat];
-        }
-
-        if (isDecimalPair(key)) {
-            const [a, b] = key.split(",").map(Number);
-            return Math.abs(a) <= 90 ? [b, a] : [a, b];
-        }
-
-        if (isDMS(key)) {
-            const parts = key.split(/\s+/);
-            if (parts.length !== 2) return null;
-            return [parseDMS(parts[1]), parseDMS(parts[0])];
-        }
-
-        return null;
-    } catch {
-        return null;
-    }
-}
-
 /* ============================
    Component
 ============================ */
-export default function MapChart({ widget, data }: MapChartProps) {
+export default function MapChart({ widget, mapType, data }: MapChartProps) {
     const mapRef = useRef<HTMLDivElement | null>(null);
 
     useEffect(() => {
@@ -95,23 +47,10 @@ export default function MapChart({ widget, data }: MapChartProps) {
             const beforeId = getFirstLabelLayerId(map);
 
             /* ============================
-               Daten klassifizieren
-            ============================ */
-
-            const countryData: Record<string, number> = {};
-            const points: { lon: number; lat: number; value: number }[] = [];
-
-            Object.entries(data).forEach(([key, value]) => {
-                const coords = parseCoordinates(key);
-                coords
-                    ? points.push({ lon: coords[0], lat: coords[1], value })
-                    : (countryData[key] = value);
-            });
-
-            /* ============================
                CHOROPLETH
             ============================ */
-            if (Object.keys(countryData).length) {
+            if (mapType == "countries") {
+                const countryData = data as Record<string, number>;
                 const response = await fetch(
                     "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson"
                 );
@@ -242,38 +181,79 @@ export default function MapChart({ widget, data }: MapChartProps) {
             /* ============================
                KOORDINATEN / EVENTS
             ============================ */
-            if (points.length) {
+            if (mapType === "coordinates") {
+                const coordinateData = data as { lon: number; lat: number }[];
+
                 map.addSource("points", {
                     type: "geojson",
                     data: {
                         type: "FeatureCollection",
-                        features: points.map((p) => ({
+                        features: coordinateData.map((p) => ({
                             type: "Feature",
-                            properties: { value: p.value },
+                            properties: { },
                             geometry: {
                                 type: "Point",
                                 coordinates: [p.lon, p.lat],
                             },
                         })),
                     },
+                    cluster: true,
+                    clusterRadius: 50,
+                    clusterMaxZoom: 6,
                 });
 
-                const maxValue = Math.max(...points.map((p) => p.value));
-
+                /* =========================
+                   Cluster-Kreise
+                ========================= */
                 map.addLayer({
-                    id: "points-circle",
+                    id: "clusters",
                     type: "circle",
                     source: "points",
+                    filter: ["has", "point_count"],
                     paint: {
+                        "circle-color": theme.palette.primary.main,
                         "circle-radius": [
-                            "interpolate",
-                            ["linear"],
-                            ["get", "value"],
-                            0,
-                            4,
-                            maxValue,
-                            10,
+                            "step",
+                            ["get", "point_count"],
+                            15,
+                            10, 20,
+                            50, 30,
+                            100, 40,
                         ],
+                        "circle-opacity": 0.85,
+                        "circle-stroke-width": 1,
+                        "circle-stroke-color": "#fff",
+                    },
+                });
+
+                /* =========================
+                   Cluster-Zahlen
+                ========================= */
+                map.addLayer({
+                    id: "cluster-count",
+                    type: "symbol",
+                    source: "points",
+                    filter: ["has", "point_count"],
+                    layout: {
+                        "text-field": "{point_count_abbreviated}",
+                        "text-font": ["Open Sans Bold"],
+                        "text-size": 12,
+                    },
+                    paint: {
+                        "text-color": "#fff",
+                    },
+                });
+
+                /* =========================
+                   Einzelpunkte
+                ========================= */
+                map.addLayer({
+                    id: "unclustered-point",
+                    type: "circle",
+                    source: "points",
+                    filter: ["!", ["has", "point_count"]],
+                    paint: {
+                        "circle-radius": 5,
                         "circle-color": theme.palette.primary.main,
                         "circle-opacity": 0.85,
                         "circle-stroke-color": "#fff",
@@ -281,26 +261,45 @@ export default function MapChart({ widget, data }: MapChartProps) {
                     },
                 });
 
+                /* =========================
+                   Hover Popup (Einzelpunkt)
+                ========================= */
                 const pointPopup = new maplibregl.Popup({
                     closeButton: false,
                     closeOnClick: false,
                 });
 
-                map.on("mouseenter", "points-circle", (e: any) => {
+                map.on("mouseenter", "unclustered-point", (e: any) => {
                     if (!e.features?.length) return;
-                    const f = e.features[0];
 
                     map.getCanvas().style.cursor = "pointer";
 
                     pointPopup
-                        .setLngLat(f.geometry.coordinates)
-                        .setHTML(`${f.geometry.coordinates}: ${f.properties.value}`)
+                        .setLngLat(e.features[0].geometry.coordinates)
+                        .setHTML(`${e.features[0].geometry.coordinates}`)
                         .addTo(map);
                 });
 
-                map.on("mouseleave", "points-circle", () => {
+                map.on("mouseleave", "unclustered-point", () => {
                     map.getCanvas().style.cursor = "";
                     pointPopup.remove();
+                });
+
+                /* =========================
+                   Klick auf Cluster → reinzoomen
+                ========================= */
+                map.on("click", "clusters", async (e: any) => {
+                    const feature = e.features[0];
+                    const clusterId = feature.properties.cluster_id;
+
+                    const source = map.getSource("points") as maplibregl.GeoJSONSource;
+
+                    const zoom = await source.getClusterExpansionZoom(clusterId);
+
+                    map.easeTo({
+                        center: feature.geometry.coordinates,
+                        zoom,
+                    });
                 });
             }
         });
