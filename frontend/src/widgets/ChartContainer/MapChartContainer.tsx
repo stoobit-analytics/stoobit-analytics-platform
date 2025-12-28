@@ -83,7 +83,7 @@ export const MapChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
             ) : events.length === 0 ? (
                 <Typography>No Data to Display</Typography>
             ) : (
-                <MapChart widget={widget} events={[]} mode="choropleth" countryData={events} />
+                <MapChart widget={widget} data={events} />
             )}
         </Box>
     </>);
