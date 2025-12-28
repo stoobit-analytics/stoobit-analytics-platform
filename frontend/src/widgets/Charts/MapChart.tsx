@@ -40,8 +40,11 @@ export default function MapChart({ widget, mapType, data }: MapChartProps) {
             center: [10, 50],
             zoom: 2,
         });
+        map.dragRotate.disable();
+        map.touchZoomRotate.disableRotation();
+        map.keyboard.disableRotation();
 
-        map.addControl(new maplibregl.NavigationControl(), "top-right");
+        map.addControl(new maplibregl.NavigationControl({showCompass: false}), "top-right");
 
         map.on("load", async () => {
             const beforeId = getFirstLabelLayerId(map);
