@@ -2,7 +2,6 @@ import { styled } from '@mui/material/styles';
 import Box from '@mui/material/Box';
 import AppBar from '@mui/material/AppBar';
 import Toolbar from '@mui/material/Toolbar';
-import Button from '@mui/material/Button';
 import { useNavigate } from 'react-router';
 import { IconButton } from '@mui/material';
 import MenuRoundedIcon from '@mui/icons-material/MenuRounded';
@@ -11,14 +10,13 @@ import NavigationBarButton from "./NavigationBarButton";
 import {useAuth} from "../../context/AuthContext";
 import {NavigationBarAvatar} from "./NavigationBarAvatar";
 import {NavigationBarCompanyLogo} from "./NavigationBarCompanyLogo";
+import {ThemeToggle} from "../buttons/ThemeToggle";
 
-const StyledToolbar = styled(Toolbar)(({ theme }) => ({
+const StyledToolbar = styled(Toolbar)(() => ({
     display: 'flex',
     justifyContent: 'space-between',
     flexShrink: 0,
     backdropFilter: 'blur(24px)',
-    borderColor: theme.palette.divider,
-    backgroundColor: "#ebf1ff",
     boxShadow: '0 2px 6px rgba(14, 10, 10, 0.05)',
     padding: '20px 26px',
     height: '64px',
@@ -35,7 +33,6 @@ export default function NewNavigationBar({open, handleDrawerToggle} : {open: boo
             enableColorOnDark
             sx={{
                 boxShadow: 0,
-                bgcolor: 'transparent',
                 backgroundImage: 'none',
             }}
         >
@@ -44,7 +41,7 @@ export default function NewNavigationBar({open, handleDrawerToggle} : {open: boo
                 <Box sx={{ flexGrow: 1, display: 'flex' }}>
                     <IconButton
                         onClick={handleDrawerToggle}
-                        sx={{ color: 'white', display: { xs: 'flex', sm: 'none' }, mr: '16px' }}
+                        sx={{ display: { xs: 'flex', sm: 'none' }, mr: '16px', color: 'primary.contrastText' }}
                     >
                         { open ? <CloseRoundedIcon /> : <MenuRoundedIcon /> }
                     </IconButton>
@@ -63,31 +60,20 @@ export default function NewNavigationBar({open, handleDrawerToggle} : {open: boo
                     </Box>
                 </Box>
 
-                <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-                    {isAuthenticated ? (
-                        <NavigationBarAvatar />
+                <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', color: 'primary.contrastText' }}>
+                    {isAuthenticated ? (<>
+                            <ThemeToggle />
+                            <NavigationBarAvatar />
+                        </>
                     ) : (
                         <>
-                            <Button
-                                color="primary"
-                                variant="text"
-                                size="small"
-                                onClick={() => {
-                                    navigate('/register');
-                                }}
-                            >
+                            <ThemeToggle />
+                            <NavigationBarButton onClick={() => { navigate('/register'); }} >
                                 Register
-                            </Button>
-                            <Button
-                                color="primary"
-                                variant="text"
-                                size="small"
-                                onClick={() => {
-                                    navigate('/signin');
-                                }}
-                            >
+                            </NavigationBarButton>
+                            <NavigationBarButton onClick={() => { navigate('/signin'); }} >
                                 Sign In
-                            </Button>
+                            </NavigationBarButton>
                         </>
                     )}
                 </Box>

@@ -15,6 +15,7 @@ import OptionsMenu from "../ProjectsOptionsMenu";
 import {SidenavLink} from "./SidenavLink";
 import {SidenavLinkGroup} from "./SidenavLinkGroup";
 import {User} from "../../context/AuthContext";
+import * as React from "react";
 
 
 type SidebarProps = {
@@ -119,7 +120,12 @@ export default function Sidenav({ user, open, setOpen, showProjectNav }: Sidebar
                                 sizes="small"
                                 alt={user.name}
                                 src="/static/images/avatar/7.jpg"
-                                sx={{ width: 36, height: 36, backgroundColor: theme.palette.primary.main }}
+                                sx={{
+                                    width: 36,
+                                    height: 36,
+                                    backgroundColor: "secondary.main",
+                                    color: "secondary.contrastText",
+                                }}
                             />
                             <Box sx={{ mr: 'auto' }}>
                                 <Typography variant="body2" sx={{ fontWeight: 500, lineHeight: '16px' }}>

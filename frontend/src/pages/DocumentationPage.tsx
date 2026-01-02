@@ -50,7 +50,7 @@ const DocumentationButton = ({ title, image, link }: { title: string; image: str
       gap: 1.5,
       flexDirection: 'column',
       borderColor: 'secondary',
-      color: 'black',
+      color: 'text.primary',
       '&:hover': {
         backgroundColor: 'transparent',
       },

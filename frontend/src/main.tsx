@@ -23,7 +23,7 @@ import {AuthProvider} from "./context/AuthContext";
 const root = document.getElementById("root")!;
 
 ReactDOM.createRoot(root).render(
-  <ThemeProvider theme={theme}>
+    <ThemeProvider theme={theme} defaultMode="system">
     <CssBaseline />
     <AuthProvider>
       <BrowserRouter>

@@ -96,7 +96,7 @@ export default function SelectContent() {
         },
       }}
     >
-      <ListSubheader sx={{ pt: 0 }}>Projects</ListSubheader>
+      <ListSubheader sx={{ pt: 0, backgroundColor: "transparent" }}>Projects</ListSubheader>
 
       {projects && projects.map((project) => (
         <MenuItem key={project.id} value={project.id}>

@@ -10,7 +10,6 @@ import { paperClasses } from "@mui/material/Paper";
 import { dividerClasses } from "@mui/material/Divider";
 import ListItemIcon, { listItemIconClasses } from "@mui/material/ListItemIcon";
 import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
-import theme from "../../theme";
 
 const MenuItem = styled(MuiMenuItem)({
     margin: '2px 0',
@@ -61,7 +60,8 @@ export function NavigationBarAvatar() {
                 sx={{
                     width: 36,
                     height: 36,
-                    backgroundColor: theme.palette.primary.main,
+                    backgroundColor: "secondary.main",
+                    color: "secondary.contrastText",
                 }}
             >
                 {user.name.charAt(0).toUpperCase()}

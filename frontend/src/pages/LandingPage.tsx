@@ -273,9 +273,9 @@ struct ContentView: View {
                 height="100%"
                 showLineNumbers
                 customStyle={{
-                  backgroundColor: '#f2f2f739',
-                  overflowY: 'hidden',
-                  margin: 0,
+                    backgroundColor: 'var(--mui-palette-background-paper)',
+                    overflowY: 'hidden',
+                    margin: 0,
                 }}
               >
                 {swiftCode}
@@ -368,8 +368,7 @@ const LanguageBox = ({ title, image }: { title: string; image: string }) => (
       justifyContent: 'center',
       gap: 1.5,
       borderColor: 'secondary',
-      backgroundColor: '#f2f2f7a1',
-      color: 'black',
+      backgroundColor: 'background.paper',
     }}
   >
     <img src={image} alt={`${title} logo`} style={{ height: 50 }} />
@@ -390,8 +389,7 @@ const ChartBox = ({ title, image }: { title: ReactNode; image: ReactNode }) => (
       justifyContent: 'center',
       gap: 0,
       borderColor: 'secondary',
-      backgroundColor: '#f2f2f7a1',
-      color: 'black',
+      backgroundColor: 'background.paper',
     }}
   >
     <Box sx={{ height: 50, display: 'flex', alignItems: 'center' }}>
