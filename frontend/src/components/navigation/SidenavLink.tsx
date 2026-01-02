@@ -20,7 +20,7 @@ export function SidenavLink({ label, selected, icon, onClick, deleteLoading, onD
 
                 {onDelete && (
                     deleteLoading ?
-                        <CircularProgress size={20} sx={{ color: 'grey.800' }} />
+                        <CircularProgress size={20} />
                         :
                         <IconButton
                             onClick={(e) => {
@@ -29,7 +29,7 @@ export function SidenavLink({ label, selected, icon, onClick, deleteLoading, onD
                             }}
                             sx={{ padding: 0.5, ml: 1 }}
                         >
-                            <DeleteRounded fontSize='small' sx={{ color: 'grey.800' }} />
+                            <DeleteRounded fontSize='small' />
                         </IconButton>
                 )}
             </ListItemButton>
