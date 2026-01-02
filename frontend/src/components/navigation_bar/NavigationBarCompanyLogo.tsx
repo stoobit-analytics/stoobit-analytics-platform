@@ -1,15 +1,21 @@
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import {useNavigate} from "react-router";
+import {useAuth} from "../../context/AuthContext";
 
 export function NavigationBarCompanyLogo() {
 
     const navigate = useNavigate();
+    const { isAuthenticated } = useAuth();
 
     return (
         <Button
             onClick={() => {
-                navigate('/');
+                if (isAuthenticated) {
+                    navigate("/projects");
+                } else {
+                    navigate('/');
+                }
             }}
             disableRipple
             disableFocusRipple

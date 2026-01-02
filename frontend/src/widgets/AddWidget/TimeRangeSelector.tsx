@@ -1,4 +1,4 @@
-import { alpha, Box, Button, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
+import { Box, Button, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import theme from '../../theme';
 import { useEffect, useState } from 'react';
@@ -45,13 +45,15 @@ export const TimeRangeSelector: React.FC<WidgetContainerProps> = ({ onChange, wi
             sx={{
               textTransform: 'none',
               borderRadius: 2.4,
-              color: '#aaa',
+              color: "text.secondary",
               '&.Mui-selected': {
-                color: theme.palette.primary.main,
-                backgroundColor: 'white',
-                borderColor: alpha(theme.palette.primary.main, 0.5),
+                backgroundColor: "background.paper",
+                color: "primary.main",
+                borderColor: "primary.main",
                 '&:hover': {
-                  backgroundColor: 'white',
+                  backgroundColor: "background.paper",
+                  color: "primary.light",
+                  borderColor: "primary.light",
                 },
               },
             }}
