@@ -6,7 +6,6 @@ import { useState } from 'react';
 import { Filters } from '../../pages/project/ProjectEventsPage';
 import { SACheckbox } from '../../components/SACheckbox';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
-import theme from '../../theme';
 import AddWidgetCustomTimeRangeSheet from './AddWidgetCustomTimeRangeSheet';
 import { Dayjs } from 'dayjs';
 import AddRounded from '@mui/icons-material/AddRounded';
@@ -59,7 +58,7 @@ export default function FiltersSidebar(
 
                     </Box>
                     <Stack direction="row" alignItems="center" sx={{ pt: 2, pb: 0 }}>
-                        <Typography fontWeight="bold" color="gray">
+                        <Typography fontWeight="bold" color="text.secondary">
                             Filters
                         </Typography>
                         <Box flexGrow={1} />
@@ -77,7 +76,7 @@ export default function FiltersSidebar(
                                 justifyContent: 'center',
                             }}
                         >
-                            <AddRounded sx={{ color: "gray" }} />
+                            <AddRounded sx={{ color: "text.secondary", ":hover": { color: "text.primary" } }} />
                         </Button>
                     </Stack>
                     {
@@ -106,7 +105,7 @@ export default function FiltersSidebar(
                                 <Box flexGrow={1} />
                                 <Typography sx={{
                                     marginRight: 1,
-                                    color: "gray"
+                                    color: "text.secondary"
                                 }}>
                                     {filter.values.length}
                                 </Typography>
@@ -144,8 +143,8 @@ export default function FiltersSidebar(
 
                     <Button
                         variant="outlined"
-                        startIcon={<CalendarTodayIcon style={{
-                            color: theme.palette.primary.main
+                        startIcon={<CalendarTodayIcon sx={{
+                            color: "primary.main"
                         }} />}
                         sx={{
                             borderRadius: 2.4,

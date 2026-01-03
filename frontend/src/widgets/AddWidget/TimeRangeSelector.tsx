@@ -1,6 +1,5 @@
 import { Box, Button, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
-import theme from '../../theme';
 import { useEffect, useState } from 'react';
 import AddWidgetCustomTimeRangeSheet from './AddWidgetCustomTimeRangeSheet';
 import { Dayjs } from 'dayjs';
@@ -66,8 +65,8 @@ export const TimeRangeSelector: React.FC<WidgetContainerProps> = ({ onChange, wi
 
       <Button
         variant="outlined"
-        startIcon={<CalendarTodayIcon style={{
-          color: theme.palette.primary.main
+        startIcon={<CalendarTodayIcon sx={{
+          color: "primary.main"
         }} />}
         sx={{
           borderRadius: 2.4,

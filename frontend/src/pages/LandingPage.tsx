@@ -9,7 +9,6 @@ import { useNavigate } from "react-router";
 import { backendURL } from "../utils/defaults";
 import { LineChart } from '@mui/x-charts/LineChart';
 import { PublicRounded, TagRounded, TimelineRounded } from '@mui/icons-material';
-import theme from '../theme';
 import {SAButton} from "../components/buttons/SAButton";
 
 const LandingPage: React.FC = () => {
@@ -187,25 +186,25 @@ struct ContentView: View {
                 <ChartBox title={
                   <>Charts</>
                 } image={
-                  <TimelineRounded style={{
+                  <TimelineRounded sx={{
                     fontSize: 30,
-                    color: theme.palette.primary.main
+                    color: "primary.main"
                   }} />
                 } />
                 <ChartBox title={
                   <>Maps</>
                 } image={
-                  <PublicRounded style={{
+                  <PublicRounded sx={{
                     fontSize: 30,
-                    color: theme.palette.primary.main
+                    color: "primary.main"
                   }} />
                 } />
                 <ChartBox title={
                   <>Numbers</>
                 } image={
-                  <TagRounded style={{
+                  <TagRounded sx={{
                     fontSize: 30,
-                    color: theme.palette.primary.main
+                    color: "primary.main"
                   }} />
                 } />
               </Box>
