@@ -41,6 +41,45 @@ components:
       properties:
         id:
           type: string
+          format: uuid
+          example: "f6367ab5-51ab-4ca9-b7f7-0764f22c5ff9"
+        user:
+          type: string
+          format: uuid
+          example: "60bc4895-2529-465f-a34a-dd797f6f1bf4"
+        name:
+          type: string
+          example: "Reaction Training"
+        image:
+          type: string
+          example: "9778db14-a8a8-4b10-9c95-f415979cd02c.png"
+        platforms:
+          type: array
+          items:
+            type: string
+            enum:
+              - Android
+              - iOS
+              - Web
+          example: [ "Android", "iOS", "Web" ]
+        created_at:
+          type: string
+          format: date-time
+          example: "2025-12-13T11:59:47.969978Z"
+        apikey:
+          type: string
+          example: "2c269b77465942f40a1b96fc5146361b"
+      required:
+        - id
+        - user
+        - name
+        - created_at
+        - apikey
+    ProjectNewDto:
+      type: object
+      properties:
+        id:
+          type: string
         name:
           type: string
         image:
@@ -223,7 +262,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ProjectDto'
+              $ref: '#/components/schemas/ProjectNewDto'
       responses:
         '200':
           description: Projekt erfolgreich erstellt
@@ -470,6 +509,11 @@ paths:
             application/json:
               schema:
                 type: array
+                items:
+                  oneOf:
+                    - type: string
+                    - type: number
+                    - type: boolean
       security:
         - apiKeyAuth: []
 

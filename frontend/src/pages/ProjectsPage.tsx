@@ -1,50 +1,25 @@
 import { Grid, Container, Box, } from "@mui/material";
 import { Global } from '@emotion/react';
 import { useNavigate } from "react-router";
-import React, { useEffect, useState } from "react";
-import { authenticatedFetch } from "../utils/authentication";
-import { backendURL } from "../utils/defaults";
+import React, { useState } from "react";
 import DialogCreateProject from "../components/DialogCreateProject";
 import NavigationBar from "../components/NavigationBar";
 import ProjectCard from "../components/ProjectCard";
-import { Project } from "../models/Project";
 import NoProjectsPlaceholder from "../components/NoProjectsPlaceholder";
 import LoadingOverlay from "../components/LoadingOverlay";
 import { AddRounded, } from "@mui/icons-material";
+import {useGetProjects} from "../api/generated";
+import { authenticatedFetch } from "../utils/authentication";
+import { backendURL } from "../utils/defaults";
 
 const ProjectsPage: React.FC = () => {
   const navigate = useNavigate();
 
-  const [loading, setLoading] = useState(true);
-
   const [dialog, setDialog] = useState(false);
   const [creating, setCreating] = useState(false);
   const [err, setErr] = useState(false);
-  const [projects, setProjects] = useState<Project[]>([]);
 
-  useEffect(() => {
-    authenticatedFetch(backendURL + "/projects", {
-      method: "GET"
-    })
-      .then(response => {
-        if (!response.ok) {
-          if (response.status === 401) {
-            navigate("/signin");
-          }
-
-          throw new Error(`HTTP Error. Status: ${response.status}`);
-        }
-        console.log(response);
-        return response.json();
-      })
-      .then(data => {
-        setLoading(false);
-
-        if (data != null) {
-          setProjects(data);
-        }
-      })
-  }, []);
+  const { data: projects, isLoading, error, refetch } = useGetProjects();
 
   function handleCreateProjectSubmit(enteredname: string, platforms: string[], file: File): void {
     setCreating(true);
@@ -91,7 +66,7 @@ const ProjectsPage: React.FC = () => {
 
   return (
     <div>
-      {loading ? <LoadingOverlay /> : <Box sx={{ height: "80vh", display: "flex", flexDirection: "column", p: 3 }}>
+      {isLoading ? <LoadingOverlay /> : <Box sx={{ height: "80vh", display: "flex", flexDirection: "column", p: 3 }}>
         <NavigationBar />
 
         <Container maxWidth="lg" sx={{ pt: 4, paddingTop: 13, paddingBottom: 3 }} >

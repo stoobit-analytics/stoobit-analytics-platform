@@ -5,6 +5,7 @@ import { useNavigate } from "react-router";
 import { useEffect, useState } from "react";
 import { authenticatedFetch } from "../utils/authentication";
 import { backendURL } from "../utils/defaults";
+import {ProjectDto} from "../api/generated";
 
 const ProjectCard: React.FC<ProjectCardProps> = ({ project, index }) => {
     const navigate = useNavigate();
@@ -116,6 +117,6 @@ interface Project {
 }
 
 interface ProjectCardProps {
-    project: Project;
+    project: ProjectDto;
     index: number;
 }
