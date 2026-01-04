@@ -97,9 +97,17 @@ export type PostSigninBody = {
   password?: string;
 };
 
+export type PostNewproject200 = {
+  id: string;
+};
+
 export type GetProjectDataId200 = {
   name?: string;
   apikey?: string;
+};
+
+export type SetProjectImageBody = {
+  image: Blob;
 };
 
 export type PostDeletedashboardBody = {
@@ -668,7 +676,7 @@ export const postNewproject = (
 ) => {
       
       
-      return customInstance<unknown>(
+      return customInstance<PostNewproject200>(
       {url: `http://localhost:3456/newproject`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: projectNewDto, signal
@@ -867,6 +875,167 @@ export function useGetProjectDataId<TData = Awaited<ReturnType<typeof getProject
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getGetProjectDataIdQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary Projektbild hochladen
+ */
+export const setProjectImage = (
+    id: string,
+    setProjectImageBody: SetProjectImageBody,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      const formData = new FormData();
+formData.append(`image`, setProjectImageBody.image)
+
+      return customInstance<void>(
+      {url: `http://localhost:3456/projects/${id}/setimage`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
+    },
+      options);
+    }
+  
+
+
+export const getSetProjectImageMutationOptions = <TError = void | void | void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setProjectImage>>, TError,{id: string;data: SetProjectImageBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof setProjectImage>>, TError,{id: string;data: SetProjectImageBody}, TContext> => {
+
+const mutationKey = ['setProjectImage'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setProjectImage>>, {id: string;data: SetProjectImageBody}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  setProjectImage(id,data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SetProjectImageMutationResult = NonNullable<Awaited<ReturnType<typeof setProjectImage>>>
+    export type SetProjectImageMutationBody = SetProjectImageBody
+    export type SetProjectImageMutationError = void | void | void
+
+    /**
+ * @summary Projektbild hochladen
+ */
+export const useSetProjectImage = <TError = void | void | void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setProjectImage>>, TError,{id: string;data: SetProjectImageBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof setProjectImage>>,
+        TError,
+        {id: string;data: SetProjectImageBody},
+        TContext
+      > => {
+
+      const mutationOptions = getSetProjectImageMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    
+/**
+ * @summary Projektbild abrufen
+ */
+export const getProjectImage = (
+    id: string,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<Blob>(
+      {url: `http://localhost:3456/projects/${id}/getimage`, method: 'GET',
+        responseType: 'blob', signal
+    },
+      options);
+    }
+  
+
+
+
+export const getGetProjectImageQueryKey = (id?: string,) => {
+    return [
+    `http://localhost:3456/projects/${id}/getimage`
+    ] as const;
+    }
+
+    
+export const getGetProjectImageQueryOptions = <TData = Awaited<ReturnType<typeof getProjectImage>>, TError = void | void>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProjectImage>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetProjectImageQueryKey(id);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getProjectImage>>> = ({ signal }) => getProjectImage(id, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getProjectImage>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetProjectImageQueryResult = NonNullable<Awaited<ReturnType<typeof getProjectImage>>>
+export type GetProjectImageQueryError = void | void
+
+
+export function useGetProjectImage<TData = Awaited<ReturnType<typeof getProjectImage>>, TError = void | void>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProjectImage>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getProjectImage>>,
+          TError,
+          Awaited<ReturnType<typeof getProjectImage>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetProjectImage<TData = Awaited<ReturnType<typeof getProjectImage>>, TError = void | void>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProjectImage>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getProjectImage>>,
+          TError,
+          Awaited<ReturnType<typeof getProjectImage>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetProjectImage<TData = Awaited<ReturnType<typeof getProjectImage>>, TError = void | void>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProjectImage>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Projektbild abrufen
+ */
+
+export function useGetProjectImage<TData = Awaited<ReturnType<typeof getProjectImage>>, TError = void | void>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProjectImage>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetProjectImageQueryOptions(id,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

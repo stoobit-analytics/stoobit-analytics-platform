@@ -1,67 +1,49 @@
 import { Grid, Container, Box, } from "@mui/material";
 import { Global } from '@emotion/react';
 import { useNavigate } from "react-router";
-import React, { useState } from "react";
+import React, {useRef, useState} from "react";
 import DialogCreateProject from "../components/DialogCreateProject";
 import NavigationBar from "../components/NavigationBar";
 import ProjectCard from "../components/ProjectCard";
 import NoProjectsPlaceholder from "../components/NoProjectsPlaceholder";
 import LoadingOverlay from "../components/LoadingOverlay";
 import { AddRounded, } from "@mui/icons-material";
-import {useGetProjects} from "../api/generated";
-import { authenticatedFetch } from "../utils/authentication";
-import { backendURL } from "../utils/defaults";
+import {
+  useGetProjects,
+  usePostNewproject, useSetProjectImage
+} from "../api/generated";
 
 const ProjectsPage: React.FC = () => {
   const navigate = useNavigate();
 
-  const [dialog, setDialog] = useState(false);
-  const [creating, setCreating] = useState(false);
-  const [err, setErr] = useState(false);
+  const fileRef = useRef<File | null>(null);
 
-  const { data: projects, isLoading, error, refetch } = useGetProjects();
+  const [dialog, setDialog] = useState(false);
+
+  const { data: projects, isLoading } = useGetProjects();
+  const { mutate: createProject, isPending: creating, isError: err } = usePostNewproject({
+    mutation: {
+      onSuccess: (data) => {
+        if (fileRef.current) {
+          uploadImage(data.id, fileRef.current);
+        }
+        navigate(`/projects/${data.id}`);
+      },
+    }
+  });
+  const { mutate: setProjectImage } = useSetProjectImage();
 
   function handleCreateProjectSubmit(enteredname: string, platforms: string[], file: File): void {
-    setCreating(true);
-    authenticatedFetch(backendURL + "/newproject", {
-      method: "POST",
-      body: JSON.stringify({
-        name: enteredname,
-        platforms: platforms,
-        image: ""
-      })
-    })
-      .then(async (response) => {
-        setCreating(false);
 
-        if (response.status === 401) {
-          navigate("/signin");
-          throw new Error("Unauthorized");
-        }
-
-        if (!response.ok) {
-          setErr(true);
-          throw new Error("Failed to create project");
-        }
-
-        const data = await response.json();
-
-        navigate(`/projects/${data.id}`);
-        uploadImage(data.id, file);
-      })
+    fileRef.current = file;
+    createProject(
+      { data: { name: enteredname, platforms, image: "" } },
+    );
   }
 
-  function uploadImage(id: String, file: File) {
-    const formData = new FormData();
-    formData.append("image", file);
+  function uploadImage(id: string, file: File) {
 
-    authenticatedFetch(backendURL + `/projects/${id}/setimage`, {
-      method: "POST",
-      body: formData,
-    })
-      .then((response) => {
-        console.log(response);
-      })
+    setProjectImage({id: id, data: { image: file } });
   }
 
   return (

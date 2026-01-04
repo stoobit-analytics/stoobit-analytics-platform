@@ -268,7 +268,12 @@ paths:
           description: Projekt erfolgreich erstellt
           content:
             application/json:
-              example: { "id": "project-id-123" }
+              schema:
+                type: object
+                required: [ id ]
+                properties:
+                  id:
+                    type: string
       security:
         - apiKeyAuth: []
 
@@ -314,6 +319,69 @@ paths:
                     type: string
       security:
         - apiKeyAuth: []
+
+  /projects/{id}/setimage:
+    post:
+      summary: Projektbild hochladen
+      tags:
+        - Projects
+      operationId: setProjectImage
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [ image ]
+              properties:
+                image:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Bild erfolgreich gespeichert
+        '400':
+          description: Ungültige Datei
+        '401':
+          description: Nicht authentifiziert
+        '404':
+          description: Projekt nicht gefunden
+
+  /projects/{id}/getimage:
+    get:
+      summary: Projektbild abrufen
+      operationId: getProjectImage
+      tags:
+        - Projects
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Projektbild
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: Nicht authentifiziert
+        '404':
+          description: Bild nicht gefunden
+
 
   # DASHBOARDS & WIDGETS
   /createdashboard:

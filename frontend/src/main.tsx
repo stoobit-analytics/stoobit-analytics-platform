@@ -16,6 +16,7 @@ import DocumentationPage from "./pages/DocumentationPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import ProjectWishlistPage from "./pages/ProjectWishlistPage";
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
+import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import React from "react";
 
 const root = document.getElementById("root")!;
@@ -45,6 +46,7 @@ ReactDOM.createRoot(root).render(
           </Routes>
         </BrowserRouter>
       </ThemeProvider>
+      <ReactQueryDevtools />
     </QueryClientProvider>
   </React.StrictMode>
 );
