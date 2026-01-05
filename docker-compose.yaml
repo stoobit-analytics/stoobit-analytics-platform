@@ -24,6 +24,27 @@ services:
       - stoobit-network
     volumes:
       - /home/stoobit-analytics/images:/app/images
+    depends_on:
+      - postgres
+
+  postgres:
+    image: postgres:16
+    container_name: stoobit-postgres
+    restart: always
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: xCL-sTo-4Lx
+      POSTGRES_DB: analytics
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - stoobit-network
+
+volumes:
+  pgdata:
 
 networks:
   stoobit-network:
