@@ -5,11 +5,11 @@ import { rainbowSurgePalette } from '@mui/x-charts/colorPalettes';
 import { Event } from "../../models/Event"
 
 import '../../styling/mapstyling.css';
-import { Widget } from "../../models/Widget";
+import {WidgetDto} from "../../api/generated";
 
 declare const mapkit: any;
 
-export default function MapChart({ widget, events }: { widget: Widget, events: Event[] }) {
+export default function MapChart({ widget, events }: { widget: WidgetDto, events: Event[] }) {
     const mapRef = useRef<HTMLDivElement | null>(null);
     const [mapLoaded, setMapLoaded] = useState(false);
 
@@ -130,7 +130,7 @@ export default function MapChart({ widget, events }: { widget: Widget, events: E
     );
 }
 
-function annotationTitle(widget: Widget, event: Event) {
+function annotationTitle(widget: WidgetDto, event: Event) {
     if (widget.breakdown === "name") {
         return event.name;
     } else if (widget.breakdown.startsWith("default")) {

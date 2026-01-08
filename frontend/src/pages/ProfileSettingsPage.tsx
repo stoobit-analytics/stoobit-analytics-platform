@@ -1,63 +1,34 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import SATextField from "../components/TextField";
-import { backendURL } from "../utils/defaults";
-import { authenticatedFetch } from "../utils/authentication";
 import { Box, Stack } from "@mui/material";
 import { useNavigate } from "react-router";
 import DeleteAccountDialog from "../components/DialogDeleteAccount";
 import {useAuth} from "../context/AuthContext";
 import {SAButton} from "../components/buttons/SAButton";
 import {Heading} from "../components/text/Heading";
+import {useGetProfile, usePostDeleteprofile} from "../api/generated";
+import LoadingOverlay from "../components/LoadingOverlay";
 
 const ProfileSettingsPage: React.FC = () => {
 
     let navigate = useNavigate();
 
-    const [profile, setProfile] = useState({ "user": "", "email": "" });
     const [dialog, setDialog] = useState(false);
-    const [deleting, setDeleting] = useState(false);
-    const [err, setErr] = useState(false);
     const { logout } = useAuth();
 
-    useEffect(() => {
-        authenticatedFetch(backendURL + "/profile", {
-            method: "GET"
-        })
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error(`HTTP Error. Status: ${response.status}`);
-                }
-                console.log(response);
-                return response.json();
-            })
-            .then(data => {
-                setProfile((data));
-                console.log(data);
-            })
-            .catch(_ => {
-                navigate("/signin");
-            })
-    }, []);
+    const { data: profile, isLoading } = useGetProfile();
+
+    const { mutate: deleteProfile, isPending: deleting, isError: err } = usePostDeleteprofile({
+        mutation: {
+            onSuccess: () => {
+                logout();
+                navigate("/");
+            },
+        }
+    });
 
     const handleDelete = () => {
-        setDeleting(true);
-        authenticatedFetch(backendURL + "/deleteprofile",
-            {
-                method: "POST",
-                credentials: 'include'
-            }
-        )
-            .then(response => {
-                if (response.ok) {
-                    setDialog(false);
-                    setDeleting(false);
-                    navigate("/");
-                } else {
-                    setErr(true);
-                    setDeleting(false);
-                    console.log("err");
-                }
-            })
+        deleteProfile();
     };
 
     const handleLogout = async () => {
@@ -71,13 +42,14 @@ const ProfileSettingsPage: React.FC = () => {
 
     return (
         <>
+            { isLoading && <LoadingOverlay/> }
 
             <Heading title="Profile Settings" subtitle="Update your personal information and account preferences" />
 
             <Stack spacing={3} sx={{ margin: "auto" }}>
 
                 <SATextField
-                    value={profile.user}
+                    value={profile?.user}
                     disabled={true}
                     id="name"
                     label="Name"
@@ -85,7 +57,7 @@ const ProfileSettingsPage: React.FC = () => {
                 />
 
                 <SATextField
-                    value={profile.email}
+                    value={profile?.email}
                     disabled={true}
                     id="email"
                     label="Email"
@@ -118,12 +90,10 @@ const ProfileSettingsPage: React.FC = () => {
                         Sign Out
                     </SAButton>
                 </Stack>
-            </Stack >
+            </Stack>
 
             <DeleteAccountDialog error={err} deleting={deleting} open={dialog} onClose={() => {
                 setDialog(false);
-                setDeleting(false);
-                setErr(false);
             }} handleSubmit={handleDelete} />
         </>
     );

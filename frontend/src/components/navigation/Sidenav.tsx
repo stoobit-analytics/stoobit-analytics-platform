@@ -14,12 +14,12 @@ import SelectContent from "../ProjectsSelectContent";
 import OptionsMenu from "../ProjectsOptionsMenu";
 import {SidenavLink} from "./SidenavLink";
 import {SidenavLinkGroup} from "./SidenavLinkGroup";
-import {User} from "../../context/AuthContext";
 import * as React from "react";
+import {UserProfile} from "../../api/generated";
 
 
 type SidebarProps = {
-    user: User | null;
+    user: UserProfile | null;
     open: boolean;
     setOpen: (o: boolean) => void;
     showProjectNav: boolean;

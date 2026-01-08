@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { Tag, Widget } from '../../models/Widget';
+import { Tag } from '../../models/Widget';
 import AddWidgetBreakdownPicker from './AddWidgetBreakdownPicker';
 import AddWidgetFilterValuesPicker from './AddWidgetFilterValuesPicker';
+import {WidgetDto} from "../../api/generated";
 
 interface CenterSheetProps {
     open: boolean; onClose: () => void;
     width?: number | string;
 
-    setWidget: React.Dispatch<React.SetStateAction<Widget>>;
+    setWidget: React.Dispatch<React.SetStateAction<WidgetDto>>;
 
     defaultFilter?: Tag;
 }

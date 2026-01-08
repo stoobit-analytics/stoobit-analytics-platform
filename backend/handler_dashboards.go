@@ -67,7 +67,7 @@ func deleteDashboardApi(db *sql.DB, w http.ResponseWriter, r *http.Request, user
 	r.ParseForm()
 	valid, _ := validDashboardId(db, r.Form.Get("dashboard_id"), user)
 	if !valid {
-		w.WriteHeader(http.StatusUnauthorized)
+		w.WriteHeader(http.StatusNotFound)
 		return
 	}
 	_, err := deleteDashboard(db, r.Form.Get("dashboard_id"))

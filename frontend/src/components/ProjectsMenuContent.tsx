@@ -8,12 +8,12 @@ import { Divider } from "@mui/material";
 import { useState, useRef, useEffect } from "react";
 import { useNavigate, useParams} from "react-router";
 import { useLocation } from 'react-router-dom';
-import { Dashboard } from "../models/Dashboard";
-import { authenticatedFetch } from "../utils/authentication";
-import { backendURL } from "../utils/defaults";
 import AddDashboardSheet from "./DialogAddDashboard";
 import {SidenavLink} from "./navigation/SidenavLink";
 import {SidenavLinkGroup} from "./navigation/SidenavLinkGroup";
+import {
+    useDeleteDeletedashboard, useGetGetdashboardsProjectid
+} from "../api/generated";
 
 
 export default function MenuContent() {
@@ -22,52 +22,39 @@ export default function MenuContent() {
     const location = useLocation();
     const { projectid, dashboardid } = useParams();
 
-    const [open, setOpen] = useState(false);
-    const [deleteLoading, setDeleteLoading] = useState(false);
+    useEffect(() => {
+        if (!projectid) {
+            navigate("/error");
+        }
+    }, [projectid, navigate]);
 
-    const [dashboards, setDashboards] = useState<Dashboard[]>([]);
+    if (!projectid) return null;
+
+    const [open, setOpen] = useState(false);
 
     const itemRefs = useRef<Record<string, HTMLLIElement | null>>({});
 
-    function fetchDashboards() {
-        authenticatedFetch(backendURL + `/getdashboards/${projectid}`)
-            .then(response => {
-                if (response.status === 401) {
-                    throw new Error("unauthorized");
-                }
-                return response.json();
-            })
-            .then(data => {
-                setDashboards(data);
-            })
-    }
-    function handleDelete(id: string) {
-        setDeleteLoading(true);
-        authenticatedFetch(backendURL + `/deletedashboard?` + `dashboard_id=${id}`,
-            {
-                method: "DELETE"
-            }
-        )
-            .then(response => {
-                if (response.status === 401) {
-                    navigate(`/signin`);
-                    throw new Error("unauthorized");
-                }
-
+    const { data: dashboards, refetch: refetchDashboards } = useGetGetdashboardsProjectid(projectid);
+    const { mutate: deleteDashboard, isPending: deleteLoading } = useDeleteDeletedashboard({
+        mutation: {
+            onSuccess: async (_data, variables) => {
+                const id = variables.params.dashboard_id;
                 if (id === dashboardid || dashboardid === undefined) {
                     navigate(`/projects/${projectid}`);
-                } else {
-                    navigate(`/projects/${projectid}/${dashboardid}`);
                 }
+                refetchDashboards();
+            }
+        }
+    });
 
-                fetchDashboards();
-                setDeleteLoading(false);
-            });
+    function handleDelete(id: string | undefined) {
+        if (!id) return;
+        deleteDashboard({
+            params: {
+                dashboard_id: id,
+            }
+        });
     }
-
-    useEffect(() => {
-        fetchDashboards();
-    }, [projectid]);
 
     useEffect(() => {
         if (dashboardid) {
@@ -117,7 +104,7 @@ export default function MenuContent() {
             <AddDashboardSheet
                 open={open}
                 onClose={() => setOpen(false)}
-                onSuccess={() => fetchDashboards()}
+                onSuccess={() => refetchDashboards() }
             />
 
             <Divider sx={{ marginLeft: '12px', marginRight: '12px' }} />
@@ -127,7 +114,7 @@ export default function MenuContent() {
                     return (
 
                         <SidenavLink
-                            label={item.name}
+                            label={item.name ?? "Loading..."}
                             selected={item.id === dashboardid}
                             icon={<BarChartRounded />}
                             onClick={() => {

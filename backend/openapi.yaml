@@ -99,7 +99,61 @@ components:
           type: string
         projectId:
           type: string
-    Widget:
+    DashboardNewDto:
+      type: object
+      required:
+        - name
+        - project_id
+      properties:
+        name:
+          type: string
+        project_id:
+          type: string
+    Tag:
+      type: object
+      properties:
+        key:
+          type: string
+        values:
+          type: array
+          items:
+            type: string
+    WidgetDto:
+      type: object
+      required:
+        - title
+        - description
+        - type
+        - unique_users
+        - breakdown
+        - group
+        - filters
+        - start_time
+        - end_time
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        type:
+          type: string
+        unique_users:
+          type: boolean
+        breakdown:
+          type: string
+        group:
+          $ref: '#/components/schemas/Tag'
+        filters:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tag'
+        start_time:
+          type: string
+          format: date-time
+        end_time:
+          type: string
+          format: date-time
+    WidgetNewDto:
       type: object
       properties:
         id:
@@ -111,13 +165,51 @@ components:
     EventDto:
       type: object
       properties:
+        id:
+          type: string
         name:
           type: string
-        value:
-          type: number
-        timestamp:
+        time:
           type: string
           format: date-time
+        user_id:
+          type: string
+        country:
+          type: string
+        defaultProps:
+          type: object
+          additionalProperties: true
+          description: Standard Event-Properties wie user_id, country, etc.
+        customProps:
+          type: object
+          additionalProperties: true
+          description: Benutzerdefinierte Event-Properties
+      required:
+        - id
+        - name
+        - time
+    EventNewDto:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Name des Events (z.B. "page_view", "button_click")
+        defaultProps:
+          type: object
+          additionalProperties: true
+          description: Standard Event-Properties (user_id, etc.)
+        customProps:
+          type: object
+          additionalProperties: true
+          description: Benutzerdefinierte Event-Properties
+        time:
+          type: string
+          format: date-time
+          description: Zeitstempel des Events (optional, wird sonst serverseitig gesetzt)
+      required:
+        - name
+        - defaultProps
+        - customProps
     WishDto:
       type: object
       properties:
@@ -222,7 +314,12 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UserProfile'
+                type: object
+                properties:
+                  user:
+                    type: string
+                  email:
+                    type: string
       security:
         - apiKeyAuth: []
 
@@ -393,10 +490,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/DashboardDto'
+              $ref: '#/components/schemas/DashboardNewDto'
       responses:
         '200':
           description: Dashboard erfolgreich erstellt
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardDto'
       security:
         - apiKeyAuth: []
 
@@ -423,22 +524,25 @@ paths:
         - apiKeyAuth: []
 
   /deletedashboard:
-    post:
+    delete:
       tags: [ Statistics ]
       summary: Löscht ein Dashboard
-      requestBody:
-        content:
-          application/x-www-form-urlencoded:
-            schema:
-              type: object
-              properties:
-                dashboard_id:
-                  type: string
+      parameters:
+        - name: dashboard_id
+          in: query
+          required: true
+          schema:
+            type: string
       responses:
         '200':
           description: Dashboard gelöscht
+        '401':
+          description: Ungültige oder nicht berechtigte Dashboard-ID
+        '409':
+          description: Löschen fehlgeschlagen (Konflikt)
       security:
-        - apiKeyAuth: []
+        - apiKeyAuth: [ ]
+
 
   /{id}/newWidget:
     post:
@@ -459,7 +563,7 @@ paths:
               items:
                 type: array
                 items:
-                  $ref: '#/components/schemas/Widget'
+                  $ref: '#/components/schemas/WidgetNewDto'
       responses:
         '200':
           description: Widgets erfolgreich hinzugefügt
@@ -484,7 +588,9 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/Widget'
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/WidgetDto'
       security:
         - apiKeyAuth: []
 
@@ -678,6 +784,8 @@ paths:
     post:
       tags: [ Events ]
       summary: Sendet Events an die API (SDK)
+      security:
+        - apiKeyAuth: []
       requestBody:
         required: true
         content:
@@ -685,7 +793,10 @@ paths:
             schema:
               type: array
               items:
-                $ref: '#/components/schemas/EventDto'
+                $ref: '#/components/schemas/EventNewDto'
       responses:
         '200':
           description: Events erfolgreich verarbeitet
+        '404':
+          description: Ungültiger API Key / Projekt nicht gefunden
+

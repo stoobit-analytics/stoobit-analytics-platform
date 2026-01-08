@@ -1,4 +1,5 @@
 // orval.config.ts
+// @ts-ignore
 import { defineConfig } from 'orval';
 
 export default defineConfig({
@@ -20,5 +21,5 @@ export default defineConfig({
 
 
 
-// Run:
+// To regenerate apis, run:
 // $ npx orval

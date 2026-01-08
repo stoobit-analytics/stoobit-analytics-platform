@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Box, Typography, Dialog, Button, Stack, Autocomplete, TextField } from '@mui/material';
-import SATextField from '../../components/TextField';
-import { Tag, Widget } from '../../models/Widget';
+import { Tag } from '../../models/Widget';
 import { authenticatedFetch } from '../../utils/authentication';
 import { backendURL } from '../../utils/defaults';
 import { useNavigate, useParams } from 'react-router';
+import {WidgetDto} from "../../api/generated";
 
 interface CenterSheetProps {
     open: boolean;
@@ -12,7 +12,7 @@ interface CenterSheetProps {
     onClose: () => void;
     onBack: () => void;
 
-    setWidget: React.Dispatch<React.SetStateAction<Widget>>;
+    setWidget: React.Dispatch<React.SetStateAction<WidgetDto>>;
 
     filter: Tag,
     setFilter: React.Dispatch<React.SetStateAction<Tag>>;

@@ -2,13 +2,14 @@ import { AddRounded, DeleteRounded } from "@mui/icons-material";
 import { Stack, Typography, Box, Button } from "@mui/material";
 import { useState } from "react";
 import { SACheckbox } from "../../components/SACheckbox";
-import { Widget, Tag } from "../../models/Widget";
+import { Tag } from "../../models/Widget";
 import AddWidgetBreakdownPicker from "./AddWidgetBreakdownPicker";
 import AddWidgetFilterPicker from "./AddWidgetFilterPicker";
+import {WidgetDto} from "../../api/generated";
 
 type AddWidgetTypePickerProps = {
-    widget: Widget;
-    setWidget: React.Dispatch<React.SetStateAction<Widget>>;
+    widget: WidgetDto;
+    setWidget: React.Dispatch<React.SetStateAction<WidgetDto>>;
 };
 
 export default function AddWidgetSettingsData(

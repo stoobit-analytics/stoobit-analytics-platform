@@ -8,17 +8,17 @@ import { TimeRangeSelector } from './TimeRangeSelector';
 import { useParams } from 'react-router';
 import { authenticatedFetch } from '../../utils/authentication';
 import { backendURL } from '../../utils/defaults';
-import { Widget } from '../../models/Widget';
 import { MapChartContainerPreview } from '../ChartPreviews/MapChartContainerPreview';
 import { NumberChartContainer } from '../ChartContainer/NumberChartContainer';
 import {SAButton} from "../../components/buttons/SAButton";
+import {WidgetDto} from "../../api/generated";
 
 interface AddWidgetModalProps {
     open: boolean;
     onClose: () => void;
 
-    widgets: Widget[][]
-    selectedWidget: Widget | undefined
+    widgets: WidgetDto[][]
+    selectedWidget: WidgetDto | undefined
 }
 
 const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets, selectedWidget }) => {
@@ -28,7 +28,7 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets,
     const rowIndex = Number(queryParams.get('rowIndex'));
     const columnIndex = Number(queryParams.get('columnIndex'));
 
-    const [widget, setWidget] = useState<Widget>({
+    const [widget, setWidget] = useState<WidgetDto>({
         title: "", description: "", type: "line",
         unique_users: false, breakdown: "",
         filters: [],

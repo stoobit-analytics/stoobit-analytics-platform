@@ -1,12 +1,17 @@
 import React from 'react';
 import { Grid, Typography } from '@mui/material';
+import {EventDtoCustomProps, EventDtoDefaultProps} from "../api/generated";
 
 interface PropsGridProps {
-    data: Record<string, any>;
+    data: EventDtoDefaultProps | EventDtoCustomProps | undefined,//Record<string, any>;
     excludeKeys?: string[];
 }
 
 const PropsGrid: React.FC<PropsGridProps> = ({ data, excludeKeys = ['user_id'] }) => {
+    if (!data) {
+        return null;
+    }
+
     return (
         <Grid container spacing={2}>
             {Object.keys(data)
