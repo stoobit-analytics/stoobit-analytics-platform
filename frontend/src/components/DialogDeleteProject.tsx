@@ -3,10 +3,10 @@ import {
   DialogContent,
   Typography,
   Stack,
-  Button,
   Box,
   CircularProgress
 } from '@mui/material';
+import {SAButton} from "./buttons/SAButton";
 
 export default function DialogDeleteProject({
   open,
@@ -75,15 +75,13 @@ export default function DialogDeleteProject({
           </DialogContent>
 
           <Stack direction="row" alignItems="center" paddingTop="10px" height="45px">
-            <Button
+            <SAButton
               variant="outlined"
-              disableElevation
               disabled={deleting}
               onClick={onClose}
-              sx={{ height: 45, borderRadius: 2.4 }}
             >
               Cancel
-            </Button>
+            </SAButton>
 
             <Box flexGrow={1} />
 
@@ -92,19 +90,17 @@ export default function DialogDeleteProject({
                 <CircularProgress size={24} />
               </Box>
             ) : (
-              <Button
+              <SAButton
                 type="submit"
                 variant="contained"
                 color="error"
-                disableElevation
                 sx={{
-                  height: 45,
                   width: 130,
-                  borderRadius: 2.4,
                 }}
               >
                 Delete
-              </Button>
+              </SAButton>
+
             )}
           </Stack>
         </Stack>

@@ -16,7 +16,7 @@ export default function AddWidgetSettingsChart(
         <Stack direction="column" spacing={2} sx={{ px: 2, pb: 3 }}>
             <Typography
                 fontWeight="bold"
-                color="gray"
+                color="text.secondary"
                 sx={{ pt: 2, pb: 0 }}
             >
                 Type
@@ -36,7 +36,7 @@ export default function AddWidgetSettingsChart(
 
             <Typography
                 fontWeight="bold"
-                color="gray"
+                color="text.secondary"
                 sx={{ pt: 2, pb: 0 }}
             >
                 About

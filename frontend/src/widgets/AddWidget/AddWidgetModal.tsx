@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import AddWidgetSidebar from './AddWidgetSidebar';
-import { Box, Button, Modal, Fade, Stack } from '@mui/material';
+import { Box, Modal, Fade, Stack } from '@mui/material';
 import { LineChartContainer } from '../ChartContainer/LineChartContainer';
 import { BarChartContainer } from '../ChartContainer/BarChartContainer';
 import { PieChartContainer } from '../ChartContainer/PieChartContainer';
@@ -11,6 +11,7 @@ import { backendURL } from '../../utils/defaults';
 import { Widget } from '../../models/Widget';
 import { MapChartContainerPreview } from '../ChartPreviews/MapChartContainerPreview';
 import { NumberChartContainer } from '../ChartContainer/NumberChartContainer';
+import {SAButton} from "../../components/buttons/SAButton";
 
 interface AddWidgetModalProps {
     open: boolean;
@@ -112,7 +113,7 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets,
                         position: 'fixed',
                         top: 0, left: 0, zIndex: 1300,
                         width: '100vw', height: '100vh',
-                        bgcolor: 'white', display: 'flex',
+                        bgcolor: 'background.default', display: 'flex',
                         alignItems: 'center', justifyContent: 'center',
                     }}
                 >
@@ -179,20 +180,16 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets,
 
                         <Box flexGrow={1} />
                         <Stack direction="row" width="100%">
-                            <Button
+                            <SAButton
                                 variant="outlined"
-                                disableElevation
                                 onClick={() => cancel()}
-                                sx={{ width: 87, height: 45, borderRadius: 2.4 }}
                             >
                                 Cancel
-                            </Button>
+                            </SAButton>
                             <Box flexGrow={1} />
-                            <Button
+                            <SAButton
                                 variant="contained"
-                                disableElevation
                                 onClick={() => updateWidgets()}
-                                sx={{ width: 87, height: 45, borderRadius: 2.4 }}
                                 disabled={
                                     (
                                         widget.title === ""
@@ -212,7 +209,7 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets,
                                 }
                             >
                                 {selectedWidget === undefined ? "Create" : "Edit"}
-                            </Button>
+                            </SAButton>
                         </Stack>
                     </Stack>
 

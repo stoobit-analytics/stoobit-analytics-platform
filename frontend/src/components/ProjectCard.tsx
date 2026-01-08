@@ -60,7 +60,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, index }) => {
                     sx={{
                         fontWeight: 600,
                         mt: 2,
-                        color: '#333'
+                        color: "text.primary",
                     }}
                 >
                     {project.name}
@@ -69,13 +69,15 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, index }) => {
                     variant="subtitle2"
                     sx={{
                         fontWeight: 400,
-                        color: '#333'
+                        color: "text.secondary",
                     }}
                 >
                     {new Date(project.created_at).toLocaleDateString()}
                 </Typography>
                 <Stack direction={"row"} sx={{
-                    justifyContent: "center", mt: 0.2
+                    justifyContent: "center",
+                    mt: 0.2,
+                    color: "text.secondary",
                 }}>
                     {project.platforms != null && project.platforms.includes("iOS") && <AppleIcon fontSize="small" sx={{ paddingRight: "5px" }} />}
                     {project.platforms != null && project.platforms.includes("Android") && <AndroidIcon fontSize="small" sx={{ paddingRight: "5px" }} />}
