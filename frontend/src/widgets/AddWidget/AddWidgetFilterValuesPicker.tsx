@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Box, Typography, Dialog, Button, Stack, Autocomplete, TextField } from '@mui/material';
-import { Tag } from '../../models/Widget';
 import { authenticatedFetch } from '../../utils/authentication';
 import { backendURL } from '../../utils/defaults';
 import { useNavigate, useParams } from 'react-router';
-import {WidgetDto} from "../../api/generated";
+import {TagDto, WidgetDto} from "../../api/generated";
 
 interface CenterSheetProps {
     open: boolean;
@@ -14,9 +13,9 @@ interface CenterSheetProps {
 
     setWidget: React.Dispatch<React.SetStateAction<WidgetDto>>;
 
-    filter: Tag,
-    setFilter: React.Dispatch<React.SetStateAction<Tag>>;
-    defaultFilter?: Tag
+    filter: TagDto,
+    setFilter: React.Dispatch<React.SetStateAction<TagDto>>;
+    defaultFilter?: TagDto
 }
 
 export default function AddWidgetFilterValuesPicker({
@@ -56,9 +55,9 @@ export default function AddWidgetFilterValuesPicker({
     }, [open])
 
     function removeType(value: string) {
-        if (filter.key.startsWith("default")) {
+        if (filter.key?.startsWith("default")) {
             return filter.key.replace("default", "");
-        } else if (filter.key.startsWith("custom")) {
+        } else if (filter.key?.startsWith("custom")) {
             return filter.key.replace("custom", "");
         } else {
             return value;
@@ -123,7 +122,7 @@ export default function AddWidgetFilterValuesPicker({
                         paddingTop={0.4}
                         align="left"
                     >
-                        Filter by {filter.key === "name" ? "Events" : removeType(filter.key)}
+                        Filter by {filter.key === "name" ? "Events" : removeType(filter.key ?? "")}
                     </Typography>
 
                     <Stack direction="row" alignItems="center" spacing={2}>
@@ -202,7 +201,7 @@ export default function AddWidgetFilterValuesPicker({
                                 filter.key === "" ||
                                 filter.key === "custom" ||
                                 filter.key === "default" ||
-                                filter.values.length === 0
+                                filter.values?.length === 0
                             }
                             type="submit"
                             sx={{

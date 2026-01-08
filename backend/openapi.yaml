@@ -49,7 +49,7 @@ components:
           example: "60bc4895-2529-465f-a34a-dd797f6f1bf4"
         name:
           type: string
-          example: "Reaction Training"
+          example: "Beispielprojekt"
         image:
           type: string
           example: "9778db14-a8a8-4b10-9c95-f415979cd02c.png"
@@ -77,9 +77,11 @@ components:
         - apikey
     ProjectNewDto:
       type: object
+      required:
+        - name
+        - image
+        - platforms
       properties:
-        id:
-          type: string
         name:
           type: string
         image:
@@ -88,10 +90,10 @@ components:
           type: array
           items:
             type: string
-        apikey:
-          type: string
     DashboardDto:
       type: object
+      required:
+        - name
       properties:
         id:
           type: string
@@ -109,7 +111,7 @@ components:
           type: string
         project_id:
           type: string
-    Tag:
+    TagDto:
       type: object
       properties:
         key:
@@ -142,11 +144,11 @@ components:
         breakdown:
           type: string
         group:
-          $ref: '#/components/schemas/Tag'
+          $ref: '#/components/schemas/TagDto'
         filters:
           type: array
           items:
-            $ref: '#/components/schemas/Tag'
+            $ref: '#/components/schemas/TagDto'
         start_time:
           type: string
           format: date-time
@@ -155,15 +157,20 @@ components:
           format: date-time
     WidgetNewDto:
       type: object
+      required:
+        - type
+        - config
       properties:
-        id:
-          type: string
         type:
           type: string
         config:
           type: object
     EventDto:
       type: object
+      required:
+        - id
+        - name
+        - time
       properties:
         id:
           type: string
@@ -184,12 +191,12 @@ components:
           type: object
           additionalProperties: true
           description: Benutzerdefinierte Event-Properties
-      required:
-        - id
-        - name
-        - time
     EventNewDto:
       type: object
+      required:
+        - name
+        - defaultProps
+        - customProps
       properties:
         name:
           type: string
@@ -206,10 +213,6 @@ components:
           type: string
           format: date-time
           description: Zeitstempel des Events (optional, wird sonst serverseitig gesetzt)
-      required:
-        - name
-        - defaultProps
-        - customProps
     WishDto:
       type: object
       properties:

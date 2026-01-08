@@ -1,13 +1,8 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { authenticatedFetch } from "../utils/authentication";
 import { backendURL } from "../utils/defaults";
 import {getGetUserdataQueryKey, useGetUserdata, usePostSignout, UserProfile} from "../api/generated";
 import {useQueryClient} from "@tanstack/react-query";
 
-// export type User = {
-//     name: string;
-//     email: string;
-// };
 
 type AuthContextType = {
     user: UserProfile | null;
@@ -60,8 +55,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
         if (!res.ok) throw new Error("signin failed");
 
-        const userRes = await authenticatedFetch(backendURL + "/userdata");
-        if (!userRes.ok) throw new Error("userdata failed");
         localStorage.setItem("access_token", "vorhanden..."); // TODO access_token auf einen Token setzen
         setIsLoggedIn(true);
     };

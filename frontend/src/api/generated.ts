@@ -51,16 +51,14 @@ export interface ProjectDto {
 }
 
 export interface ProjectNewDto {
-  id?: string;
-  name?: string;
-  image?: string;
-  platforms?: string[];
-  apikey?: string;
+  name: string;
+  image: string;
+  platforms: string[];
 }
 
 export interface DashboardDto {
   id?: string;
-  name?: string;
+  name: string;
   projectId?: string;
 }
 
@@ -69,7 +67,7 @@ export interface DashboardNewDto {
   project_id: string;
 }
 
-export interface Tag {
+export interface TagDto {
   key?: string;
   values?: string[];
 }
@@ -80,8 +78,8 @@ export interface WidgetDto {
   type: string;
   unique_users: boolean;
   breakdown: string;
-  group: Tag;
-  filters: Tag[];
+  group: TagDto;
+  filters: TagDto[];
   start_time: string;
   end_time: string;
 }
@@ -89,9 +87,8 @@ export interface WidgetDto {
 export type WidgetNewDtoConfig = { [key: string]: unknown };
 
 export interface WidgetNewDto {
-  id?: string;
-  type?: string;
-  config?: WidgetNewDtoConfig;
+  type: string;
+  config: WidgetNewDtoConfig;
 }
 
 /**

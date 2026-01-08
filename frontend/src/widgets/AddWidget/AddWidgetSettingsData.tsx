@@ -2,10 +2,9 @@ import { AddRounded, DeleteRounded } from "@mui/icons-material";
 import { Stack, Typography, Box, Button } from "@mui/material";
 import { useState } from "react";
 import { SACheckbox } from "../../components/SACheckbox";
-import { Tag } from "../../models/Widget";
 import AddWidgetBreakdownPicker from "./AddWidgetBreakdownPicker";
 import AddWidgetFilterPicker from "./AddWidgetFilterPicker";
-import {WidgetDto} from "../../api/generated";
+import {TagDto, WidgetDto} from "../../api/generated";
 
 type AddWidgetTypePickerProps = {
     widget: WidgetDto;
@@ -20,7 +19,7 @@ export default function AddWidgetSettingsData(
     const [showGroupPicker, setShowGroupPicker] = useState(false);
 
     const [addFilter, setAddFilter] = useState(false);
-    const [selectedFilter, setSelectedFilter] = useState<Tag | undefined>();
+    const [selectedFilter, setSelectedFilter] = useState<TagDto | undefined>();
 
     function isPrimary(value: string) {
         return value === "" || value === "default" || value === "custom"
@@ -155,14 +154,14 @@ export default function AddWidgetSettingsData(
                             marginLeft: 1,
 
                         }}>
-                            {filter.key === "name" ? "Event" : filter.key.replace(/^(custom|default)/, "")}
+                            {filter.key === "name" ? "Event" : filter.key?.replace(/^(custom|default)/, "")}
                         </Typography>
                         <Box flexGrow={1} />
                         <Typography sx={{
                             marginRight: 1,
                             color: "text.secondary"
                         }}>
-                            {filter.values.length}
+                            {filter.values?.length}
                         </Typography>
                     </Box>
                 ))

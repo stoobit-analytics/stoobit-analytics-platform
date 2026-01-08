@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Tag } from '../../models/Widget';
 import AddWidgetBreakdownPicker from './AddWidgetBreakdownPicker';
 import AddWidgetFilterValuesPicker from './AddWidgetFilterValuesPicker';
-import {WidgetDto} from "../../api/generated";
+import {TagDto, WidgetDto} from "../../api/generated";
 
 interface CenterSheetProps {
     open: boolean; onClose: () => void;
@@ -10,7 +9,7 @@ interface CenterSheetProps {
 
     setWidget: React.Dispatch<React.SetStateAction<WidgetDto>>;
 
-    defaultFilter?: Tag;
+    defaultFilter?: TagDto;
 }
 
 export default function AddWidgetFilterPicker({
@@ -19,7 +18,7 @@ export default function AddWidgetFilterPicker({
     defaultFilter
 
 }: CenterSheetProps) {
-    const [filter, setFilter] = useState<Tag>({
+    const [filter, setFilter] = useState<TagDto>({
         key: "",
         values: []
     });
@@ -61,7 +60,7 @@ export default function AddWidgetFilterPicker({
 
                     onClose()
                 }}
-                selection={filter.key}
+                selection={filter.key ?? ""}
                 update={(value) => setFilter({ ...filter, key: value })}
             />
             <AddWidgetFilterValuesPicker
@@ -76,7 +75,7 @@ export default function AddWidgetFilterPicker({
                     setShowValuesPicker(false);
                     setShowKeyPicker(true);
 
-                    setFilter({ ...filter, key: removeDetail(filter.key) });
+                    setFilter({ ...filter, key: removeDetail(filter.key ?? "") });
                 }}
                 setFilter={setFilter}
                 filter={filter}

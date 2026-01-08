@@ -6,12 +6,10 @@ import { BarChartContainer } from '../ChartContainer/BarChartContainer';
 import { PieChartContainer } from '../ChartContainer/PieChartContainer';
 import { TimeRangeSelector } from './TimeRangeSelector';
 import { useParams } from 'react-router';
-import { authenticatedFetch } from '../../utils/authentication';
-import { backendURL } from '../../utils/defaults';
 import { MapChartContainerPreview } from '../ChartPreviews/MapChartContainerPreview';
 import { NumberChartContainer } from '../ChartContainer/NumberChartContainer';
 import {SAButton} from "../../components/buttons/SAButton";
-import {WidgetDto} from "../../api/generated";
+import {usePostIdNewWidget, WidgetDto} from "../../api/generated";
 
 interface AddWidgetModalProps {
     open: boolean;
@@ -39,6 +37,15 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets,
         start_time: "7D", end_time: "now",
     });
 
+    const { mutate: createWidget } = usePostIdNewWidget({
+        mutation: {
+            onSuccess: () => {
+                onClose();
+                reset();
+            }
+        }
+    });
+
     useEffect(() => {
         if (selectedWidget !== undefined) {
             setWidget(selectedWidget);
@@ -58,6 +65,7 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets,
     }, []);
 
     function updateWidgets() {
+        if (!dashboardid) return;
         if (selectedWidget === undefined) {
             if (widgets.length === rowIndex) {
                 widgets.push([widget]);
@@ -68,17 +76,9 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets,
             widgets[rowIndex][columnIndex] = widget;
         }
 
-        authenticatedFetch(
-            backendURL + "/" + dashboardid + "/" + "newWidget",
-            {
-                method: "POST",
-                body: JSON.stringify(widgets)
-            }
-        ).then((res) => {
-            if (res.status == 200) {
-                onClose();
-                reset();
-            }
+        createWidget({
+            id: dashboardid,
+            data: widgets
         });
     }
 

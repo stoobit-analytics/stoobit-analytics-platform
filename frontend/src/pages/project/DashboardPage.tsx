@@ -9,7 +9,13 @@ import LoadingOverlay from '../../components/LoadingOverlay';
 import NoWidgetsPlaceholder from '../../components/NoWidgetsPlaceholder';
 import AddWidgetModal from '../../widgets/AddWidget/AddWidgetModal';
 import {Heading} from "../../components/text/Heading";
-import {useGetDashboardsIdWidgets, usePostIdNewWidget, WidgetDto} from "../../api/generated";
+import {
+    getGetDashboardsIdWidgetsQueryKey,
+    useGetDashboardsIdWidgets,
+    usePostIdNewWidget,
+    WidgetDto
+} from "../../api/generated";
+import {useQueryClient} from "@tanstack/react-query";
 
 export const widgetHeight = 370;
 export const DashboardPage: React.FC = () => {
@@ -30,6 +36,7 @@ export const DashboardPage: React.FC = () => {
     const [selectedWidget, setSelectedWidget] = useState<WidgetDto | undefined>(undefined);
 
     const [openAddModal, setOpenAddModal] = useState(false);
+    const queryClient = useQueryClient();
 
     function deleteWidget(rowIndex: number, columnIndex: number) {
         if (!widgets) return;
@@ -53,7 +60,13 @@ export const DashboardPage: React.FC = () => {
     }
 
     const { data: widgets, isLoading: loading } = useGetDashboardsIdWidgets(dashboardid);
-    const { mutate: newWidget } = usePostIdNewWidget();
+    const { mutate: newWidget } = usePostIdNewWidget({
+        mutation: {
+            onSuccess: () => {
+                queryClient.removeQueries({queryKey: getGetDashboardsIdWidgetsQueryKey(dashboardid)})
+            }
+        }
+    });
 
     const handleOpen = (rowIndex: number, columnIndex: number) => {
         setOpenAddModal(true);
