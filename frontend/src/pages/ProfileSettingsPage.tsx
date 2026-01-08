@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import SATextField from "../components/TextField";
 import { backendURL } from "../utils/defaults";
 import { authenticatedFetch } from "../utils/authentication";
-import { Box, Button, Card, Stack, Typography } from "@mui/material";
+import { Box, Stack } from "@mui/material";
 import { useNavigate } from "react-router";
-import NavigationBar from "../components/NavigationBar";
 import DeleteAccountDialog from "../components/DialogDeleteAccount";
+import {useAuth} from "../context/AuthContext";
+import {SAButton} from "../components/buttons/SAButton";
+import {Heading} from "../components/text/Heading";
 
 const ProfileSettingsPage: React.FC = () => {
 
@@ -15,6 +17,7 @@ const ProfileSettingsPage: React.FC = () => {
     const [dialog, setDialog] = useState(false);
     const [deleting, setDeleting] = useState(false);
     const [err, setErr] = useState(false);
+    const { logout } = useAuth();
 
     useEffect(() => {
         authenticatedFetch(backendURL + "/profile", {
@@ -57,52 +60,21 @@ const ProfileSettingsPage: React.FC = () => {
             })
     };
 
-    const handleLogout = () => {
-        fetch(backendURL + "/signout", {
-            method: "POST",
-            credentials: "include",
-        })
-            .then(response => {
-                if (response.ok) {
-                    navigate('/');
-                } else {
-                    console.error("Logout failed");
-                }
-            })
-            .catch(error => {
-                console.error("Error during logout:", error);
-            });
+    const handleLogout = async () => {
+        try {
+            logout();
+            navigate('/');
+        } catch (err) {
+            console.error("Logout failed", err);
+        }
     };
 
     return (
         <>
-            <NavigationBar />
-            <Card
-                style={{ paddingTop: 130 }}
-                sx={(theme) => ({
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignSelf: 'center',
-                    justifyContent: 'block',
-                    padding: theme.spacing(4),
-                    gap: theme.spacing(3),
-                    margin: 'auto',
-                    [theme.breakpoints.up('xs')]: {
-                        maxWidth: '100%',
-                    },
-                    [theme.breakpoints.up('sm')]: {
-                        maxWidth: '450px',
-                    },
-                    boxShadow: 0
-                })}
-            >
-                <Typography align="center"
-                    variant="h4"
-                    component="h1"
-                    fontWeight={600}
-                    sx={{ margin: 1 }}>
-                    Profile Settings
-                </Typography>
+
+            <Heading title="Profile Settings" subtitle="Update your personal information and account preferences" />
+
+            <Stack spacing={3} sx={{ margin: "auto" }}>
 
                 <SATextField
                     value={profile.user}
@@ -121,36 +93,33 @@ const ProfileSettingsPage: React.FC = () => {
                 />
 
                 <Stack direction="row" alignItems="center" paddingTop="15px" height="45px">
-                    <Button
-                        onClick={() => setDialog(true)}
+
+                    <SAButton
                         variant="contained"
-                        disableElevation
                         color="error"
                         sx={{
-                            height: 45,
-                            borderRadius: 2.4,
-                            px: 3,
+                            flexGrow: 1,
                         }}
+                        onClick={() => setDialog(true)}
                     >
                         Delete Account
-                    </Button>
+                    </SAButton>
 
-                    <Box flexGrow={1} />
+                    <Box flexGrow={2} />
 
-                    <Button
-                        onClick={() => handleLogout()}
+
+                    <SAButton
                         variant="outlined"
-                        disableElevation
+                        onClick={() => handleLogout()}
                         sx={{
-                            height: 45,
-                            borderRadius: 2.4,
-                            px: 3,
+                            flexGrow: 1,
                         }}
                     >
                         Sign Out
-                    </Button>
+                    </SAButton>
                 </Stack>
-            </Card >
+            </Stack >
+
             <DeleteAccountDialog error={err} deleting={deleting} open={dialog} onClose={() => {
                 setDialog(false);
                 setDeleting(false);

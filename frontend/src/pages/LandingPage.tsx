@@ -1,17 +1,15 @@
 // @ts-ignore if needed
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 
-import { Box, Button, Stack, Typography } from "@mui/material";
-import NavigationBar from "../components/NavigationBar";
+import { Box, Stack, Typography } from "@mui/material";
 
 import { ReactNode, useEffect, useState } from "react";
 import { authenticatedFetch } from "../utils/authentication";
 import { useNavigate } from "react-router";
 import { backendURL } from "../utils/defaults";
-import BlurText from "../components/BlurText";
 import { LineChart } from '@mui/x-charts/LineChart';
-import { BarChartRounded, MoreHorizRounded, PieChartRounded, PublicRounded, TagRounded, TimelineRounded } from '@mui/icons-material';
-import theme from '../theme';
+import { PublicRounded, TagRounded, TimelineRounded } from '@mui/icons-material';
+import {SAButton} from "../components/buttons/SAButton";
 
 const LandingPage: React.FC = () => {
   let navigate = useNavigate();
@@ -124,8 +122,7 @@ struct ContentView: View {
 
   return (
     <div>
-      <NavigationBar />
-      <Stack direction="column" alignItems="center" paddingTop={7} paddingBottom={6}>
+      <Stack direction="column" alignItems="center" paddingBottom={6}>
         <Typography
           style={{
             fontSize: '55px',
@@ -189,25 +186,25 @@ struct ContentView: View {
                 <ChartBox title={
                   <>Charts</>
                 } image={
-                  <TimelineRounded style={{
+                  <TimelineRounded sx={{
                     fontSize: 30,
-                    color: theme.palette.primary.main
+                    color: "primary.main"
                   }} />
                 } />
                 <ChartBox title={
                   <>Maps</>
                 } image={
-                  <PublicRounded style={{
+                  <PublicRounded sx={{
                     fontSize: 30,
-                    color: theme.palette.primary.main
+                    color: "primary.main"
                   }} />
                 } />
                 <ChartBox title={
                   <>Numbers</>
                 } image={
-                  <TagRounded style={{
+                  <TagRounded sx={{
                     fontSize: 30,
-                    color: theme.palette.primary.main
+                    color: "primary.main"
                   }} />
                 } />
               </Box>
@@ -275,9 +272,9 @@ struct ContentView: View {
                 height="100%"
                 showLineNumbers
                 customStyle={{
-                  backgroundColor: '#f2f2f739',
-                  overflowY: 'hidden',
-                  margin: 0,
+                    backgroundColor: 'var(--mui-palette-background-paper)',
+                    overflowY: 'hidden',
+                    margin: 0,
                 }}
               >
                 {swiftCode}
@@ -319,6 +316,7 @@ struct ContentView: View {
                 <LanguageBox title="Swift" image="swift.svg" />
                 <LanguageBox title="Kotlin" image="kotlin.svg" />
                 <LanguageBox title="React" image="react.svg" />
+                <LanguageBox title="Flutter" image="flutter.svg" />
               </Box>
 
               <Typography
@@ -330,7 +328,7 @@ struct ContentView: View {
               >
                 {
                   `Integrate in seconds with just a few lines of code.
-                Whether you're building in Swift, Kotlin, or React Native — stoobit analytics gets out of your way and lets you focus on building features, not setting up infrastructure.
+                Whether you're building in Swift, Kotlin, React Native or Flutter — stoobit analytics gets out of your way and lets you focus on building features, not setting up infrastructure.
                 No boilerplate, no config hell — just clean APIs, real-time tracking, and insights that work out of the box.`
                 }
               </Typography>
@@ -338,20 +336,19 @@ struct ContentView: View {
           </Stack>
         </Stack>
 
-        <Button
-          variant="outlined"
-          style={{ fontSize: "15px" }}
-          onClick={() => {
-            navigate('/register');
-          }}
-          sx={{
-            height: 55,
-            borderRadius: 2.4,
-            paddingX: 5
-          }}
-        >
-          Get Started
-        </Button>
+          <SAButton
+              variant="outlined"
+              onClick={() => {
+                  navigate('/register');
+              }}
+              sx={{
+                  height: 55,
+                  px: 5,
+                  fontSize: "15px",
+              }}
+          >
+              Get started
+          </SAButton>
       </Stack>
     </div>
   );
@@ -370,8 +367,7 @@ const LanguageBox = ({ title, image }: { title: string; image: string }) => (
       justifyContent: 'center',
       gap: 1.5,
       borderColor: 'secondary',
-      backgroundColor: '#f2f2f7a1',
-      color: 'black',
+      backgroundColor: 'background.paper',
     }}
   >
     <img src={image} alt={`${title} logo`} style={{ height: 50 }} />
@@ -392,8 +388,7 @@ const ChartBox = ({ title, image }: { title: ReactNode; image: ReactNode }) => (
       justifyContent: 'center',
       gap: 0,
       borderColor: 'secondary',
-      backgroundColor: '#f2f2f7a1',
-      color: 'black',
+      backgroundColor: 'background.paper',
     }}
   >
     <Box sx={{ height: 50, display: 'flex', alignItems: 'center' }}>

@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Box, Stack, Typography, Button, Dialog, FormControl, InputLabel, MenuItem, Select } from '@mui/material';
 import SATextField from '../../components/TextField';
-import { Tag, Widget } from '../../models/Widget';
-import { Filters } from '../../pages/ProjectEventsPage';
+import { Tag } from '../../models/Widget';
+import { Filters } from '../../pages/project/ProjectEventsPage';
 
 interface CenterSheetProps {
     open: boolean; onClose: () => void;

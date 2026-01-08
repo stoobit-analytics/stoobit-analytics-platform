@@ -1,6 +1,5 @@
-import { alpha, Box, Button, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
+import { Box, Button, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
-import theme from '../../theme';
 import { useEffect, useState } from 'react';
 import AddWidgetCustomTimeRangeSheet from './AddWidgetCustomTimeRangeSheet';
 import { Dayjs } from 'dayjs';
@@ -45,13 +44,15 @@ export const TimeRangeSelector: React.FC<WidgetContainerProps> = ({ onChange, wi
             sx={{
               textTransform: 'none',
               borderRadius: 2.4,
-              color: '#aaa',
+              color: "text.secondary",
               '&.Mui-selected': {
-                color: theme.palette.primary.main,
-                backgroundColor: 'white',
-                borderColor: alpha(theme.palette.primary.main, 0.5),
+                backgroundColor: "background.paper",
+                color: "primary.main",
+                borderColor: "primary.main",
                 '&:hover': {
-                  backgroundColor: 'white',
+                  backgroundColor: "background.paper",
+                  color: "primary.light",
+                  borderColor: "primary.light",
                 },
               },
             }}
@@ -64,8 +65,8 @@ export const TimeRangeSelector: React.FC<WidgetContainerProps> = ({ onChange, wi
 
       <Button
         variant="outlined"
-        startIcon={<CalendarTodayIcon style={{
-          color: theme.palette.primary.main
+        startIcon={<CalendarTodayIcon sx={{
+          color: "primary.main"
         }} />}
         sx={{
           borderRadius: 2.4,
