@@ -13,8 +13,10 @@ tags:
     description: Endpoints zur Benutzerregistrierung, Anmeldung und Profilverwaltung
   - name: Projects
     description: Endpoints zur Projektverwaltung
+  - name: Dashboards
+    description: Organisation von Dashboards und Widgets
   - name: Statistics
-    description: Dashboards, Widgets und Metriken
+    description: Datenaufbereitung für Widgets
   - name: Events
     description: Eventtracking für Projekte
   - name: Wishes
@@ -120,6 +122,9 @@ components:
           type: string
     TagDto:
       type: object
+      required:
+        - key
+        - values
       properties:
         key:
           type: string
@@ -246,6 +251,47 @@ components:
           type: integer
         status:
           type: string
+    PieChartDto:
+      type: object
+      properties:
+        name:
+          type: string
+        count:
+          type: integer
+          minimum: 1
+    BarChartDto:
+      type: object
+      properties:
+        key:
+          type: string
+        values:
+          type: array
+          items:
+            type: object
+            properties:
+              key:
+                type: string
+              value:
+                type: integer
+    LineChartDto:
+      type: object
+      properties:
+        format:
+          type: string
+        data_points:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              $ref: "#/components/schemas/TimelinePoint"
+    TimelinePoint:
+      type: object
+      properties:
+        count:
+          type: integer
+        date:
+          type: string
+          format: date-time
 paths:
   # PUBLIC ENDPOINTS
   /register:
@@ -348,6 +394,18 @@ paths:
       responses:
         '200':
           description: Profil erfolgreich gelöscht
+      security:
+        - apiKeyAuth: []
+
+  /verify-token:
+    get:
+      tags: [ User ]
+      summary: Verifiziert den Login
+      responses:
+        '204':
+          description: Eingeloggt
+        '401':
+          description: Nicht eingeloggt
       security:
         - apiKeyAuth: []
 
@@ -498,10 +556,10 @@ paths:
           description: Bild nicht gefunden
 
 
-  # DASHBOARDS & WIDGETS
+  # DASHBOARDS
   /createdashboard:
     post:
-      tags: [ Statistics ]
+      tags: [ Dashboards ]
       summary: Erstellt ein Dashboard
       requestBody:
         required: true
@@ -521,7 +579,7 @@ paths:
 
   /getdashboards/{projectid}:
     get:
-      tags: [ Statistics ]
+      tags: [ Dashboards ]
       summary: Liefert alle Dashboards eines Projekts
       parameters:
         - name: projectid
@@ -543,7 +601,7 @@ paths:
 
   /deletedashboard:
     delete:
-      tags: [ Statistics ]
+      tags: [ Dashboards ]
       summary: Löscht ein Dashboard
       parameters:
         - name: dashboard_id
@@ -564,7 +622,7 @@ paths:
 
   /{id}/newWidget:
     post:
-      tags: [ Statistics ]
+      tags: [ Dashboards ]
       summary: Fügt Widgets zu einem Dashboard hinzu
       parameters:
         - name: id
@@ -590,7 +648,7 @@ paths:
 
   /dashboards/{id}/widgets:
     get:
-      tags: [ Statistics ]
+      tags: [ Dashboards ]
       summary: Listet Widgets eines Dashboards
       parameters:
         - name: id
@@ -676,6 +734,10 @@ paths:
             application/json:
               schema:
                 type: object
+                additionalProperties:
+                  type: array
+                  items:
+                    type: string
       security:
         - apiKeyAuth: []
 
@@ -780,11 +842,10 @@ paths:
       security:
         - apiKeyAuth: []
 
-  # MAPS / SDK
   /widgets/maps/token:
     get:
       deprecated: true
-      tags: [ Statistics ]
+      tags: [ Dashboards ]
       summary: Liefert Token für Map-Widget
       responses:
         '200':
@@ -796,6 +857,122 @@ paths:
                 properties:
                   token:
                     type: string
+      security:
+        - apiKeyAuth: []
+
+  # Statistics
+  /widgets/data/piechart:
+    post:
+      tags: [ Statistics ]
+      summary: Liefert Daten für ein Piechart
+      requestBody:
+        description: Daten
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                projectid:
+                  type: string
+                  format: uuid
+                  example: "aeb7c671-0975-4bac-9b86-ae89510c6353"
+                widget:
+                  type: object
+      responses:
+        '200':
+          description: Piechart-Daten
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PieChartDto"
+      security:
+        - apiKeyAuth: []
+
+  /widgets/data/barchart:
+    post:
+      tags: [ Statistics ]
+      summary: Liefert Daten für ein Barchart
+      requestBody:
+        description: Daten
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                projectid:
+                  type: string
+                  format: uuid
+                  example: "aeb7c671-0975-4bac-9b86-ae89510c6353"
+                widget:
+                  type: object
+      responses:
+        '200':
+          description: Barchart-Daten
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BarChartDto"
+      security:
+        - apiKeyAuth: []
+
+  /widgets/data/number:
+    post:
+      tags: [ Statistics ]
+      summary: Liefert Daten für eine Number
+      requestBody:
+        description: Daten
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                projectid:
+                  type: string
+                  format: uuid
+                  example: "aeb7c671-0975-4bac-9b86-ae89510c6353"
+                widget:
+                  type: object
+      responses:
+        '200':
+          description: Number-Daten
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+      security:
+        - apiKeyAuth: []
+
+  /widgets/data/linechart:
+    post:
+      tags: [ Statistics ]
+      summary: Liefert Daten für ein Linechart
+      requestBody:
+        description: Daten
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                projectid:
+                  type: string
+                  format: uuid
+                  example: "aeb7c671-0975-4bac-9b86-ae89510c6353"
+                widget:
+                  type: object
+      responses:
+        '200':
+          description: Linechart-Daten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LineChartDto"
       security:
         - apiKeyAuth: []
 

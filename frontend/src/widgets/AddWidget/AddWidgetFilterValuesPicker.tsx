@@ -1,9 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Box, Typography, Dialog, Button, Stack, Autocomplete, TextField } from '@mui/material';
-import { authenticatedFetch } from '../../utils/authentication';
-import { backendURL } from '../../utils/defaults';
 import { useNavigate, useParams } from 'react-router';
-import {TagDto, WidgetDto} from "../../api/generated";
+import {TagDto, useGetMetricsValuesIdKey, WidgetDto} from "../../api/generated";
 
 interface CenterSheetProps {
     open: boolean;
@@ -31,28 +29,17 @@ export default function AddWidgetFilterValuesPicker({
     const navigate = useNavigate();
     const { projectid } = useParams();
 
-    const [values, setValues] = useState<string[]>([]);
+    // const [values, setValues] = useState<string[]>([]);
 
     useEffect(() => {
-        setValues([]);
+        if (!projectid) {
+            navigate("/error");
+        }
+    }, [projectid, navigate]);
 
-        authenticatedFetch(backendURL + `/metrics/values/${projectid}/${filter.key}`, {
-            method: "POST",
-        })
-            .then(json => {
-                if (json.status === 401) navigate("/signin");
-                return json.json();
-            })
-            .then((result) => {
-                if (Array.isArray(result)) {
-                    const sorted = [...result].sort();
-                    setValues(sorted);
-                }
-            })
-            .catch(() => {
-                onClose();
-            });
-    }, [open])
+    if (!projectid) return null;
+
+    const { data: values } = useGetMetricsValuesIdKey(projectid, filter.key);
 
     function removeType(value: string) {
         if (filter.key?.startsWith("default")) {
@@ -132,11 +119,11 @@ export default function AddWidgetFilterValuesPicker({
                     <Autocomplete
                         multiple
                         freeSolo
-                        options={values}
+                        options={values ?? []}
                         value={filter.values}
                         onChange={(_, values) => {
                             setFilter(prev => ({
-                                ...prev, values: values,
+                                ...prev, values: values.map(i => i.toString()),
                             }));
                         }}
                         slotProps={{

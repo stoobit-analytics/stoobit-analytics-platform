@@ -26,8 +26,8 @@ import type {
 
 import { customInstance } from './mutator/custom-instance';
 export interface UserProfile {
-  name?: string;
-  email?: string;
+  name: string;
+  email: string;
 }
 
 export type ProjectDtoPlatformsItem = typeof ProjectDtoPlatformsItem[keyof typeof ProjectDtoPlatformsItem];
@@ -44,8 +44,8 @@ export interface ProjectDto {
   id: string;
   user: string;
   name: string;
-  image?: string;
-  platforms?: ProjectDtoPlatformsItem[];
+  image: string;
+  platforms: ProjectDtoPlatformsItem[];
   created_at: string;
   apikey: string;
 }
@@ -57,9 +57,9 @@ export interface ProjectNewDto {
 }
 
 export interface DashboardDto {
-  id?: string;
+  id: string;
   name: string;
-  projectId?: string;
+  projectId: string;
 }
 
 export interface DashboardNewDto {
@@ -68,8 +68,8 @@ export interface DashboardNewDto {
 }
 
 export interface TagDto {
-  key?: string;
-  values?: string[];
+  key: string;
+  values: string[];
 }
 
 export interface WidgetDto {
@@ -135,13 +135,29 @@ export interface EventNewDto {
 }
 
 export interface WishDto {
-  id?: string;
-  project_id?: string;
+  id: string;
+  project_id: string;
+  name: string;
+  description: string;
+  time: string;
+  upvotes: number;
+  status: string;
+}
+
+export interface PieChartDto {
   name?: string;
-  description?: string;
-  time?: string;
-  upvotes?: number;
-  status?: string;
+  /** @minimum 1 */
+  count?: number;
+}
+
+export type BarChartDtoValuesItem = {
+  key?: string;
+  value?: number;
+};
+
+export interface BarChartDto {
+  key?: string;
+  values?: BarChartDtoValuesItem[];
 }
 
 export type PostRegisterBody = {
@@ -184,12 +200,26 @@ export type PostEventsProjectidIndexBody = {
   filters?: PostEventsProjectidIndexBodyFiltersItem[];
 };
 
-export type GetMetricsKeysId200 = { [key: string]: unknown };
+export type GetMetricsKeysId200 = {[key: string]: string[]};
 
 export type GetMetricsValuesIdKey200Item = string | number | boolean;
 
 export type GetWidgetsMapsToken200 = {
   token?: string;
+};
+
+export type PostWidgetsDataPiechartBodyWidget = { [key: string]: unknown };
+
+export type PostWidgetsDataPiechartBody = {
+  projectid?: string;
+  widget?: PostWidgetsDataPiechartBodyWidget;
+};
+
+export type PostWidgetsDataBarchartBodyWidget = { [key: string]: unknown };
+
+export type PostWidgetsDataBarchartBody = {
+  projectid?: string;
+  widget?: PostWidgetsDataBarchartBodyWidget;
 };
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
@@ -636,6 +666,98 @@ export const usePostDeleteprofile = <TError = unknown,
       return useMutation(mutationOptions, queryClient);
     }
     
+/**
+ * @summary Verifiziert den Login
+ */
+export const getVerifyToken = (
+    
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<void>(
+      {url: `http://localhost:3456/verify-token`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+
+
+export const getGetVerifyTokenQueryKey = () => {
+    return [
+    `http://localhost:3456/verify-token`
+    ] as const;
+    }
+
+    
+export const getGetVerifyTokenQueryOptions = <TData = Awaited<ReturnType<typeof getVerifyToken>>, TError = void>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getVerifyToken>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetVerifyTokenQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getVerifyToken>>> = ({ signal }) => getVerifyToken(requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getVerifyToken>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetVerifyTokenQueryResult = NonNullable<Awaited<ReturnType<typeof getVerifyToken>>>
+export type GetVerifyTokenQueryError = void
+
+
+export function useGetVerifyToken<TData = Awaited<ReturnType<typeof getVerifyToken>>, TError = void>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getVerifyToken>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getVerifyToken>>,
+          TError,
+          Awaited<ReturnType<typeof getVerifyToken>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetVerifyToken<TData = Awaited<ReturnType<typeof getVerifyToken>>, TError = void>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getVerifyToken>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getVerifyToken>>,
+          TError,
+          Awaited<ReturnType<typeof getVerifyToken>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetVerifyToken<TData = Awaited<ReturnType<typeof getVerifyToken>>, TError = void>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getVerifyToken>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Verifiziert den Login
+ */
+
+export function useGetVerifyToken<TData = Awaited<ReturnType<typeof getVerifyToken>>, TError = void>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getVerifyToken>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetVerifyTokenQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
 /**
  * @summary Listet alle Projekte des Nutzers
  */
@@ -2032,6 +2154,7 @@ export function useGetAllwishesProjectid<TData = Awaited<ReturnType<typeof getAl
 
 
 /**
+ * @deprecated
  * @summary Liefert Token für Map-Widget
  */
 export const getWidgetsMapsToken = (
@@ -2103,6 +2226,7 @@ export function useGetWidgetsMapsToken<TData = Awaited<ReturnType<typeof getWidg
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * @deprecated
  * @summary Liefert Token für Map-Widget
  */
 
@@ -2123,6 +2247,136 @@ export function useGetWidgetsMapsToken<TData = Awaited<ReturnType<typeof getWidg
 
 
 
+/**
+ * @summary Liefert Daten für ein Piechart
+ */
+export const postWidgetsDataPiechart = (
+    postWidgetsDataPiechartBody: PostWidgetsDataPiechartBody,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<PieChartDto[]>(
+      {url: `http://localhost:3456/widgets/data/piechart`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: postWidgetsDataPiechartBody, signal
+    },
+      options);
+    }
+  
+
+
+export const getPostWidgetsDataPiechartMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postWidgetsDataPiechart>>, TError,{data: PostWidgetsDataPiechartBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof postWidgetsDataPiechart>>, TError,{data: PostWidgetsDataPiechartBody}, TContext> => {
+
+const mutationKey = ['postWidgetsDataPiechart'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postWidgetsDataPiechart>>, {data: PostWidgetsDataPiechartBody}> = (props) => {
+          const {data} = props ?? {};
+
+          return  postWidgetsDataPiechart(data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostWidgetsDataPiechartMutationResult = NonNullable<Awaited<ReturnType<typeof postWidgetsDataPiechart>>>
+    export type PostWidgetsDataPiechartMutationBody = PostWidgetsDataPiechartBody
+    export type PostWidgetsDataPiechartMutationError = unknown
+
+    /**
+ * @summary Liefert Daten für ein Piechart
+ */
+export const usePostWidgetsDataPiechart = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postWidgetsDataPiechart>>, TError,{data: PostWidgetsDataPiechartBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postWidgetsDataPiechart>>,
+        TError,
+        {data: PostWidgetsDataPiechartBody},
+        TContext
+      > => {
+
+      const mutationOptions = getPostWidgetsDataPiechartMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    
+/**
+ * @summary Liefert Daten für ein Barchart
+ */
+export const postWidgetsDataBarchart = (
+    postWidgetsDataBarchartBody: PostWidgetsDataBarchartBody,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<BarChartDto[]>(
+      {url: `http://localhost:3456/widgets/data/barchart`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: postWidgetsDataBarchartBody, signal
+    },
+      options);
+    }
+  
+
+
+export const getPostWidgetsDataBarchartMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postWidgetsDataBarchart>>, TError,{data: PostWidgetsDataBarchartBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof postWidgetsDataBarchart>>, TError,{data: PostWidgetsDataBarchartBody}, TContext> => {
+
+const mutationKey = ['postWidgetsDataBarchart'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postWidgetsDataBarchart>>, {data: PostWidgetsDataBarchartBody}> = (props) => {
+          const {data} = props ?? {};
+
+          return  postWidgetsDataBarchart(data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostWidgetsDataBarchartMutationResult = NonNullable<Awaited<ReturnType<typeof postWidgetsDataBarchart>>>
+    export type PostWidgetsDataBarchartMutationBody = PostWidgetsDataBarchartBody
+    export type PostWidgetsDataBarchartMutationError = unknown
+
+    /**
+ * @summary Liefert Daten für ein Barchart
+ */
+export const usePostWidgetsDataBarchart = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postWidgetsDataBarchart>>, TError,{data: PostWidgetsDataBarchartBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postWidgetsDataBarchart>>,
+        TError,
+        {data: PostWidgetsDataBarchartBody},
+        TContext
+      > => {
+
+      const mutationOptions = getPostWidgetsDataBarchartMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    
 /**
  * @summary Sendet Events an die API (SDK)
  */

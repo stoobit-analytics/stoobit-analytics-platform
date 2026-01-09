@@ -5,17 +5,18 @@ import (
 	"encoding/json"
 	"net/http"
 
+	"github.com/stoobit-analytics-backend/helper"
 	"github.com/stoobit-analytics-backend/types"
 )
 
 func mapWidget(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
-	widget, projectID := getWidgetData(w, r)
+	widget, projectID := helper.GetWidgetData(w, r)
 
 	if widget.Breakdown == "" {
 		json.NewEncoder(w).Encode([]types.Event{})
 	}
 
-	events, err := filteredEvents(widget, projectID, db)
+	events, err := helper.FilteredEvents(widget, projectID, db)
 
 	if len(events) == 0 {
 		json.NewEncoder(w).Encode([]types.Event{})

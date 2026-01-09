@@ -170,3 +170,13 @@ func (A APIController) PostDeleteprofile(w http.ResponseWriter, r *http.Request)
 		w.WriteHeader(http.StatusConflict)
 	}
 }
+
+func (A APIController) GetVerifyToken(w http.ResponseWriter, r *http.Request) {
+
+	_, ok := r.Context().Value(helper.UserContextKey).(string)
+	if !ok {
+		w.WriteHeader(http.StatusUnauthorized)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}

@@ -26,6 +26,15 @@ const (
 	Web     ProjectDtoPlatforms = "Web"
 )
 
+// BarChartDto defines model for BarChartDto.
+type BarChartDto struct {
+	Key    *string `json:"key,omitempty"`
+	Values *[]struct {
+		Key   *string `json:"key,omitempty"`
+		Value *int    `json:"value,omitempty"`
+	} `json:"values,omitempty"`
+}
+
 // DashboardDto defines model for DashboardDto.
 type DashboardDto struct {
 	Id        string `json:"id"`
@@ -69,6 +78,18 @@ type EventNewDto struct {
 	Time *time.Time `json:"time,omitempty"`
 }
 
+// LineChartDto defines model for LineChartDto.
+type LineChartDto struct {
+	DataPoints *map[string][]TimelinePoint `json:"data_points,omitempty"`
+	Format     *string                     `json:"format,omitempty"`
+}
+
+// PieChartDto defines model for PieChartDto.
+type PieChartDto struct {
+	Count *int    `json:"count,omitempty"`
+	Name  *string `json:"name,omitempty"`
+}
+
 // ProjectDto defines model for ProjectDto.
 type ProjectDto struct {
 	Apikey    string                `json:"apikey"`
@@ -92,8 +113,14 @@ type ProjectNewDto struct {
 
 // TagDto defines model for TagDto.
 type TagDto struct {
-	Key    *string   `json:"key,omitempty"`
-	Values *[]string `json:"values,omitempty"`
+	Key    string   `json:"key"`
+	Values []string `json:"values"`
+}
+
+// TimelinePoint defines model for TimelinePoint.
+type TimelinePoint struct {
+	Count *int       `json:"count,omitempty"`
+	Date  *time.Time `json:"date,omitempty"`
 }
 
 // UserProfile defines model for UserProfile.
@@ -164,6 +191,30 @@ type PostSigninJSONBody struct {
 // PostTrackJSONBody defines parameters for PostTrack.
 type PostTrackJSONBody = []EventNewDto
 
+// PostWidgetsDataBarchartJSONBody defines parameters for PostWidgetsDataBarchart.
+type PostWidgetsDataBarchartJSONBody struct {
+	Projectid *openapi_types.UUID     `json:"projectid,omitempty"`
+	Widget    *map[string]interface{} `json:"widget,omitempty"`
+}
+
+// PostWidgetsDataLinechartJSONBody defines parameters for PostWidgetsDataLinechart.
+type PostWidgetsDataLinechartJSONBody struct {
+	Projectid *openapi_types.UUID     `json:"projectid,omitempty"`
+	Widget    *map[string]interface{} `json:"widget,omitempty"`
+}
+
+// PostWidgetsDataNumberJSONBody defines parameters for PostWidgetsDataNumber.
+type PostWidgetsDataNumberJSONBody struct {
+	Projectid *openapi_types.UUID     `json:"projectid,omitempty"`
+	Widget    *map[string]interface{} `json:"widget,omitempty"`
+}
+
+// PostWidgetsDataPiechartJSONBody defines parameters for PostWidgetsDataPiechart.
+type PostWidgetsDataPiechartJSONBody struct {
+	Projectid *openapi_types.UUID     `json:"projectid,omitempty"`
+	Widget    *map[string]interface{} `json:"widget,omitempty"`
+}
+
 // PostIdNewWidgetJSONBody defines parameters for PostIdNewWidget.
 type PostIdNewWidgetJSONBody = [][]WidgetNewDto
 
@@ -196,6 +247,18 @@ type PostTrackJSONRequestBody = PostTrackJSONBody
 
 // PostUpdatewishJSONRequestBody defines body for PostUpdatewish for application/json ContentType.
 type PostUpdatewishJSONRequestBody = WishDto
+
+// PostWidgetsDataBarchartJSONRequestBody defines body for PostWidgetsDataBarchart for application/json ContentType.
+type PostWidgetsDataBarchartJSONRequestBody PostWidgetsDataBarchartJSONBody
+
+// PostWidgetsDataLinechartJSONRequestBody defines body for PostWidgetsDataLinechart for application/json ContentType.
+type PostWidgetsDataLinechartJSONRequestBody PostWidgetsDataLinechartJSONBody
+
+// PostWidgetsDataNumberJSONRequestBody defines body for PostWidgetsDataNumber for application/json ContentType.
+type PostWidgetsDataNumberJSONRequestBody PostWidgetsDataNumberJSONBody
+
+// PostWidgetsDataPiechartJSONRequestBody defines body for PostWidgetsDataPiechart for application/json ContentType.
+type PostWidgetsDataPiechartJSONRequestBody PostWidgetsDataPiechartJSONBody
 
 // PostIdNewWidgetJSONRequestBody defines body for PostIdNewWidget for application/json ContentType.
 type PostIdNewWidgetJSONRequestBody = PostIdNewWidgetJSONBody
@@ -274,6 +337,21 @@ type ServerInterface interface {
 	// Liefert Nutzerdaten
 	// (GET /userdata)
 	GetUserdata(w http.ResponseWriter, r *http.Request)
+	// Verifiziert den Login
+	// (GET /verify-token)
+	GetVerifyToken(w http.ResponseWriter, r *http.Request)
+	// Liefert Daten für ein Barchart
+	// (POST /widgets/data/barchart)
+	PostWidgetsDataBarchart(w http.ResponseWriter, r *http.Request)
+	// Liefert Daten für ein Linechart
+	// (POST /widgets/data/linechart)
+	PostWidgetsDataLinechart(w http.ResponseWriter, r *http.Request)
+	// Liefert Daten für eine Number
+	// (POST /widgets/data/number)
+	PostWidgetsDataNumber(w http.ResponseWriter, r *http.Request)
+	// Liefert Daten für ein Piechart
+	// (POST /widgets/data/piechart)
+	PostWidgetsDataPiechart(w http.ResponseWriter, r *http.Request)
 	// Liefert Token für Map-Widget
 	// (GET /widgets/maps/token)
 	GetWidgetsMapsToken(w http.ResponseWriter, r *http.Request)
@@ -907,6 +985,106 @@ func (siw *ServerInterfaceWrapper) GetUserdata(w http.ResponseWriter, r *http.Re
 	handler.ServeHTTP(w, r)
 }
 
+// GetVerifyToken operation middleware
+func (siw *ServerInterfaceWrapper) GetVerifyToken(w http.ResponseWriter, r *http.Request) {
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, ApiKeyAuthScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetVerifyToken(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PostWidgetsDataBarchart operation middleware
+func (siw *ServerInterfaceWrapper) PostWidgetsDataBarchart(w http.ResponseWriter, r *http.Request) {
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, ApiKeyAuthScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PostWidgetsDataBarchart(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PostWidgetsDataLinechart operation middleware
+func (siw *ServerInterfaceWrapper) PostWidgetsDataLinechart(w http.ResponseWriter, r *http.Request) {
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, ApiKeyAuthScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PostWidgetsDataLinechart(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PostWidgetsDataNumber operation middleware
+func (siw *ServerInterfaceWrapper) PostWidgetsDataNumber(w http.ResponseWriter, r *http.Request) {
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, ApiKeyAuthScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PostWidgetsDataNumber(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PostWidgetsDataPiechart operation middleware
+func (siw *ServerInterfaceWrapper) PostWidgetsDataPiechart(w http.ResponseWriter, r *http.Request) {
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, ApiKeyAuthScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PostWidgetsDataPiechart(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetWidgetsMapsToken operation middleware
 func (siw *ServerInterfaceWrapper) GetWidgetsMapsToken(w http.ResponseWriter, r *http.Request) {
 
@@ -1118,6 +1296,16 @@ func HandlerWithOptions(si ServerInterface, options GorillaServerOptions) http.H
 	r.HandleFunc(options.BaseURL+"/updatewish", wrapper.PostUpdatewish).Methods("POST")
 
 	r.HandleFunc(options.BaseURL+"/userdata", wrapper.GetUserdata).Methods("GET")
+
+	r.HandleFunc(options.BaseURL+"/verify-token", wrapper.GetVerifyToken).Methods("GET")
+
+	r.HandleFunc(options.BaseURL+"/widgets/data/barchart", wrapper.PostWidgetsDataBarchart).Methods("POST")
+
+	r.HandleFunc(options.BaseURL+"/widgets/data/linechart", wrapper.PostWidgetsDataLinechart).Methods("POST")
+
+	r.HandleFunc(options.BaseURL+"/widgets/data/number", wrapper.PostWidgetsDataNumber).Methods("POST")
+
+	r.HandleFunc(options.BaseURL+"/widgets/data/piechart", wrapper.PostWidgetsDataPiechart).Methods("POST")
 
 	r.HandleFunc(options.BaseURL+"/widgets/maps/token", wrapper.GetWidgetsMapsToken).Methods("GET")
 

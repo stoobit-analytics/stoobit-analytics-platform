@@ -43,53 +43,8 @@ func main() {
 	defer database.Close()
 
 	router := mux.NewRouter()
-	// ROUTER
-	//router := mux.NewRouter()
-	//
-	//// CLIENT: No Authentication Required
-	//router.HandleFunc("/register", withCORS(register, database))
-	//router.HandleFunc("/signin", withCORS(signIn, database))
-	//router.HandleFunc("/signout", withCORS(signOut, database))
-	//
-	//// CLIENT: Authentication Required
-	//router.HandleFunc("/verify-token", withAuthenticatedCORS(verifySignIn, database))
-	//router.HandleFunc("/projects", withAuthenticatedCORS(projects, database))
-	//router.HandleFunc("/userdata", withAuthenticatedCORS(userdata, database))
-	//router.HandleFunc("/events/{projectid}/{index}", withAuthenticatedCORS(events, database))
-	//router.HandleFunc("/createdashboard", withAuthenticatedCORS(createDashboardApi, database))
-	//router.HandleFunc("/getdashboards/{projectid}", withAuthenticatedCORS(getDashboardsApi, database))
-	//router.HandleFunc("/deletedashboard", withAuthenticatedCORS(deleteDashboardApi, database))
-	//router.HandleFunc("/newproject", withAuthenticatedCORS(newProject, database))
-	//router.HandleFunc("/deleteproject/{id}", withAuthenticatedCORS(removeProject, database))
-	//router.HandleFunc("/profile", withAuthenticatedCORS(profile, database))
-	//router.HandleFunc("/deleteprofile", withAuthenticatedCORS(deleteProfile, database))
-	//router.HandleFunc("/project/data/{id}", withAuthenticatedCORS(projectData, database))
-	//router.HandleFunc("/projects/{id}/setimage", withAuthenticatedCORS(setImage, database))
-	//router.HandleFunc("/projects/{id}/getimage", withAuthenticatedCORS(getImage, database))
-	//router.HandleFunc("/dashboards/{id}/widgets", withAuthenticatedCORS(loadWidgets, database))
-	//router.HandleFunc("/{id}/newWidget", withAuthenticatedCORS(addWidget, database))
-	//
-	//router.HandleFunc("/metrics/keys/{id}", withAuthenticatedCORS(keys, database))
-	//router.HandleFunc("/metrics/values/{id}/{key}", withAuthenticatedCORS(values, database))
-	//
+
 	router.HandleFunc("/widgets/data/map", withAuthenticatedCORS(mapWidget, database)) // TODO -> openapi.yaml
-	router.HandleFunc("/widgets/data/piechart", withAuthenticatedCORS(piechartData, database))
-	router.HandleFunc("/widgets/data/linechart", withAuthenticatedCORS(linechartData, database))
-	router.HandleFunc("/widgets/data/number", withAuthenticatedCORS(numberData, database))
-	router.HandleFunc("/widgets/data/barchart", withAuthenticatedCORS(barChartData, database))
-	//
-	////wish feature
-	//router.HandleFunc("/newwish", withAuthenticatedCORS(newWish, database))
-	//router.HandleFunc("/deletewish", withAuthenticatedCORS(deleteWish, database))
-	//router.HandleFunc("/updatewish", withAuthenticatedCORS(updateWish, database))
-	//router.HandleFunc("/allwishes/{projectid}", withAuthenticatedCORS(allWishes, database))
-	//
-	//router.HandleFunc("/widgets/maps/token", withAuthenticatedCORS(mapstoken, database))
-	//
-	//// SDK
-	//router.HandleFunc("/track", withAppCORS(track, database))
-	//
-	//log.Fatal(http.ListenAndServe(":3456", router))
 
 	server := controller.NewAPIController(database)
 
