@@ -160,6 +160,18 @@ export interface BarChartDto {
   values?: BarChartDtoValuesItem[];
 }
 
+export type LineChartDtoDataPoints = {[key: string]: TimelinePoint[]};
+
+export interface LineChartDto {
+  format?: string;
+  data_points?: LineChartDtoDataPoints;
+}
+
+export interface TimelinePoint {
+  count?: number;
+  date?: string;
+}
+
 export type PostRegisterBody = {
   name: string;
 };
@@ -220,6 +232,24 @@ export type PostWidgetsDataBarchartBodyWidget = { [key: string]: unknown };
 export type PostWidgetsDataBarchartBody = {
   projectid?: string;
   widget?: PostWidgetsDataBarchartBodyWidget;
+};
+
+export type PostWidgetsDataNumberBodyWidget = { [key: string]: unknown };
+
+export type PostWidgetsDataNumberBody = {
+  projectid?: string;
+  widget?: PostWidgetsDataNumberBodyWidget;
+};
+
+export type PostWidgetsDataNumber200 = {
+  count?: number;
+};
+
+export type PostWidgetsDataLinechartBodyWidget = { [key: string]: unknown };
+
+export type PostWidgetsDataLinechartBody = {
+  projectid?: string;
+  widget?: PostWidgetsDataLinechartBodyWidget;
 };
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
@@ -2373,6 +2403,136 @@ export const usePostWidgetsDataBarchart = <TError = unknown,
       > => {
 
       const mutationOptions = getPostWidgetsDataBarchartMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    
+/**
+ * @summary Liefert Daten für eine Number
+ */
+export const postWidgetsDataNumber = (
+    postWidgetsDataNumberBody: PostWidgetsDataNumberBody,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<PostWidgetsDataNumber200>(
+      {url: `http://localhost:3456/widgets/data/number`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: postWidgetsDataNumberBody, signal
+    },
+      options);
+    }
+  
+
+
+export const getPostWidgetsDataNumberMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postWidgetsDataNumber>>, TError,{data: PostWidgetsDataNumberBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof postWidgetsDataNumber>>, TError,{data: PostWidgetsDataNumberBody}, TContext> => {
+
+const mutationKey = ['postWidgetsDataNumber'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postWidgetsDataNumber>>, {data: PostWidgetsDataNumberBody}> = (props) => {
+          const {data} = props ?? {};
+
+          return  postWidgetsDataNumber(data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostWidgetsDataNumberMutationResult = NonNullable<Awaited<ReturnType<typeof postWidgetsDataNumber>>>
+    export type PostWidgetsDataNumberMutationBody = PostWidgetsDataNumberBody
+    export type PostWidgetsDataNumberMutationError = unknown
+
+    /**
+ * @summary Liefert Daten für eine Number
+ */
+export const usePostWidgetsDataNumber = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postWidgetsDataNumber>>, TError,{data: PostWidgetsDataNumberBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postWidgetsDataNumber>>,
+        TError,
+        {data: PostWidgetsDataNumberBody},
+        TContext
+      > => {
+
+      const mutationOptions = getPostWidgetsDataNumberMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    
+/**
+ * @summary Liefert Daten für ein Linechart
+ */
+export const postWidgetsDataLinechart = (
+    postWidgetsDataLinechartBody: PostWidgetsDataLinechartBody,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<LineChartDto>(
+      {url: `http://localhost:3456/widgets/data/linechart`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: postWidgetsDataLinechartBody, signal
+    },
+      options);
+    }
+  
+
+
+export const getPostWidgetsDataLinechartMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postWidgetsDataLinechart>>, TError,{data: PostWidgetsDataLinechartBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof postWidgetsDataLinechart>>, TError,{data: PostWidgetsDataLinechartBody}, TContext> => {
+
+const mutationKey = ['postWidgetsDataLinechart'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postWidgetsDataLinechart>>, {data: PostWidgetsDataLinechartBody}> = (props) => {
+          const {data} = props ?? {};
+
+          return  postWidgetsDataLinechart(data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostWidgetsDataLinechartMutationResult = NonNullable<Awaited<ReturnType<typeof postWidgetsDataLinechart>>>
+    export type PostWidgetsDataLinechartMutationBody = PostWidgetsDataLinechartBody
+    export type PostWidgetsDataLinechartMutationError = unknown
+
+    /**
+ * @summary Liefert Daten für ein Linechart
+ */
+export const usePostWidgetsDataLinechart = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postWidgetsDataLinechart>>, TError,{data: PostWidgetsDataLinechartBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postWidgetsDataLinechart>>,
+        TError,
+        {data: PostWidgetsDataLinechartBody},
+        TContext
+      > => {
+
+      const mutationOptions = getPostWidgetsDataLinechartMutationOptions(options);
 
       return useMutation(mutationOptions, queryClient);
     }

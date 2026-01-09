@@ -4,7 +4,7 @@ import { defineConfig } from 'orval';
 
 export default defineConfig({
     analyticsApi: {
-        input: '../backend/openapi.yaml',
+        input: '../openapi.yaml',
         output: {
             target: './src/api/generated.ts',
             client: 'react-query',

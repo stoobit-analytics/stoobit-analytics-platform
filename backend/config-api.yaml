@@ -6,4 +6,4 @@ output: ./generated/api.gen.go
 
 
 # Run:
-# go tool oapi-codegen -config config-api.yaml openapi.yaml
+# go tool oapi-codegen -config config-api.yaml ../openapi.yaml
