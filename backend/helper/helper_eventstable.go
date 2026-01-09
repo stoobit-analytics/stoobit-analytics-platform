@@ -1,4 +1,4 @@
-package main
+package helper
 
 import (
 	"database/sql"
@@ -13,9 +13,10 @@ import (
 	"github.com/google/uuid"
 	"github.com/gorilla/mux"
 	"github.com/lib/pq"
+	"github.com/stoobit-analytics-backend/types"
 )
 
-func getEvents(db *sql.DB, r *http.Request, user string) ([]Event, error) {
+func GetEvents(db *sql.DB, r *http.Request, user string) ([]types.Event, error) {
 	vars := mux.Vars(r)
 	projectid := vars["projectid"]
 	idx := vars["index"]
@@ -49,10 +50,10 @@ func getEvents(db *sql.DB, r *http.Request, user string) ([]Event, error) {
 	}
 	defer rows.Close()
 
-	var events []Event
+	var events []types.Event
 
 	for rows.Next() {
-		var event Event
+		var event types.Event
 		if err := rows.Scan(
 			&event.ID,
 			&event.Name,
@@ -73,7 +74,7 @@ func getEvents(db *sql.DB, r *http.Request, user string) ([]Event, error) {
 	return events, nil
 }
 
-func getFilteredEvents(widget Widget, db *sql.DB, w http.ResponseWriter, user string, r *http.Request) ([]Event, error) {
+func GetFilteredEvents(widget types.Widget, db *sql.DB, w http.ResponseWriter, user string, r *http.Request) ([]types.Event, error) {
 	vars := mux.Vars(r)
 	projectID := vars["projectid"]
 	idx := vars["index"]
@@ -162,9 +163,9 @@ func getFilteredEvents(widget Widget, db *sql.DB, w http.ResponseWriter, user st
 	defer rows.Close()
 
 	// Parse results
-	var events []Event
+	var events []types.Event
 	for rows.Next() {
-		var e Event
+		var e types.Event
 		if err := rows.Scan(&e.ID, &e.Name, &e.Time, &e.DefaultProps, &e.CustomProps); err != nil {
 			return nil, fmt.Errorf("failed to scan row: %w", err)
 		}
@@ -174,7 +175,7 @@ func getFilteredEvents(widget Widget, db *sql.DB, w http.ResponseWriter, user st
 	return events, nil
 }
 
-func createEvent(db *sql.DB, projectID uuid.UUID, event Event, ipData map[string]any) error {
+func CreateEvent(db *sql.DB, projectID uuid.UUID, event types.Event, ipData map[string]any) error {
 	id := uuid.New()
 	query := "INSERT INTO events(id, name, project_id, defaultprops, customprops, time) VALUES($1, $2, $3, $4, $5, $6)"
 

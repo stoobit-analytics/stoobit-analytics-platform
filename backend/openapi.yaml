@@ -31,6 +31,9 @@ components:
   schemas:
     UserProfile:
       type: object
+      required:
+        - name
+        - email
       properties:
         name:
           type: string
@@ -38,6 +41,14 @@ components:
           type: string
     ProjectDto:
       type: object
+      required:
+        - id
+        - user
+        - name
+        - image
+        - platforms
+        - created_at
+        - apikey
       properties:
         id:
           type: string
@@ -69,12 +80,6 @@ components:
         apikey:
           type: string
           example: "2c269b77465942f40a1b96fc5146361b"
-      required:
-        - id
-        - user
-        - name
-        - created_at
-        - apikey
     ProjectNewDto:
       type: object
       required:
@@ -93,7 +98,9 @@ components:
     DashboardDto:
       type: object
       required:
+        - id
         - name
+        - projectId
       properties:
         id:
           type: string
@@ -215,6 +222,14 @@ components:
           description: Zeitstempel des Events (optional, wird sonst serverseitig gesetzt)
     WishDto:
       type: object
+      required:
+        - id
+        - project_id
+        - name
+        - description
+        - time
+        - upvotes
+        - status
       properties:
         id:
           type: string
@@ -768,6 +783,7 @@ paths:
   # MAPS / SDK
   /widgets/maps/token:
     get:
+      deprecated: true
       tags: [ Statistics ]
       summary: Liefert Token für Map-Widget
       responses:

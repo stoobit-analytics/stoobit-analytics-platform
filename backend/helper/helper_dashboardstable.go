@@ -1,4 +1,4 @@
-package main
+package helper
 
 import (
 	"database/sql"
@@ -7,9 +7,10 @@ import (
 	"sort"
 
 	"github.com/google/uuid"
+	"github.com/stoobit-analytics-backend/types"
 )
 
-func createDashboard(db *sql.DB, dashboard Dashboard) (string, error) {
+func CreateDashboard(db *sql.DB, dashboard types.Dashboard) (string, error) {
 	query := "INSERT INTO dashboards(id, project_id, name, widgets) VALUES($1, $2, $3, $4)"
 
 	id := uuid.New().String()
@@ -24,7 +25,7 @@ func createDashboard(db *sql.DB, dashboard Dashboard) (string, error) {
 	return id, nil
 }
 
-func deleteDashboard(db *sql.DB, id string) (bool, error) {
+func DeleteDashboard(db *sql.DB, id string) (bool, error) {
 	query := "DELETE FROM dashboards WHERE id = $1"
 	err := db.QueryRow(query, id).Err()
 	if err != nil {
@@ -33,7 +34,7 @@ func deleteDashboard(db *sql.DB, id string) (bool, error) {
 	return true, nil
 }
 
-func validDashboardId(db *sql.DB, dashboard_id string, user string) (bool, error) {
+func ValidDashboardId(db *sql.DB, dashboard_id string, user string) (bool, error) {
 	var exists bool
 	query := "SELECT EXISTS (SELECT 1 FROM users WHERE email = $1 and $2 in (select id from dashboards where project_id in (select id from projects where user_id = (select id from users where email = $1))))"
 
@@ -45,7 +46,7 @@ func validDashboardId(db *sql.DB, dashboard_id string, user string) (bool, error
 	return exists, nil
 }
 
-func getDashboard(db *sql.DB, dashboardid string, user string) (Dashboard, error) {
+func GetDashboard(db *sql.DB, dashboardid string, user string) (types.Dashboard, error) {
 	query := `
 	SELECT id, name, project_id, widgets
 	FROM dashboards
@@ -60,7 +61,7 @@ func getDashboard(db *sql.DB, dashboardid string, user string) (Dashboard, error
 		)
 	)
 	`
-	var dashboard Dashboard
+	var dashboard types.Dashboard
 	var j json.RawMessage
 
 	err := db.QueryRow(query, dashboardid, user).Scan(&dashboard.Id, &dashboard.Name, &dashboard.ProjectId, &j)
@@ -72,7 +73,7 @@ func getDashboard(db *sql.DB, dashboardid string, user string) (Dashboard, error
 	return dashboard, nil
 }
 
-func getDashboards(db *sql.DB, projectid string, user string) ([]Dashboard, error) {
+func GetDashboards(db *sql.DB, projectid string, user string) ([]types.Dashboard, error) {
 	query := `
 	SELECT id, name, project_id
 	FROM dashboards
@@ -93,10 +94,10 @@ func getDashboards(db *sql.DB, projectid string, user string) ([]Dashboard, erro
 	}
 	defer rows.Close()
 
-	var dashboards []Dashboard
+	var dashboards []types.Dashboard
 
 	for rows.Next() {
-		var dashboard Dashboard
+		var dashboard types.Dashboard
 		if err := rows.Scan(&dashboard.Id, &dashboard.Name, &dashboard.ProjectId); err != nil {
 			fmt.Println(err)
 			return dashboards, err

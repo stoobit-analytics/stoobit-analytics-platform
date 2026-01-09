@@ -9,29 +9,30 @@ import (
 	"time"
 
 	"github.com/lib/pq"
+	"github.com/stoobit-analytics-backend/types"
 )
 
-func getWidgetData(w http.ResponseWriter, r *http.Request) (Widget, string) {
+func getWidgetData(w http.ResponseWriter, r *http.Request) (types.Widget, string) {
 	err := r.ParseMultipartForm(10 << 20)
 	if err != nil {
 		http.Error(w, "Could not parse form", http.StatusBadRequest)
-		return Widget{}, ""
+		return types.Widget{}, ""
 	}
 
 	projectID := r.FormValue("projectid")
 	widgetJSON := r.FormValue("widget")
 
-	var widget Widget
+	var widget types.Widget
 	err = json.Unmarshal([]byte(widgetJSON), &widget)
 	if err != nil {
 		http.Error(w, "Invalid widget JSON", http.StatusBadRequest)
-		return Widget{}, ""
+		return types.Widget{}, ""
 	}
 
 	return widget, projectID
 }
 
-func filteredEvents(widget Widget, projectID string, db *sql.DB) ([]Event, error) {
+func filteredEvents(widget types.Widget, projectID string, db *sql.DB) ([]types.Event, error) {
 	start, _ := time.Parse(time.RFC3339, widget.StartTime)
 
 	queryPrefix := "SELECT id, name, time, defaultProps, customProps"
@@ -76,15 +77,15 @@ func filteredEvents(widget Widget, projectID string, db *sql.DB) ([]Event, error
 
 	rows, err := db.Query(query, args...)
 	if err != nil {
-		return make([]Event, 0), err
+		return make([]types.Event, 0), err
 	}
 	defer rows.Close()
 
-	var events []Event
+	var events []types.Event
 	for rows.Next() {
-		var e Event
+		var e types.Event
 		if err := rows.Scan(&e.ID, &e.Name, &e.Time, &e.DefaultProps, &e.CustomProps); err != nil {
-			return make([]Event, 0), err
+			return make([]types.Event, 0), err
 		}
 		events = append(events, e)
 	}

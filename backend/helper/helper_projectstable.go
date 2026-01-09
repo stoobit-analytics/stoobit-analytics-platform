@@ -1,4 +1,4 @@
-package main
+package helper
 
 import (
 	"database/sql"
@@ -20,11 +20,11 @@ type Project struct {
 	Apikey     string    `json:"apikey"`
 }
 
-func createProject(db *sql.DB, name string, userid string, image string, platforms []string) (string, error) {
+func CreateProject(db *sql.DB, name string, userid string, image string, platforms []string) (string, error) {
 	query := "INSERT INTO projects(id, user_id, name, image, platforms, apikey) VALUES($1, $2, $3, $4, $5, $6)"
 
 	id := uuid.New().String()
-	apikey := generateAPIKey()
+	apikey := GenerateAPIKey()
 
 	fmt.Println(userid)
 	_, err := db.Exec(query, id, userid, name, image, pq.Array(platforms), apikey)
@@ -34,7 +34,7 @@ func createProject(db *sql.DB, name string, userid string, image string, platfor
 	return id, nil
 }
 
-func deleteProject(db *sql.DB, id string) (bool, string, error) {
+func DeleteProject(db *sql.DB, id string) (bool, string, error) {
 	var image string
 
 	selectQuery := "SELECT image FROM projects WHERE id = $1"
@@ -52,7 +52,7 @@ func deleteProject(db *sql.DB, id string) (bool, string, error) {
 	return true, image, nil
 }
 
-func getProjects(db *sql.DB, useremail string) ([]Project, error) {
+func GetProjects(db *sql.DB, useremail string) ([]Project, error) {
 	query := "Select id, user_id, name, image, platforms, apikey, created_at from projects where user_id = (Select id from users where email = $1)"
 
 	rows, err := db.Query(query, useremail)
@@ -76,7 +76,7 @@ func getProjects(db *sql.DB, useremail string) ([]Project, error) {
 	return projects, nil
 }
 
-func getProjectID(fromKey string, db *sql.DB) (uuid.UUID, error) {
+func GetProjectID(fromKey string, db *sql.DB) (uuid.UUID, error) {
 	query := "SELECT id FROM projects WHERE apikey = $1"
 
 	var id uuid.UUID
@@ -88,7 +88,7 @@ func getProjectID(fromKey string, db *sql.DB) (uuid.UUID, error) {
 	return id, nil
 }
 
-func validProjectId(db *sql.DB, project_id string, user string) (bool, error) {
+func ValidProjectId(db *sql.DB, project_id string, user string) (bool, error) {
 	var exists bool
 	query := "SELECT EXISTS (SELECT 1 FROM users WHERE email = $1 and $2 in (select id from projects where user_id = (select id from users where email = $1)))"
 

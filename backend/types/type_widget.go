@@ -1,4 +1,4 @@
-package main
+package types
 
 type Widget struct {
 	Title       string `json:"title"`

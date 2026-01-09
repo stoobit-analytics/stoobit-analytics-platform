@@ -1,4 +1,4 @@
-package main
+package helper
 
 import (
 	"database/sql"
@@ -8,7 +8,7 @@ import (
 	_ "github.com/lib/pq"
 )
 
-func createUser(db *sql.DB, name string, email string, password string) (string, error) {
+func CreateUser(db *sql.DB, name string, email string, password string) (string, error) {
 	id := uuid.New().String()
 	query := "INSERT INTO users(id, name, email, password) VALUES($1, $2, $3, $4)"
 
@@ -19,7 +19,7 @@ func createUser(db *sql.DB, name string, email string, password string) (string,
 	return id, nil
 }
 
-func getUserId(db *sql.DB, user string) (string, error) {
+func GetUserId(db *sql.DB, user string) (string, error) {
 	query := "SELECT id FROM users WHERE email = $1"
 
 	var id string
@@ -32,7 +32,7 @@ func getUserId(db *sql.DB, user string) (string, error) {
 	return id, nil
 }
 
-func userExists(db *sql.DB, email string) (bool, error) {
+func UserExists(db *sql.DB, email string) (bool, error) {
 	var exists bool
 	query := "SELECT EXISTS (SELECT 1 FROM users WHERE email = $1)"
 
@@ -44,7 +44,7 @@ func userExists(db *sql.DB, email string) (bool, error) {
 	return exists, nil
 }
 
-func getUserPassword(db *sql.DB, email string) (string, error) {
+func GetUserPassword(db *sql.DB, email string) (string, error) {
 	var password string
 	query := "SELECT password FROM users WHERE email = $1"
 
@@ -59,7 +59,7 @@ func getUserPassword(db *sql.DB, email string) (string, error) {
 	return password, nil
 }
 
-func getUserName(db *sql.DB, email string) (string, error) {
+func GetUserName(db *sql.DB, email string) (string, error) {
 	var name string
 	query := "SELECT name FROM users WHERE email = $1"
 
@@ -74,7 +74,7 @@ func getUserName(db *sql.DB, email string) (string, error) {
 	return name, nil
 }
 
-func deleteAccount(db *sql.DB, email string) bool {
+func DeleteAccount(db *sql.DB, email string) bool {
 	_, err := db.Exec("DELETE FROM USERS where email = $1", email)
 	if err == nil {
 		return true

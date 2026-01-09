@@ -7,6 +7,8 @@ import (
 	"net/http"
 	"strings"
 	"time"
+
+	"github.com/stoobit-analytics-backend/types"
 )
 
 type LineChartResult struct {
@@ -36,11 +38,11 @@ func linechartData(db *sql.DB, w http.ResponseWriter, r *http.Request, user stri
 	json.NewEncoder(w).Encode(LineChartResult{TimelinePoints: result, Format: format})
 }
 
-func aggregateLine(events []Event, breakdown string, start, end time.Time) (map[string][]TimelinePoint, string) {
+func aggregateLine(events []types.Event, breakdown string, start, end time.Time) (map[string][]TimelinePoint, string) {
 	duration := end.Sub(start)
 
 	points, format := dataPoints(start, end, duration)
-	grouped := make(map[string][]Event)
+	grouped := make(map[string][]types.Event)
 
 	switch {
 	case breakdown == "name":

@@ -7,6 +7,8 @@ import (
 	"net/http"
 	"sort"
 	"strings"
+
+	"github.com/stoobit-analytics-backend/types"
 )
 
 func piechartData(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
@@ -25,7 +27,7 @@ func piechartData(db *sql.DB, w http.ResponseWriter, r *http.Request, user strin
 	json.NewEncoder(w).Encode(data)
 }
 
-func aggregatePie(events []Event, breakdown string) []PieChartResult {
+func aggregatePie(events []types.Event, breakdown string) []PieChartResult {
 	data := make(map[string]int)
 
 	switch {

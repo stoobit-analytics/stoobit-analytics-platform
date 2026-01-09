@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/lib/pq"
+	"github.com/stoobit-analytics-backend/types"
 )
 
 type BarChartRes struct {
@@ -35,7 +36,7 @@ func barChartData(db *sql.DB, w http.ResponseWriter, r *http.Request, user strin
 	w.Write([]byte(res.Res))
 }
 
-func buildChartDataQuery(w Widget, project_id string) (string, []any) {
+func buildChartDataQuery(w types.Widget, project_id string) (string, []any) {
 	args := []any{}
 	sql := ""
 
@@ -138,7 +139,7 @@ func getBreakDown(s string, index int) (string, string) {
 	return breakDown, arg
 }
 
-func generateFilteredTable(widget Widget, projectID string) (string, []any, error) {
+func generateFilteredTable(widget types.Widget, projectID string) (string, []any, error) {
 	queryPrefix := "WITH filtered as (SELECT id, name, time, defaultProps, customProps"
 	querySuffix := "ORDER BY time"
 	if widget.UniqueUsers {

@@ -1,4 +1,4 @@
-package main
+package helper
 
 import (
 	"fmt"
@@ -18,7 +18,7 @@ type CustomClaims struct {
 	jwt.RegisteredClaims
 }
 
-func createJWTToken(user string) string {
+func CreateJWTToken(user string) string {
 	t := jwt.NewWithClaims(
 		jwt.SigningMethodHS256,
 		CustomClaims{
@@ -36,7 +36,7 @@ func createJWTToken(user string) string {
 	return s
 }
 
-func isJWTTokenValid(token string) bool {
+func IsJWTTokenValid(token string) bool {
 	parsedToken, err := jwt.Parse(token, func(token *jwt.Token) (interface{}, error) {
 
 		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
@@ -64,7 +64,7 @@ func isJWTTokenValid(token string) bool {
 	return false
 }
 
-func getUserFromJWT(token string) string {
+func GetUserFromJWT(token string) string {
 	parsedToken, _ := jwt.Parse(token, func(token *jwt.Token) (interface{}, error) {
 
 		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {

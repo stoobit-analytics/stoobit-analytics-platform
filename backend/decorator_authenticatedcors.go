@@ -4,6 +4,8 @@ import (
 	"database/sql"
 	"fmt"
 	"net/http"
+
+	"github.com/stoobit-analytics-backend/helper"
 )
 
 func withAuthenticatedCORS(handler func(db *sql.DB, w http.ResponseWriter, r *http.Request, user string), db *sql.DB) http.HandlerFunc {
@@ -25,11 +27,11 @@ func withAuthenticatedCORS(handler func(db *sql.DB, w http.ResponseWriter, r *ht
 			return
 		}
 		token := cookie.Value
-		if !isJWTTokenValid(token) {
+		if !helper.IsJWTTokenValid(token) {
 			w.WriteHeader(http.StatusUnauthorized)
 			return
 		}
-		handler(db, w, r, getUserFromJWT(token))
+		handler(db, w, r, helper.GetUserFromJWT(token))
 	}
 }
 
