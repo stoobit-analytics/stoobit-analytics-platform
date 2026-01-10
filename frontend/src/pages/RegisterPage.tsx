@@ -1,5 +1,4 @@
-import { Box, Button, CircularProgress, OutlinedInput, Stack, Typography } from "@mui/material"
-import SATextField from "../components/TextField";
+import { Box, Typography } from "@mui/material"
 import { useNavigate } from "react-router";
 
 import FloatingCard from "../components/FloatingCard";
@@ -7,7 +6,7 @@ import AbsoluteCenter from "../components/AbsoluteCenter";
 import { useEffect, useState } from "react";
 
 import { backendURL } from "../utils/defaults";
-import checkIfSignedIn, { authenticatedFetch } from "../utils/authentication";
+import {SAButton} from "../components/buttons/SAButton";
 
 const RegisterPage: React.FC = () => {
     let navigate = useNavigate();
@@ -87,12 +86,6 @@ const RegisterPage: React.FC = () => {
             });
     }
 
-    useEffect(() => {
-        if (checkIfSignedIn()) {
-            navigate("/projects");
-        }
-    }, []);
-
     const isButtonDisabled = !name || !password || !email;
 
     return (
@@ -106,25 +99,13 @@ const RegisterPage: React.FC = () => {
                     </Typography>
 
                     <Box display="flex" justifyContent="center" alignItems="center" mt={1}>
-                        <Button
+
+                        <SAButton
                             variant="text"
-                            disableRipple
                             onClick={() => navigate("/signin")}
-                            sx={{
-                                textTransform: "none",
-                                p: 0,
-                                minWidth: 0,
-                                fontWeight: 600,
-                                fontSize: "0.9rem",
-                                color: "primary.main",
-                                '&:hover': {
-                                    backgroundColor: "transparent",
-                                    textDecoration: "underline",
-                                },
-                            }}
                         >
                             Sign in...
-                        </Button>
+                        </SAButton>
                     </Box>
 
                     {/*

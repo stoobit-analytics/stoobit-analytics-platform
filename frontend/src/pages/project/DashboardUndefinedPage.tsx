@@ -1,7 +1,7 @@
 import { Box, Stack, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
-import { authenticatedFetch } from "../utils/authentication";
-import { backendURL } from "../utils/defaults";
+import { authenticatedFetch } from "../../utils/authentication";
+import { backendURL } from "../../utils/defaults";
 import { useNavigate, useParams } from "react-router";
 
 const DashboardUndefinedPage: React.FC = () => {

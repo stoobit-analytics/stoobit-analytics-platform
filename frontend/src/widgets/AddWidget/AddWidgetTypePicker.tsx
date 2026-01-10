@@ -56,7 +56,7 @@ export default function AddWidgetTypePicker({ onChange, selection }: AddWidgetTy
                 },
             }}
         >
-            <ListSubheader sx={{ pt: 0 }}>Charts</ListSubheader>
+            <ListSubheader sx={{ pt: 0, backgroundColor: "transparent" }}>Charts</ListSubheader>
 
             <MenuItem key="line" value="line">
                 <ListItemAvatar>
@@ -96,7 +96,7 @@ export default function AddWidgetTypePicker({ onChange, selection }: AddWidgetTy
 
             <Divider />
 
-            <ListSubheader sx={{ pt: 0 }}>Others</ListSubheader>
+            <ListSubheader sx={{ pt: 0, backgroundColor: "transparent" }}>Others</ListSubheader>
 
             <MenuItem key="number" value="number">
                 <ListItemAvatar>

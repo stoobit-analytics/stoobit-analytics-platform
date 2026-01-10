@@ -1,19 +1,22 @@
-import { Grid, Container, Box, } from "@mui/material";
+import {Grid, Box} from "@mui/material";
 import { Global } from '@emotion/react';
 import { useNavigate } from "react-router";
 import React, { useEffect, useState } from "react";
 import { authenticatedFetch } from "../utils/authentication";
 import { backendURL } from "../utils/defaults";
 import DialogCreateProject from "../components/DialogCreateProject";
-import NavigationBar from "../components/NavigationBar";
 import ProjectCard from "../components/ProjectCard";
 import { Project } from "../models/Project";
 import NoProjectsPlaceholder from "../components/NoProjectsPlaceholder";
 import LoadingOverlay from "../components/LoadingOverlay";
 import { AddRounded, } from "@mui/icons-material";
+import {FloatingActionButton} from "../components/buttons/FloatingActionButton";
+import {Heading} from "../components/text/Heading";
+import {useAuth} from "../context/AuthContext";
 
 const ProjectsPage: React.FC = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   const [loading, setLoading] = useState(true);
 
@@ -89,72 +92,65 @@ const ProjectsPage: React.FC = () => {
       })
   }
 
+    function getGreeting() {
+        const now = new Date();
+        const hour = now.getHours();
+
+        if (hour >= 5 && hour < 12) return "Good morning";
+        if (hour >= 12 && hour < 14) return "Good noon";
+        if (hour >= 14 && hour < 17) return "Good afternoon";
+        if (hour >= 17 && hour < 20) return "Good evening";
+        return "Good night";
+    }
+
   return (
-    <div>
-      {loading ? <LoadingOverlay /> : <Box sx={{ height: "80vh", display: "flex", flexDirection: "column", p: 3 }}>
-        <NavigationBar />
+    <>
+        { loading && <LoadingOverlay /> }
 
-        <Container maxWidth="lg" sx={{ pt: 4, paddingTop: 13, paddingBottom: 3 }} >
+        <Heading title={getGreeting() + ", " + user?.name + "!"}></Heading>
 
-          {(!projects || projects.length === 0) && (
+
+        {(!projects || projects.length === 0) && (
             <NoProjectsPlaceholder />
-          )}
+        )}
 
-          <Box sx={{ py: 2 }}>
+        <Box sx={{ py: 2 }}>
             <Grid
-              container
-              spacing={{ xs: 3, md: 4 }}
-              columns={{ xs: 4, sm: 8, md: 12 }}
-              justifyContent={"center"}
-              sx={{ animationDuration: '1s' }}
+                container
+                spacing={{ xs: 3, md: 4 }}
+                columns={{ xs: 4, sm: 8, md: 12 }}
+                justifyContent={"center"}
+                sx={{ animationDuration: '1s' }}
             >
-              {projects && projects.map((project, index) => (
-                <ProjectCard project={project} index={index} key={index} />
-              ))}
+                {projects && projects.map((project, index) => (
+                    <ProjectCard project={project} index={index} key={index} />
+                ))}
             </Grid>
-          </Box>
-        </Container>
-
-        {dialog && <DialogCreateProject error={err} creating={creating} open={dialog} onClose={() => {
-          setDialog(false);
-        }} handleSubmit={handleCreateProjectSubmit} />}
-        <Box
-          sx={{
-            p: 3,
-            gap: 3,
-            position: 'fixed',
-            bottom: 32,
-            right: 56,
-            background: 'primary.main',
-            borderRadius: '50%',
-            width: 56,
-            height: 56,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            cursor: 'pointer',
-            bgcolor: 'white',
-            boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)',
-            transition: 'transform 0.2s ease, background-color 0.2s ease',
-            '&:hover': {
-              transform: 'scale(1.1)',
-              background: 'primary.dark',
-            }
-          }}
-          onClick={() => setDialog(true)}
-        >
-          <AddRounded style={{ scale: 1.1, fontSize: 28 }} />
         </Box>
+
+        {dialog &&
+            <DialogCreateProject
+                creating={creating}
+                open={dialog}
+                onClose={() => {
+                    setDialog(false);
+                }}
+                handleSubmit={handleCreateProjectSubmit} />
+        }
+
+        <FloatingActionButton onClick={() => setDialog(true)}>
+            <AddRounded style={{ scale: 1.1, fontSize: 28 }} />
+        </FloatingActionButton>
+
         <Global
-          styles={`
+            styles={`
           @keyframes fadeIn {
             from { opacity: 0; transform: translateY(20px); }
             to { opacity: 1; transform: translateY(0); }
           }
         `}
         />
-      </Box>}
-    </div>
+    </>
   );
 };
 

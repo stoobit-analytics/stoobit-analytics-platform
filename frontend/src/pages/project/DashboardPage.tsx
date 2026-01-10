@@ -2,16 +2,16 @@ import * as React from 'react';
 
 import { useNavigate, useParams } from "react-router";
 import { useEffect, useState } from 'react';
-import { authenticatedFetch } from '../utils/authentication';
-import { backendURL } from '../utils/defaults';
-import { Widget } from '../models/Widget';
-import { Button, Stack, Typography } from '@mui/material';
+import { authenticatedFetch } from '../../utils/authentication';
+import { backendURL } from '../../utils/defaults';
+import { Widget } from '../../models/Widget';
+import { Button, Stack } from '@mui/material';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
-import { WidgetContainer } from '../widgets/WidgetContainer';
-import theme from '../theme';
-import LoadingOverlay from '../components/LoadingOverlay';
-import NoWidgetsPlaceholder from '../components/NoWidgetsPlaceholder';
-import AddWidgetModal from '../widgets/AddWidget/AddWidgetModal';
+import { WidgetContainer } from '../../widgets/WidgetContainer';
+import LoadingOverlay from '../../components/LoadingOverlay';
+import NoWidgetsPlaceholder from '../../components/NoWidgetsPlaceholder';
+import AddWidgetModal from '../../widgets/AddWidget/AddWidgetModal';
+import {Heading} from "../../components/text/Heading";
 
 export const widgetHeight = 370;
 export const DashboardPage: React.FC = () => {
@@ -93,24 +93,15 @@ export const DashboardPage: React.FC = () => {
     const gridSpacing = 1.7;
     return <>
         {loading && <LoadingOverlay showSidebar={true} />}
+
+        <Heading title={title ?? ""} />
+
         {widgets.length === 0 ? <NoWidgetsPlaceholder onClick={
             () => handleOpen(0, 0)
         } /> :
             <Stack direction={"column"} spacing={gridSpacing} style={{
                 width: "100%",
-                paddingTop: theme.spacing(gridSpacing * 2),
-                paddingLeft: theme.spacing(gridSpacing * 2),
-                paddingRight: theme.spacing(gridSpacing),
-                paddingBottom: theme.spacing(gridSpacing),
             }}>
-                <Typography
-                    variant="h4"
-                    component="h1"
-                    fontWeight={700}
-                    sx={{ pb: 3, pt: 1 }}
-                >
-                    {title}
-                </Typography>
 
                 {widgets.map((row, rowIndex) => {
                     return (<Stack
