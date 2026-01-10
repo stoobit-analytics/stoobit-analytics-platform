@@ -50,7 +50,6 @@ func main() {
 
 	fmt.Println("Register API")
 
-	//api.HandlerFromMux(server, router)
 	api.HandlerWithOptions(server, api.GorillaServerOptions{
 		BaseRouter: router,
 		Middlewares: []api.MiddlewareFunc{

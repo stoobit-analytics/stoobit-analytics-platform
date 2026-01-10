@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"image"
 	"io"
+	"log"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -157,7 +158,19 @@ func (A APIController) GetProjectImage(w http.ResponseWriter, r *http.Request, i
 	io.Copy(w, file)
 }
 
+func ensureImageDir(dir string) error {
+	return os.MkdirAll(dir, 0755) // Creates dir and all necessary parents
+}
+
 func (A APIController) SetProjectImage(w http.ResponseWriter, r *http.Request, id string) {
+
+	// Usage:
+	imageDir := "/app/images"
+	if err := ensureImageDir(imageDir); err != nil {
+		log.Printf("Failed to create directory: %v", err)
+		http.Error(w, "Failed to create directory", http.StatusInternalServerError)
+		return
+	}
 
 	// Load Image and Image Name
 	r.ParseMultipartForm(10 << 20)
@@ -182,7 +195,7 @@ func (A APIController) SetProjectImage(w http.ResponseWriter, r *http.Request, i
 
 	resizedImage := imaging.Resize(srcImage, 360, 360, imaging.Lanczos)
 
-	outputPath := "/app/images/" + fileName
+	outputPath := imageDir + "/" + fileName
 	err = imaging.Save(resizedImage, outputPath)
 	if err != nil {
 		w.WriteHeader(http.StatusInternalServerError)
