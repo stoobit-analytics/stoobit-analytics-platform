@@ -2,8 +2,6 @@ package helper
 
 import (
 	"database/sql"
-	"fmt"
-
 	"time"
 
 	"github.com/google/uuid"
@@ -26,7 +24,6 @@ func CreateProject(db *sql.DB, name string, userid string, image string, platfor
 	id := uuid.New().String()
 	apikey := GenerateAPIKey()
 
-	fmt.Println(userid)
 	_, err := db.Exec(query, id, userid, name, image, pq.Array(platforms), apikey)
 	if err != nil {
 		return "", err

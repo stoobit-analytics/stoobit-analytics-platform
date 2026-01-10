@@ -16,8 +16,8 @@ import (
 )
 
 func (A APIController) GetProjects(w http.ResponseWriter, r *http.Request) {
-	userEmail, ok := r.Context().Value(helper.UserContextKey).(string)
-	if !ok {
+	userEmail, isAuthenticated := helper.IsAuthenticated(r)
+	if !isAuthenticated {
 		w.WriteHeader(http.StatusUnauthorized)
 		return
 	}
@@ -34,8 +34,8 @@ func (A APIController) GetProjects(w http.ResponseWriter, r *http.Request) {
 }
 
 func (A APIController) PostNewproject(w http.ResponseWriter, r *http.Request) {
-	userEmail, ok := r.Context().Value(helper.UserContextKey).(string)
-	if !ok {
+	userEmail, isAuthenticated := helper.IsAuthenticated(r)
+	if !isAuthenticated {
 		w.WriteHeader(http.StatusUnauthorized)
 		return
 	}
@@ -64,6 +64,11 @@ func (A APIController) PostNewproject(w http.ResponseWriter, r *http.Request) {
 }
 
 func (A APIController) DeleteDeleteprojectId(w http.ResponseWriter, r *http.Request, id string) {
+	_, isAuthenticated := helper.IsAuthenticated(r)
+	if !isAuthenticated {
+		w.WriteHeader(http.StatusUnauthorized)
+		return
+	}
 
 	if id == "" {
 		http.Error(w, "Missing project ID", http.StatusBadRequest)
@@ -91,6 +96,11 @@ func (A APIController) DeleteDeleteprojectId(w http.ResponseWriter, r *http.Requ
 }
 
 func (A APIController) GetProjectDataId(w http.ResponseWriter, r *http.Request, id string) {
+	userEmail, isAuthenticated := helper.IsAuthenticated(r)
+	if !isAuthenticated {
+		w.WriteHeader(http.StatusUnauthorized)
+		return
+	}
 	userEmail, ok := r.Context().Value(helper.UserContextKey).(string)
 	if !ok {
 		w.WriteHeader(http.StatusUnauthorized)
@@ -122,6 +132,11 @@ func (A APIController) GetProjectDataId(w http.ResponseWriter, r *http.Request, 
 }
 
 func (A APIController) GetProjectImage(w http.ResponseWriter, r *http.Request, id string) {
+	_, isAuthenticated := helper.IsAuthenticated(r)
+	if !isAuthenticated {
+		w.WriteHeader(http.StatusUnauthorized)
+		return
+	}
 
 	// Get Image Filename
 	var imageFilename string
@@ -163,6 +178,11 @@ func ensureImageDir(dir string) error {
 }
 
 func (A APIController) SetProjectImage(w http.ResponseWriter, r *http.Request, id string) {
+	_, isAuthenticated := helper.IsAuthenticated(r)
+	if !isAuthenticated {
+		w.WriteHeader(http.StatusUnauthorized)
+		return
+	}
 
 	// Usage:
 	imageDir := "/app/images"

@@ -25,7 +25,7 @@ func GetUserId(db *sql.DB, user string) (string, error) {
 	var id string
 	err := db.QueryRow(query, user).Scan(&id)
 	if err != nil {
-		fmt.Println(err)
+		fmt.Println("Error in GetUserId")
 		return "", err
 	}
 

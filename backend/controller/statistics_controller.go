@@ -2,7 +2,6 @@ package controller
 
 import (
 	"encoding/json"
-	"fmt"
 	"net/http"
 	"sort"
 	"time"
@@ -12,6 +11,11 @@ import (
 )
 
 func (A APIController) PostWidgetsDataPiechart(w http.ResponseWriter, r *http.Request) {
+	_, isAuthenticated := helper.IsAuthenticated(r)
+	if !isAuthenticated {
+		w.WriteHeader(http.StatusUnauthorized)
+		return
+	}
 	widget, projectID := helper.GetWidgetData(w, r)
 	events, err := helper.FilteredEvents(widget, projectID, A.DB)
 	if err != nil {
@@ -32,7 +36,11 @@ type BarChartRes struct {
 }
 
 func (A APIController) PostWidgetsDataBarchart(w http.ResponseWriter, r *http.Request) {
-	fmt.Print("BarChart")
+	_, isAuthenticated := helper.IsAuthenticated(r)
+	if !isAuthenticated {
+		w.WriteHeader(http.StatusUnauthorized)
+		return
+	}
 	widget, projectID := helper.GetWidgetData(w, r)
 
 	query, args := helper.BuildChartDataQuery(widget, projectID)
@@ -40,12 +48,15 @@ func (A APIController) PostWidgetsDataBarchart(w http.ResponseWriter, r *http.Re
 	var res BarChartRes
 	A.DB.QueryRow(query, args...).Scan(&res.Res)
 
-	fmt.Println(res)
-
 	w.Write([]byte(res.Res))
 }
 
 func (A APIController) PostWidgetsDataNumber(w http.ResponseWriter, r *http.Request) {
+	_, isAuthenticated := helper.IsAuthenticated(r)
+	if !isAuthenticated {
+		w.WriteHeader(http.StatusUnauthorized)
+		return
+	}
 	widget, projectID := helper.GetWidgetData(w, r)
 	events, err := helper.FilteredEvents(widget, projectID, A.DB)
 	if err != nil {
@@ -59,6 +70,11 @@ func (A APIController) PostWidgetsDataNumber(w http.ResponseWriter, r *http.Requ
 }
 
 func (A APIController) PostWidgetsDataLinechart(w http.ResponseWriter, r *http.Request) {
+	_, isAuthenticated := helper.IsAuthenticated(r)
+	if !isAuthenticated {
+		w.WriteHeader(http.StatusUnauthorized)
+		return
+	}
 	widget, projectID := helper.GetWidgetData(w, r)
 	events, err := helper.FilteredEvents(widget, projectID, A.DB)
 	if err != nil {

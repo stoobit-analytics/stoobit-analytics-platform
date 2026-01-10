@@ -151,10 +151,6 @@ func GetFilteredEvents(widget types.Widget, db *sql.DB, w http.ResponseWriter, u
 	queryBuilder.WriteString("\n" + querySuffix)
 	query := queryBuilder.String()
 
-	// Debug print (optional)
-	fmt.Println("Query:", query)
-	fmt.Println("Args:", args)
-
 	// Execute query
 	rows, err := db.Query(query, args...)
 	if err != nil {

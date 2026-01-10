@@ -18,7 +18,7 @@ func AddWish(db *sql.DB, wish types.Wish) error {
 	if _, err := db.Exec(
 		query, wish.Id, wish.Name, wish.Project_id, wish.Time, wish.Description, wish.Upvotes, wish.Status,
 	); err != nil {
-		fmt.Println(err)
+		fmt.Println("Error in AddWish")
 		return err
 	}
 	return nil

@@ -17,8 +17,8 @@ import (
 
 func (A APIController) PostEventsProjectidIndex(w http.ResponseWriter, r *http.Request, projectid string, index string) {
 
-	userEmail, ok := r.Context().Value(helper.UserContextKey).(string)
-	if !ok {
+	userEmail, isAuthenticated := helper.IsAuthenticated(r)
+	if !isAuthenticated {
 		w.WriteHeader(http.StatusUnauthorized)
 		return
 	}
@@ -54,7 +54,6 @@ func (A APIController) PostEventsProjectidIndex(w http.ResponseWriter, r *http.R
 	var wg types.Widget = types.Widget{EndTime: endTimeStr, StartTime: startTimeStr, UniqueUsers: *filters.UniqueUsers, Filters: tags}
 
 	events, err := helper.GetFilteredEvents(wg, A.DB, w, userEmail, r)
-	fmt.Print(events)
 
 	if err != nil {
 		fmt.Println("Error getting events:", err)
@@ -90,6 +89,11 @@ func getFiltersData(w http.ResponseWriter, r *http.Request) (api.FilterDto, erro
 }
 
 func (A APIController) GetMetricsKeysId(w http.ResponseWriter, r *http.Request, id string) {
+	_, isAuthenticated := helper.IsAuthenticated(r)
+	if !isAuthenticated {
+		w.WriteHeader(http.StatusUnauthorized)
+		return
+	}
 
 	query := `
 		SELECT 
@@ -137,6 +141,11 @@ func (A APIController) GetMetricsKeysId(w http.ResponseWriter, r *http.Request, 
 }
 
 func (A APIController) GetMetricsValuesIdKey(w http.ResponseWriter, r *http.Request, id string, key string) {
+	_, isAuthenticated := helper.IsAuthenticated(r)
+	if !isAuthenticated {
+		w.WriteHeader(http.StatusUnauthorized)
+		return
+	}
 
 	query := `
     SELECT name, defaultprops, customprops
@@ -203,8 +212,6 @@ func (A APIController) GetMetricsValuesIdKey(w http.ResponseWriter, r *http.Requ
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-
-	fmt.Println(key)
 
 	if key == "name" {
 		json.NewEncoder(w).Encode(result["events"])

@@ -14,7 +14,6 @@ func CreateDashboard(db *sql.DB, dashboard types.Dashboard) (string, error) {
 	query := "INSERT INTO dashboards(id, project_id, name, widgets) VALUES($1, $2, $3, $4)"
 
 	id := uuid.New().String()
-	fmt.Print(dashboard)
 
 	if _, err := db.Exec(
 		query, id, dashboard.ProjectId, dashboard.Name, "[]",

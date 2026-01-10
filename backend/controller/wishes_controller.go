@@ -8,6 +8,11 @@ import (
 )
 
 func (A APIController) PostUpdatewish(w http.ResponseWriter, r *http.Request) {
+	_, isAuthenticated := helper.IsAuthenticated(r)
+	if !isAuthenticated {
+		w.WriteHeader(http.StatusUnauthorized)
+		return
+	}
 	wish, err := helper.ParseWishData(r)
 	if err != nil {
 		http.Error(w, "Invalid JSON", http.StatusBadRequest)
@@ -21,6 +26,11 @@ func (A APIController) PostUpdatewish(w http.ResponseWriter, r *http.Request) {
 }
 
 func (A APIController) PostNewwish(w http.ResponseWriter, r *http.Request) {
+	_, isAuthenticated := helper.IsAuthenticated(r)
+	if !isAuthenticated {
+		w.WriteHeader(http.StatusUnauthorized)
+		return
+	}
 	wish, err := helper.ParseWishData(r)
 	if err != nil {
 		http.Error(w, "Invalid JSON", http.StatusBadRequest)
@@ -33,6 +43,11 @@ func (A APIController) PostNewwish(w http.ResponseWriter, r *http.Request) {
 }
 
 func (A APIController) PostDeletewish(w http.ResponseWriter, r *http.Request) {
+	_, isAuthenticated := helper.IsAuthenticated(r)
+	if !isAuthenticated {
+		w.WriteHeader(http.StatusUnauthorized)
+		return
+	}
 	wish, err := helper.ParseWishData(r)
 	if err != nil {
 		http.Error(w, "Invalid JSON", http.StatusBadRequest)
@@ -47,8 +62,8 @@ func (A APIController) PostDeletewish(w http.ResponseWriter, r *http.Request) {
 
 func (A APIController) GetAllwishesProjectid(w http.ResponseWriter, r *http.Request, projectid string) {
 
-	userEmail, ok := r.Context().Value(helper.UserContextKey).(string)
-	if !ok {
+	userEmail, isAuthenticated := helper.IsAuthenticated(r)
+	if !isAuthenticated {
 		w.WriteHeader(http.StatusUnauthorized)
 		return
 	}

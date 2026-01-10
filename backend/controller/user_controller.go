@@ -2,6 +2,7 @@ package controller
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"time"
 
@@ -76,12 +77,20 @@ func (A *APIController) PostSignin(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
 		w.Write([]byte(`{"token":"` + token + `"}`))
+
+		fmt.Println("Successfull signin with email \"" + email + "\"")
 	} else {
+		fmt.Println("Unsuccessful signin attempt with email \"" + email + "\"")
 		w.WriteHeader(http.StatusUnauthorized)
 	}
 }
 
 func (A APIController) PostSignout(w http.ResponseWriter, r *http.Request) {
+	_, isAuthenticated := helper.IsAuthenticated(r)
+	if !isAuthenticated {
+		w.WriteHeader(http.StatusUnauthorized)
+		return
+	}
 	cookie := http.Cookie{
 		Name:     "token",
 		Value:    "",
@@ -104,8 +113,8 @@ func (A APIController) PostSignout(w http.ResponseWriter, r *http.Request) {
 }
 
 func (A APIController) GetUserdata(w http.ResponseWriter, r *http.Request) {
-	userEmail, ok := r.Context().Value(helper.UserContextKey).(string)
-	if !ok {
+	userEmail, isAuthenticated := helper.IsAuthenticated(r)
+	if !isAuthenticated {
 		w.WriteHeader(http.StatusUnauthorized)
 		return
 	}
@@ -131,8 +140,8 @@ func (A APIController) GetUserdata(w http.ResponseWriter, r *http.Request) {
 
 func (A APIController) GetProfile(w http.ResponseWriter, r *http.Request) {
 
-	userEmail, ok := r.Context().Value(helper.UserContextKey).(string)
-	if !ok {
+	userEmail, isAuthenticated := helper.IsAuthenticated(r)
+	if !isAuthenticated {
 		w.WriteHeader(http.StatusUnauthorized)
 		return
 	}
@@ -151,8 +160,8 @@ func (A APIController) GetProfile(w http.ResponseWriter, r *http.Request) {
 
 func (A APIController) PostDeleteprofile(w http.ResponseWriter, r *http.Request) {
 
-	userEmail, ok := r.Context().Value(helper.UserContextKey).(string)
-	if !ok {
+	userEmail, isAuthenticated := helper.IsAuthenticated(r)
+	if !isAuthenticated {
 		w.WriteHeader(http.StatusUnauthorized)
 		return
 	}
@@ -173,8 +182,8 @@ func (A APIController) PostDeleteprofile(w http.ResponseWriter, r *http.Request)
 
 func (A APIController) GetVerifyToken(w http.ResponseWriter, r *http.Request) {
 
-	_, ok := r.Context().Value(helper.UserContextKey).(string)
-	if !ok {
+	_, isAuthenticated := helper.IsAuthenticated(r)
+	if !isAuthenticated {
 		w.WriteHeader(http.StatusUnauthorized)
 		return
 	}

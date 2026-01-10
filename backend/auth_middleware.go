@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"fmt"
 	"net/http"
 
 	"github.com/stoobit-analytics-backend/helper"
@@ -12,8 +11,7 @@ func AuthMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		cookie, err := r.Cookie("token")
 		if err != nil {
-			w.WriteHeader(http.StatusUnauthorized)
-			fmt.Println("missing token cookie")
+			next.ServeHTTP(w, r)
 			return
 		}
 
