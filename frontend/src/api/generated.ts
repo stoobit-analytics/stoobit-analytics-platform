@@ -91,6 +91,13 @@ export interface WidgetNewDto {
   config: WidgetNewDtoConfig;
 }
 
+export interface FilterDto {
+  start_time?: string;
+  end_time?: string;
+  unique_users?: boolean;
+  filters?: TagDto[];
+}
+
 /**
  * Standard Event-Properties wie user_id, country, etc.
  */
@@ -201,15 +208,6 @@ export type SetProjectImageBody = {
 
 export type DeleteDeletedashboardParams = {
 dashboard_id: string;
-};
-
-export type PostEventsProjectidIndexBodyFiltersItem = { [key: string]: unknown };
-
-export type PostEventsProjectidIndexBody = {
-  start_time?: string;
-  end_time?: string;
-  unique_users?: boolean;
-  filters?: PostEventsProjectidIndexBodyFiltersItem[];
 };
 
 export type GetMetricsKeysId200 = {[key: string]: string[]};
@@ -1644,7 +1642,7 @@ export function useGetDashboardsIdWidgets<TData = Awaited<ReturnType<typeof getD
 export const postEventsProjectidIndex = (
     projectid: string,
     index: string,
-    postEventsProjectidIndexBody: PostEventsProjectidIndexBody,
+    filterDto: FilterDto,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
       
@@ -1652,7 +1650,7 @@ export const postEventsProjectidIndex = (
       return customInstance<EventDto[]>(
       {url: `http://localhost:3456/events/${projectid}/${index}`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
-      data: postEventsProjectidIndexBody, signal
+      data: filterDto, signal
     },
       options);
     }
@@ -1660,8 +1658,8 @@ export const postEventsProjectidIndex = (
 
 
 export const getPostEventsProjectidIndexMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postEventsProjectidIndex>>, TError,{projectid: string;index: string;data: PostEventsProjectidIndexBody}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof postEventsProjectidIndex>>, TError,{projectid: string;index: string;data: PostEventsProjectidIndexBody}, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postEventsProjectidIndex>>, TError,{projectid: string;index: string;data: FilterDto}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof postEventsProjectidIndex>>, TError,{projectid: string;index: string;data: FilterDto}, TContext> => {
 
 const mutationKey = ['postEventsProjectidIndex'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -1673,7 +1671,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postEventsProjectidIndex>>, {projectid: string;index: string;data: PostEventsProjectidIndexBody}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postEventsProjectidIndex>>, {projectid: string;index: string;data: FilterDto}> = (props) => {
           const {projectid,index,data} = props ?? {};
 
           return  postEventsProjectidIndex(projectid,index,data,requestOptions)
@@ -1685,18 +1683,18 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type PostEventsProjectidIndexMutationResult = NonNullable<Awaited<ReturnType<typeof postEventsProjectidIndex>>>
-    export type PostEventsProjectidIndexMutationBody = PostEventsProjectidIndexBody
+    export type PostEventsProjectidIndexMutationBody = FilterDto
     export type PostEventsProjectidIndexMutationError = unknown
 
     /**
  * @summary Liefert gefilterte Events
  */
 export const usePostEventsProjectidIndex = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postEventsProjectidIndex>>, TError,{projectid: string;index: string;data: PostEventsProjectidIndexBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postEventsProjectidIndex>>, TError,{projectid: string;index: string;data: FilterDto}, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof postEventsProjectidIndex>>,
         TError,
-        {projectid: string;index: string;data: PostEventsProjectidIndexBody},
+        {projectid: string;index: string;data: FilterDto},
         TContext
       > => {
 

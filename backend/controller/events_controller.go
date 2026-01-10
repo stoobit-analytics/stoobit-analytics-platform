@@ -16,35 +16,42 @@ import (
 )
 
 func (A APIController) PostEventsProjectidIndex(w http.ResponseWriter, r *http.Request, projectid string, index string) {
+
 	userEmail, ok := r.Context().Value(helper.UserContextKey).(string)
 	if !ok {
 		w.WriteHeader(http.StatusUnauthorized)
 		return
 	}
-	filters := getFiltersData(w, r)
+	filters, err := getFiltersData(w, r)
+	if err != nil {
+		fmt.Println(err)
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
 
 	var tags []types.Tag
 	if filters.Filters != nil {
 		for _, item := range *filters.Filters {
-			// Type Assertion für item["key"]
-			key, okKey := item["key"].(string)
-			if !okKey {
-				continue // oder Fehler behandeln
-			}
-
-			// Type Assertion für item["value"]
-			value, okValue := item["value"].([]string)
-			if !okValue {
-				value = []string{} // Default-Wert
-			}
-
 			tags = append(tags, types.Tag{
-				Key:    key,
-				Values: value,
+				Key:    item.Key,
+				Values: item.Values,
 			})
 		}
 	}
-	var wg types.Widget = types.Widget{EndTime: filters.EndTime.String(), StartTime: filters.StartTime.String(), UniqueUsers: *filters.UniqueUsers, Filters: tags}
+	var endTimeStr, startTimeStr string
+
+	if filters.EndTime != nil {
+		endTimeStr = filters.EndTime.String()
+	} else {
+		endTimeStr = ""
+	}
+
+	if filters.StartTime != nil {
+		startTimeStr = filters.StartTime.String()
+	} else {
+		startTimeStr = ""
+	}
+	var wg types.Widget = types.Widget{EndTime: endTimeStr, StartTime: startTimeStr, UniqueUsers: *filters.UniqueUsers, Filters: tags}
 
 	events, err := helper.GetFilteredEvents(wg, A.DB, w, userEmail, r)
 	fmt.Print(events)
@@ -71,15 +78,15 @@ func (A APIController) PostEventsProjectidIndex(w http.ResponseWriter, r *http.R
 	w.Write([]byte(json))
 }
 
-func getFiltersData(w http.ResponseWriter, r *http.Request) api.PostEventsProjectidIndexJSONRequestBody {
-	var widget api.PostEventsProjectidIndexJSONRequestBody
+func getFiltersData(w http.ResponseWriter, r *http.Request) (api.FilterDto, error) {
+	var widget api.FilterDto
 	err := json.NewDecoder(r.Body).Decode(&widget)
 	if err != nil {
 		http.Error(w, "Invalid widget JSON", http.StatusBadRequest)
-		return api.PostEventsProjectidIndexJSONRequestBody{}
+		return api.FilterDto{}, err
 	}
 
-	return widget
+	return widget, nil
 }
 
 func (A APIController) GetMetricsKeysId(w http.ResponseWriter, r *http.Request, id string) {

@@ -9,21 +9,13 @@ import PropsGrid from "../../components/PropsGrid";
 import NoEventsPlaceholder from "../../components/NoEventsPlaceholder";
 import LoadingOverlay from "../../components/LoadingOverlay";
 import LoadingComponent from "../../components/LoadingComponent";
-import { Tag } from "../../models/Widget";
 import FilterAltRoundedIcon from '@mui/icons-material/FilterAltRounded';
 import FilterAltOffRoundedIcon from '@mui/icons-material/FilterAltOffRounded';
 import FiltersSidebar from "../../widgets/AddWidget/FiltersSidebar";
 import {Heading} from "../../components/text/Heading";
 import {SAButton} from "../../components/buttons/SAButton";
 import {SATable} from "../../components/SATable";
-import {EventDto, usePostEventsProjectidIndex} from "../../api/generated";
-
-export type Filters = {
-    unique_users: boolean;
-    filters: Tag[];
-    start_time: string;
-    end_time: string;
-};
+import {EventDto, FilterDto, usePostEventsProjectidIndex} from "../../api/generated";
 
 const ProjectEventsPage: React.FC = () => {
     const navigate = useNavigate();
@@ -40,10 +32,8 @@ const ProjectEventsPage: React.FC = () => {
     const [offset, setOffset] = useState(0);
     const [events, setEvents] = useState<EventDto[]>([]);
     const [filtersMenuExpanded, setFiltersMenuExpanded] = useState(false);
-    const [filters, setFilters] = useState<Filters>({
+    const [filters, setFilters] = useState<FilterDto>({
         unique_users: false,
-        start_time: '',
-        end_time: '',
         filters: []
     });
 
@@ -86,10 +76,10 @@ const ProjectEventsPage: React.FC = () => {
         loadEvents(newOffset);
     };
 
-    const hasActiveFilters = filters.end_time !== '' ||
-        filters.start_time !== '' ||
+    const hasActiveFilters = filters.end_time !== undefined ||
+        filters.start_time !== undefined ||
         filters.unique_users ||
-        filters.filters.length > 0;
+        (filters.filters?.length ?? 0) > 0;
 
     const loadMoreEnabled = newEvents && newEvents.length > 0;
 

@@ -78,6 +78,14 @@ type EventNewDto struct {
 	Time *time.Time `json:"time,omitempty"`
 }
 
+// FilterDto defines model for FilterDto.
+type FilterDto struct {
+	EndTime     *time.Time `json:"end_time,omitempty"`
+	Filters     *[]TagDto  `json:"filters,omitempty"`
+	StartTime   *time.Time `json:"start_time,omitempty"`
+	UniqueUsers *bool      `json:"unique_users,omitempty"`
+}
+
 // LineChartDto defines model for LineChartDto.
 type LineChartDto struct {
 	DataPoints *map[string][]TimelinePoint `json:"data_points,omitempty"`
@@ -164,14 +172,6 @@ type DeleteDeletedashboardParams struct {
 	DashboardId string `form:"dashboard_id" json:"dashboard_id"`
 }
 
-// PostEventsProjectidIndexJSONBody defines parameters for PostEventsProjectidIndex.
-type PostEventsProjectidIndexJSONBody struct {
-	EndTime     *time.Time                `json:"end_time,omitempty"`
-	Filters     *[]map[string]interface{} `json:"filters,omitempty"`
-	StartTime   *time.Time                `json:"start_time,omitempty"`
-	UniqueUsers *bool                     `json:"unique_users,omitempty"`
-}
-
 // SetProjectImageMultipartBody defines parameters for SetProjectImage.
 type SetProjectImageMultipartBody struct {
 	Image openapi_types.File `json:"image"`
@@ -225,7 +225,7 @@ type PostCreatedashboardJSONRequestBody = DashboardNewDto
 type PostDeletewishJSONRequestBody = WishDto
 
 // PostEventsProjectidIndexJSONRequestBody defines body for PostEventsProjectidIndex for application/json ContentType.
-type PostEventsProjectidIndexJSONRequestBody PostEventsProjectidIndexJSONBody
+type PostEventsProjectidIndexJSONRequestBody = FilterDto
 
 // PostNewprojectJSONRequestBody defines body for PostNewproject for application/json ContentType.
 type PostNewprojectJSONRequestBody = ProjectNewDto

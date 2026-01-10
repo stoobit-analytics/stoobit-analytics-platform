@@ -177,6 +177,21 @@ components:
           type: string
         config:
           type: object
+    FilterDto:
+      type: object
+      properties:
+        start_time:
+          type: string
+          format: date-time
+        end_time:
+          type: string
+          format: date-time
+        unique_users:
+          type: boolean
+        filters:
+          type: array
+          items:
+            $ref: '#/components/schemas/TagDto'
     EventDto:
       type: object
       required:
@@ -691,20 +706,7 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                start_time:
-                  type: string
-                  format: date-time
-                end_time:
-                  type: string
-                  format: date-time
-                unique_users:
-                  type: boolean
-                filters:
-                  type: array
-                  items:
-                    type: object
+              $ref: '#/components/schemas/FilterDto'
       responses:
         '200':
           description: Gefilterte Events
