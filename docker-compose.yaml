@@ -3,10 +3,10 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+#      args:
+#        - MODE=development # MODE bestimmt die environment, und damit, welche .env-Datei genommen wird
     ports:
-      - "4173:4173"
-    environment:
-      - NODE_ENV=production
+      - "4173:80"
     depends_on:
       - backend
     restart: always

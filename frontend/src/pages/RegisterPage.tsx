@@ -46,11 +46,10 @@ const RegisterPage: React.FC = () => {
 
         fetchLogin();
 
-        var intervalId = -1;
+        let intervalId: ReturnType<typeof setInterval>;
+
         if (registered) {
             intervalId = setInterval(fetchLogin, 3000);
-        }
-        if (intervalId != -1) {
             return () => clearInterval(intervalId);
         }
     }, [registered]);
