@@ -3,11 +3,11 @@ import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import { useEffect, useState } from 'react';
 import AddWidgetCustomTimeRangeSheet from './AddWidgetCustomTimeRangeSheet';
 import { Dayjs } from 'dayjs';
-import { Widget } from '../../models/Widget';
+import {WidgetDto} from "../../api/generated";
 
 type WidgetContainerProps = {
   onChange: (start: string, end: string) => void;
-  widget: Widget | undefined
+  widget: WidgetDto | undefined
 };
 
 export const TimeRangeSelector: React.FC<WidgetContainerProps> = ({ onChange, widget }) => {

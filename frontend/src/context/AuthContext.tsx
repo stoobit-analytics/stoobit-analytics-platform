@@ -1,14 +1,11 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { authenticatedFetch } from "../utils/authentication";
 import { backendURL } from "../utils/defaults";
+import {getGetUserdataQueryKey, useGetUserdata, usePostSignout, UserProfile} from "../api/generated";
+import {useQueryClient} from "@tanstack/react-query";
 
-export type User = {
-    name: string;
-    email: string;
-};
 
 type AuthContextType = {
-    user: User | null;
+    user: UserProfile | null;
     isAuthenticated: boolean;
     loading: boolean;
     logout: () => void;
@@ -18,28 +15,31 @@ type AuthContextType = {
 const AuthContext = createContext<AuthContextType | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-    const [user, setUser] = useState<User | null>(null);
-    const [loading, setLoading] = useState(true);
 
+    const [isLoggedIn, setIsLoggedIn] = useState(
+        localStorage.getItem("access_token") !== null
+    );
+    const { data: user, isLoading } = useGetUserdata({
+        query: {
+            enabled: isLoggedIn,
+        },
+    });
+    const queryClient = useQueryClient();
+    const { mutate: logout } = usePostSignout({
+        mutation: {
+            onSuccess: async () => {
+                localStorage.removeItem("access_token");
+                setIsLoggedIn(false);
+                queryClient.removeQueries({ queryKey: getGetUserdataQueryKey() });
+            }
+        }
+    });
     useEffect(() => {
-        authenticatedFetch(backendURL + "/userdata")
-            .then(r => {
-                if (!r.ok) throw new Error();
-                return r.json();
-            })
-            .then(data => {
-                setUser({
-                    name: data.name,
-                    email: data.email,
-                });
-            })
-            .catch(() => {
-                setUser(null);
-            })
-            .finally(() => {
-                setLoading(false);
-            });
-    }, []);
+        if (!isLoading && user === undefined) {
+            localStorage.removeItem("access_token");
+            setIsLoggedIn(false);
+        }
+    }, [user, isLoading]);
 
     const signIn = async (email: string, password: string) => {
         const basicAuth = "Basic " + btoa(`${email}:${password}`);
@@ -55,42 +55,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
         if (!res.ok) throw new Error("signin failed");
 
-        const userRes = await authenticatedFetch(backendURL + "/userdata");
-        if (!userRes.ok) throw new Error("userdata failed");
-        const data = await userRes.json();
-
-        setUser({
-            name: data.name,
-            email: data.email,
-        });
-    };
-
-
-    const logout = async () => {
-        try {
-            const res = await fetch(backendURL + "/signout", {
-                method: "POST",
-                credentials: "include",
-            });
-
-            if (!res.ok) {
-                console.error("Logout failed");
-            }
-
-            setUser(null);
-        } catch (err) {
-            console.error("Error during logout:", err);
-            setUser(null);
-        }
+        localStorage.setItem("access_token", "vorhanden..."); // TODO access_token auf einen Token setzen
+        setIsLoggedIn(true);
     };
 
 
     return (
         <AuthContext.Provider
             value={{
-                user,
-                isAuthenticated: user !== null,
-                loading,
+                user: user ?? null,
+                isAuthenticated: user !== null && user !== undefined,
+                loading: isLoading,
                 logout,
                 signIn,
             }}

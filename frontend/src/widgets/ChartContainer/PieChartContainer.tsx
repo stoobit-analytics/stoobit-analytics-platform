@@ -1,16 +1,16 @@
 import { PieChart } from "@mui/x-charts";
-import { Widget } from "../../models/Widget";
 import { useEffect, useState } from "react";
 import { authenticatedFetch } from "../../utils/authentication";
 import { PieChartRes, PieChartValues } from "../../models/PieChartResult";
 import { backendURL } from "../../utils/defaults";
 import { useNavigate, useParams } from "react-router";
-import { Box, CircularProgress, Stack, Typography } from "@mui/material";
+import { Box, CircularProgress, Typography } from "@mui/material";
 import { Status } from "../WidgetContainer";
 import { getStartTime } from "../AddWidget/TimeRangeSelector";
+import {WidgetDto} from "../../api/generated";
 
 type WidgetContainerProps = {
-    widget: Widget;
+    widget: WidgetDto;
     height: number | undefined;
     onStatusChanged: (status: Status) => void;
     retrigger: Boolean;
@@ -126,4 +126,4 @@ export function isIsoDate(str: string) {
     if (!/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}.\d{3}Z/.test(str)) return false;
     const d = new Date(str);
     return !isNaN(d.getTime()) && d.toISOString() === str; // valid date 
-};
+}

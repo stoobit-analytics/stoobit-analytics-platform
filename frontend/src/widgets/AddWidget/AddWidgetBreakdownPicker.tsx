@@ -1,8 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Box, Typography, Dialog, List, ListItem, ListItemText, ListItemButton, Collapse, Fade, Button } from '@mui/material';
 import { useNavigate, useParams } from 'react-router';
-import { authenticatedFetch } from '../../utils/authentication';
-import { backendURL } from '../../utils/defaults';
+import {useGetMetricsKeysId} from "../../api/generated";
 
 interface CenterSheetProps {
     title: string;
@@ -27,23 +26,19 @@ export default function AddWidgetBreakdownPicker({
     const navigate = useNavigate();
     const { projectid } = useParams();
 
-    const [object, setObject] = useState<any>({});
-
     useEffect(() => {
-        authenticatedFetch(backendURL + `/metrics/keys/${projectid}`, {
-            method: "POST",
-        })
-            .then(json => {
-                if (json.status === 401) navigate("/signin");
-                return json.json();
-            })
-            .then((result) => {
-                setObject(result);
-            })
-            .catch(() => {
-                onClose();
-            });
-    }, [open])
+        if (!projectid) {
+            navigate("/error");
+        }
+    }, [projectid, navigate]);
+
+    if (!projectid) return null;
+
+    const { data: object } = useGetMetricsKeysId(projectid, {
+        query: {
+            enabled: open,
+        }
+    });
 
     function showDetail() {
         return selection.startsWith("default") ||

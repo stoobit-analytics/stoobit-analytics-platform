@@ -1,95 +1,52 @@
 import {Grid, Box} from "@mui/material";
 import { Global } from '@emotion/react';
 import { useNavigate } from "react-router";
-import React, { useEffect, useState } from "react";
-import { authenticatedFetch } from "../utils/authentication";
-import { backendURL } from "../utils/defaults";
+import React, {useRef, useState} from "react";
 import DialogCreateProject from "../components/DialogCreateProject";
 import ProjectCard from "../components/ProjectCard";
-import { Project } from "../models/Project";
 import NoProjectsPlaceholder from "../components/NoProjectsPlaceholder";
 import LoadingOverlay from "../components/LoadingOverlay";
 import { AddRounded, } from "@mui/icons-material";
 import {FloatingActionButton} from "../components/buttons/FloatingActionButton";
 import {Heading} from "../components/text/Heading";
 import {useAuth} from "../context/AuthContext";
+import {
+  useGetProjects,
+  usePostNewproject, useSetProjectImage
+} from "../api/generated";
 
 const ProjectsPage: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
 
-  const [loading, setLoading] = useState(true);
+  const fileRef = useRef<File | null>(null);
 
   const [dialog, setDialog] = useState(false);
-  const [creating, setCreating] = useState(false);
-  const [err, setErr] = useState(false);
-  const [projects, setProjects] = useState<Project[]>([]);
 
-  useEffect(() => {
-    authenticatedFetch(backendURL + "/projects", {
-      method: "GET"
-    })
-      .then(response => {
-        if (!response.ok) {
-          if (response.status === 401) {
-            navigate("/signin");
-          }
-
-          throw new Error(`HTTP Error. Status: ${response.status}`);
+  const { data: projects, isLoading } = useGetProjects();
+  const { mutate: createProject, isPending: creating, isError: err } = usePostNewproject({
+    mutation: {
+      onSuccess: (data) => {
+        if (fileRef.current) {
+          uploadImage(data.id, fileRef.current);
         }
-        console.log(response);
-        return response.json();
-      })
-      .then(data => {
-        setLoading(false);
-
-        if (data != null) {
-          setProjects(data);
-        }
-      })
-  }, []);
+        navigate(`/projects/${data.id}`);
+      },
+    }
+  });
+  const { mutate: setProjectImage } = useSetProjectImage();
 
   function handleCreateProjectSubmit(enteredname: string, platforms: string[], file: File): void {
-    setCreating(true);
-    authenticatedFetch(backendURL + "/newproject", {
-      method: "POST",
-      body: JSON.stringify({
-        name: enteredname,
-        platforms: platforms,
-        image: ""
-      })
-    })
-      .then(async (response) => {
-        setCreating(false);
 
-        if (response.status === 401) {
-          navigate("/signin");
-          throw new Error("Unauthorized");
-        }
-
-        if (!response.ok) {
-          setErr(true);
-          throw new Error("Failed to create project");
-        }
-
-        const data = await response.json();
-
-        navigate(`/projects/${data.id}`);
-        uploadImage(data.id, file);
-      })
+    fileRef.current = file;
+    createProject(
+      { data: { name: enteredname, platforms, image: "" } },
+    );
   }
 
-  function uploadImage(id: String, file: File) {
-    const formData = new FormData();
-    formData.append("image", file);
+  function uploadImage(id: string, file: File) {
 
-    authenticatedFetch(backendURL + `/projects/${id}/setimage`, {
-      method: "POST",
-      body: formData,
-    })
-      .then((response) => {
-        console.log(response);
-      })
+    setProjectImage({id: id, data: { image: file } });
   }
 
     function getGreeting() {
@@ -105,7 +62,7 @@ const ProjectsPage: React.FC = () => {
 
   return (
     <>
-        { loading && <LoadingOverlay /> }
+        { isLoading && <LoadingOverlay /> }
 
         <Heading title={getGreeting() + ", " + user?.name + "!"}></Heading>
 

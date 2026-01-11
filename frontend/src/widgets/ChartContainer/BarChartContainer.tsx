@@ -1,5 +1,4 @@
 import { BarChart } from "@mui/x-charts";
-import { Widget } from "../../models/Widget";
 import { useEffect, useState } from "react";
 import { Status } from "../WidgetContainer";
 import { useNavigate, useParams } from "react-router";
@@ -8,9 +7,10 @@ import { getStartTime } from "../AddWidget/TimeRangeSelector";
 import { authenticatedFetch } from "../../utils/authentication";
 import { backendURL } from "../../utils/defaults";
 import { Box, CircularProgress, Typography } from "@mui/material";
+import {WidgetDto} from "../../api/generated";
 
 type WidgetContainerProps = {
-    widget: Widget;
+    widget: WidgetDto;
     height: number | undefined;
     onStatusChanged: (status: Status) => void;
     retrigger: Boolean;

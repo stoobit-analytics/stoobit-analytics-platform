@@ -2,9 +2,6 @@ import * as React from 'react';
 
 import { useNavigate, useParams } from "react-router";
 import { useEffect, useState } from 'react';
-import { authenticatedFetch } from '../../utils/authentication';
-import { backendURL } from '../../utils/defaults';
-import { Widget } from '../../models/Widget';
 import { Button, Stack } from '@mui/material';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import { WidgetContainer } from '../../widgets/WidgetContainer';
@@ -12,67 +9,64 @@ import LoadingOverlay from '../../components/LoadingOverlay';
 import NoWidgetsPlaceholder from '../../components/NoWidgetsPlaceholder';
 import AddWidgetModal from '../../widgets/AddWidget/AddWidgetModal';
 import {Heading} from "../../components/text/Heading";
+import {
+    getGetDashboardsIdWidgetsQueryKey,
+    useGetDashboardsIdWidgets,
+    usePostIdNewWidget,
+    WidgetDto
+} from "../../api/generated";
+import {useQueryClient} from "@tanstack/react-query";
 
 export const widgetHeight = 370;
 export const DashboardPage: React.FC = () => {
     const navigate = useNavigate();
     const { dashboardid } = useParams();
 
+    useEffect(() => {
+        if (!dashboardid) {
+            navigate("/error");
+        }
+    }, [dashboardid, navigate]);
+
+    if (!dashboardid) return null;
+
     const queryParams = new URLSearchParams(location.search);
     const title = queryParams.get('title');
 
-    const [widgets, setWidgets] = useState<Widget[][]>([]);
-    const [selectedWidget, setSelectedWidget] = useState<Widget | undefined>(undefined);
+    const [selectedWidget, setSelectedWidget] = useState<WidgetDto | undefined>(undefined);
 
-    const [loading, setLoading] = useState(true);
     const [openAddModal, setOpenAddModal] = useState(false);
+    const queryClient = useQueryClient();
 
     function deleteWidget(rowIndex: number, columnIndex: number) {
-        setLoading(true);
-        setWidgets(prevWidgets => {
-            const newWidgets = [...prevWidgets];
-            const row = [...newWidgets[rowIndex]];
+        if (!widgets) return;
+        const newWidgets = [...widgets];
+        const row = [...newWidgets[rowIndex]];
 
-            row.splice(columnIndex, 1);
+        row.splice(columnIndex, 1);
 
-            if (row.length === 0) {
-                newWidgets.splice(rowIndex, 1);
-            } else {
-                newWidgets[rowIndex] = row;
-            }
+        if (row.length === 0) {
+            newWidgets.splice(rowIndex, 1);
+        } else {
+            newWidgets[rowIndex] = row;
+        }
 
-            authenticatedFetch(
-                backendURL + "/" + dashboardid + "/" + "newWidget",
-                {
-                    method: "POST",
-                    body: JSON.stringify(newWidgets),
-                }
-            ).then(res => {
-                if (res.status === 200) {
-                    setLoading(false);
-                }
-            });
-
-            return newWidgets;
+        newWidget({
+            id: dashboardid ?? "",
+            data: newWidgets,
         });
+
+        return newWidgets;
     }
 
-    useEffect(() => {
-        window.scrollTo({ top: 0 });
-        setLoading(true);
-
-        authenticatedFetch(backendURL + `/dashboards/${dashboardid}/widgets`)
-            .then(result => {
-                if (result.status === 401) {
-                    navigate("/signin");
-                }
-                return result.json()
+    const { data: widgets, isLoading: loading } = useGetDashboardsIdWidgets(dashboardid);
+    const { mutate: newWidget } = usePostIdNewWidget({
+        mutation: {
+            onSuccess: () => {
+                queryClient.removeQueries({queryKey: getGetDashboardsIdWidgetsQueryKey(dashboardid)})
             }
-            ).then(data => {
-                setWidgets(data);
-                setLoading(false);
-            });
-    }, [dashboardid, openAddModal]);
+        }
+    });
 
     const handleOpen = (rowIndex: number, columnIndex: number) => {
         setOpenAddModal(true);
@@ -96,14 +90,14 @@ export const DashboardPage: React.FC = () => {
 
         <Heading title={title ?? ""} />
 
-        {widgets.length === 0 ? <NoWidgetsPlaceholder onClick={
+        {widgets?.length === 0 ? <NoWidgetsPlaceholder onClick={
             () => handleOpen(0, 0)
         } /> :
             <Stack direction={"column"} spacing={gridSpacing} style={{
                 width: "100%",
             }}>
 
-                {widgets.map((row, rowIndex) => {
+                {widgets?.map((row, rowIndex) => {
                     return (<Stack
                         key={rowIndex}
                         direction={"row"}
@@ -152,7 +146,7 @@ export const DashboardPage: React.FC = () => {
                         width: `calc(100% - ${30 + gridSpacing}pt)`,
                     }}
                     onClick={() => {
-                        handleOpen(widgets.length, 0);
+                        handleOpen(widgets?.length ?? 0, 0);
                     }}
                 >
                     <AddRoundedIcon />
@@ -161,7 +155,7 @@ export const DashboardPage: React.FC = () => {
 
         <AddWidgetModal
             open={openAddModal}
-            widgets={widgets}
+            widgets={widgets ?? []}
             selectedWidget={selectedWidget}
             onClose={() => {
                 setSelectedWidget(undefined);

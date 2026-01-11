@@ -1,7 +1,6 @@
-import { Widget } from "../../models/Widget";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
-import { Box, CircularProgress, Stack, Typography } from "@mui/material";
+import { Box, CircularProgress, Typography } from "@mui/material";
 import { Status } from "../WidgetContainer";
 import MapChart from "../Charts/MapChart";
 import { Event } from "../../models/Event"
@@ -9,9 +8,10 @@ import { isIsoDate } from "./PieChartContainer";
 import { getStartTime } from "../AddWidget/TimeRangeSelector";
 import { authenticatedFetch } from "../../utils/authentication";
 import { backendURL } from "../../utils/defaults";
+import {WidgetDto} from "../../api/generated";
 
 type WidgetContainerProps = {
-    widget: Widget;
+    widget: WidgetDto;
     height: number | undefined;
     onStatusChanged: (status: Status) => void;
     retrigger: Boolean;
@@ -32,10 +32,10 @@ export const MapChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
         setEvents([]);
 
         const sendable = { ...widget };
-        if (!isIsoDate(sendable.end_time))
+        if (!isIsoDate(sendable.end_time ?? ""))
             sendable.end_time = new Date().toISOString();
-        if (!isIsoDate(sendable.start_time))
-            sendable.start_time = getStartTime(widget.start_time).toISOString();
+        if (!isIsoDate(sendable.start_time ?? ""))
+            sendable.start_time = getStartTime(widget.start_time ?? "").toISOString();
 
         const formData = new FormData();
         formData.append("projectid", projectid!);

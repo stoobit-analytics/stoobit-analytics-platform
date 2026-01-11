@@ -25,6 +25,7 @@ export function SidenavLink({ label, selected, icon, onClick, deleteLoading, onD
                         <IconButton
                             onClick={(e) => {
                                 e.preventDefault();
+                                e.stopPropagation();
                                 onDelete();
                             }}
                             sx={{ padding: 0.5, ml: 1 }}

@@ -1,0 +1,1000 @@
+openapi: 3.0.3
+info:
+  title: Stoobit Analytics API
+  version: 1.0.1
+  description: API für Nutzerregistrierung, Projekttracking, Dashboards, Widgets und Wünsche.
+servers:
+  - url: https://analyticsapi.stoobit.com
+    description: Live backend server
+  - url: http://localhost:3456
+    description: Lokaler Entwicklungsserver
+tags:
+  - name: User
+    description: Endpoints zur Benutzerregistrierung, Anmeldung und Profilverwaltung
+  - name: Projects
+    description: Endpoints zur Projektverwaltung
+  - name: Dashboards
+    description: Organisation von Dashboards und Widgets
+  - name: Statistics
+    description: Datenaufbereitung für Widgets
+  - name: Events
+    description: Eventtracking für Projekte
+  - name: Wishes
+    description: Wunschliste / Feature Requests
+components:
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+    apiKeyAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+  schemas:
+    UserProfile:
+      type: object
+      required:
+        - name
+        - email
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+    ProjectDto:
+      type: object
+      required:
+        - id
+        - user
+        - name
+        - image
+        - platforms
+        - created_at
+        - apikey
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "f6367ab5-51ab-4ca9-b7f7-0764f22c5ff9"
+        user:
+          type: string
+          format: uuid
+          example: "60bc4895-2529-465f-a34a-dd797f6f1bf4"
+        name:
+          type: string
+          example: "Beispielprojekt"
+        image:
+          type: string
+          example: "9778db14-a8a8-4b10-9c95-f415979cd02c.png"
+        platforms:
+          type: array
+          items:
+            type: string
+            enum:
+              - Android
+              - iOS
+              - Web
+          example: [ "Android", "iOS", "Web" ]
+        created_at:
+          type: string
+          format: date-time
+          example: "2025-12-13T11:59:47.969978Z"
+        apikey:
+          type: string
+          example: "2c269b77465942f40a1b96fc5146361b"
+    ProjectNewDto:
+      type: object
+      required:
+        - name
+        - image
+        - platforms
+      properties:
+        name:
+          type: string
+        image:
+          type: string
+        platforms:
+          type: array
+          items:
+            type: string
+    DashboardDto:
+      type: object
+      required:
+        - id
+        - name
+        - projectId
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        projectId:
+          type: string
+    DashboardNewDto:
+      type: object
+      required:
+        - name
+        - project_id
+      properties:
+        name:
+          type: string
+        project_id:
+          type: string
+    TagDto:
+      type: object
+      required:
+        - key
+        - values
+      properties:
+        key:
+          type: string
+        values:
+          type: array
+          items:
+            type: string
+    WidgetDto:
+      type: object
+      required:
+        - title
+        - description
+        - type
+        - unique_users
+        - breakdown
+        - group
+        - filters
+        - start_time
+        - end_time
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        type:
+          type: string
+        unique_users:
+          type: boolean
+        breakdown:
+          type: string
+        group:
+          $ref: '#/components/schemas/TagDto'
+        filters:
+          type: array
+          items:
+            $ref: '#/components/schemas/TagDto'
+        start_time:
+          type: string
+          format: date-time
+        end_time:
+          type: string
+          format: date-time
+    WidgetNewDto:
+      type: object
+      required:
+        - type
+        - config
+      properties:
+        type:
+          type: string
+        config:
+          type: object
+    FilterDto:
+      type: object
+      properties:
+        start_time:
+          type: string
+          format: date-time
+        end_time:
+          type: string
+          format: date-time
+        unique_users:
+          type: boolean
+        filters:
+          type: array
+          items:
+            $ref: '#/components/schemas/TagDto'
+    EventDto:
+      type: object
+      required:
+        - id
+        - name
+        - time
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        time:
+          type: string
+          format: date-time
+        user_id:
+          type: string
+        country:
+          type: string
+        defaultProps:
+          type: object
+          additionalProperties: true
+          description: Standard Event-Properties wie user_id, country, etc.
+        customProps:
+          type: object
+          additionalProperties: true
+          description: Benutzerdefinierte Event-Properties
+    EventNewDto:
+      type: object
+      required:
+        - name
+        - defaultProps
+        - customProps
+      properties:
+        name:
+          type: string
+          description: Name des Events (z.B. "page_view", "button_click")
+        defaultProps:
+          type: object
+          additionalProperties: true
+          description: Standard Event-Properties (user_id, etc.)
+        customProps:
+          type: object
+          additionalProperties: true
+          description: Benutzerdefinierte Event-Properties
+        time:
+          type: string
+          format: date-time
+          description: Zeitstempel des Events (optional, wird sonst serverseitig gesetzt)
+    WishDto:
+      type: object
+      required:
+        - id
+        - project_id
+        - name
+        - description
+        - time
+        - upvotes
+        - status
+      properties:
+        id:
+          type: string
+        project_id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        time:
+          type: string
+          format: date-time
+        upvotes:
+          type: integer
+        status:
+          type: string
+    PieChartDto:
+      type: object
+      properties:
+        name:
+          type: string
+        count:
+          type: integer
+          minimum: 1
+    BarChartDto:
+      type: object
+      properties:
+        key:
+          type: string
+        values:
+          type: array
+          items:
+            type: object
+            properties:
+              key:
+                type: string
+              value:
+                type: integer
+    LineChartDto:
+      type: object
+      properties:
+        format:
+          type: string
+        data_points:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              $ref: "#/components/schemas/TimelinePoint"
+    TimelinePoint:
+      type: object
+      properties:
+        count:
+          type: integer
+        date:
+          type: string
+          format: date-time
+paths:
+  # PUBLIC ENDPOINTS
+  /register:
+    post:
+      tags: [ User ]
+      summary: Registriert einen neuen Nutzer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ name ]
+              properties:
+                name:
+                  type: string
+      responses:
+        '200':
+          description: Erfolgreiche Registrierung
+          content:
+            application/json:
+              example: { "token": "abcd.efgh.ijkl" }
+      security:
+        - basicAuth: []
+
+  /signin:
+    post:
+      tags: [ User ]
+      summary: Meldet einen Nutzer an
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Erfolgreich angemeldet
+        '401':
+          description: Ungültige Anmeldedaten
+      security:
+        - basicAuth: []
+
+  /signout:
+    post:
+      tags: [ User ]
+      summary: Meldet Nutzer ab
+      responses:
+        '200':
+          description: Nutzer erfolgreich abgemeldet
+          content:
+            text/plain:
+              example: "logout"
+      security:
+        - apiKeyAuth: []
+
+  # AUTHENTICATED ENDPOINTS
+  /userdata:
+    get:
+      tags: [ User ]
+      summary: Liefert Nutzerdaten
+      responses:
+        '200':
+          description: Erfolgreiche Abfrage
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+      security:
+        - apiKeyAuth: []
+
+  /profile:
+    get:
+      tags: [ User ]
+      summary: Liefert Profilinformationen
+      responses:
+        '200':
+          description: Profil
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    type: string
+                  email:
+                    type: string
+      security:
+        - apiKeyAuth: []
+
+  /deleteprofile:
+    post:
+      tags: [ User ]
+      summary: Löscht das Nutzerprofil
+      responses:
+        '200':
+          description: Profil erfolgreich gelöscht
+      security:
+        - apiKeyAuth: []
+
+  /verify-token:
+    get:
+      tags: [ User ]
+      summary: Verifiziert den Login
+      responses:
+        '204':
+          description: Eingeloggt
+        '401':
+          description: Nicht eingeloggt
+      security:
+        - apiKeyAuth: []
+
+  # PROJECTS
+  /projects:
+    get:
+      tags: [ Projects ]
+      summary: Listet alle Projekte des Nutzers
+      responses:
+        '200':
+          description: Projekte
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProjectDto'
+      security:
+        - apiKeyAuth: []
+
+  /newproject:
+    post:
+      tags: [ Projects ]
+      summary: Erstellt ein neues Projekt
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectNewDto'
+      responses:
+        '200':
+          description: Projekt erfolgreich erstellt
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ id ]
+                properties:
+                  id:
+                    type: string
+      security:
+        - apiKeyAuth: []
+
+  /deleteproject/{id}:
+    delete:
+      tags: [ Projects ]
+      summary: Löscht ein Projekt
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Projekt erfolgreich gelöscht
+        '409':
+          description: Projekt konnte nicht gelöscht werden
+      security:
+        - apiKeyAuth: []
+
+  /project/data/{id}:
+    get:
+      tags: [ Projects ]
+      summary: Liefert Projektdaten inkl. API-Key
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Projektdaten
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  name:
+                    type: string
+                  apikey:
+                    type: string
+      security:
+        - apiKeyAuth: []
+
+  /projects/{id}/setimage:
+    post:
+      summary: Projektbild hochladen
+      tags:
+        - Projects
+      operationId: setProjectImage
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [ image ]
+              properties:
+                image:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Bild erfolgreich gespeichert
+        '400':
+          description: Ungültige Datei
+        '401':
+          description: Nicht authentifiziert
+        '404':
+          description: Projekt nicht gefunden
+
+  /projects/{id}/getimage:
+    get:
+      summary: Projektbild abrufen
+      operationId: getProjectImage
+      tags:
+        - Projects
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Projektbild
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: Nicht authentifiziert
+        '404':
+          description: Bild nicht gefunden
+
+
+  # DASHBOARDS
+  /createdashboard:
+    post:
+      tags: [ Dashboards ]
+      summary: Erstellt ein Dashboard
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DashboardNewDto'
+      responses:
+        '200':
+          description: Dashboard erfolgreich erstellt
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardDto'
+      security:
+        - apiKeyAuth: []
+
+  /getdashboards/{projectid}:
+    get:
+      tags: [ Dashboards ]
+      summary: Liefert alle Dashboards eines Projekts
+      parameters:
+        - name: projectid
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Dashboardliste
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DashboardDto'
+      security:
+        - apiKeyAuth: []
+
+  /deletedashboard:
+    delete:
+      tags: [ Dashboards ]
+      summary: Löscht ein Dashboard
+      parameters:
+        - name: dashboard_id
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Dashboard gelöscht
+        '401':
+          description: Ungültige oder nicht berechtigte Dashboard-ID
+        '409':
+          description: Löschen fehlgeschlagen (Konflikt)
+      security:
+        - apiKeyAuth: [ ]
+
+
+  /{id}/newWidget:
+    post:
+      tags: [ Dashboards ]
+      summary: Fügt Widgets zu einem Dashboard hinzu
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WidgetNewDto'
+      responses:
+        '200':
+          description: Widgets erfolgreich hinzugefügt
+      security:
+        - apiKeyAuth: []
+
+  /dashboards/{id}/widgets:
+    get:
+      tags: [ Dashboards ]
+      summary: Listet Widgets eines Dashboards
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Widget des Dashboards
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/WidgetDto'
+      security:
+        - apiKeyAuth: []
+
+  # EVENTS
+  /events/{projectid}/{index}:
+    post:
+      tags: [ Events ]
+      summary: Liefert gefilterte Events
+      parameters:
+        - name: projectid
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: index
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FilterDto'
+      responses:
+        '200':
+          description: Gefilterte Events
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EventDto'
+      security:
+        - apiKeyAuth: []
+
+  /metrics/keys/{id}:
+    get:
+      tags: [ Events ]
+      summary: Liefert die verfügbaren Event-Schlüssel eines Projekts
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Verfügbare Event-Schlüssel
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: array
+                  items:
+                    type: string
+      security:
+        - apiKeyAuth: []
+
+  /metrics/values/{id}/{key}:
+    get:
+      tags: [ Events ]
+      summary: Liefert Werte für einen Event-Schlüssel
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: key
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Werte für Event-Schlüssel
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  oneOf:
+                    - type: string
+                    - type: number
+                    - type: boolean
+      security:
+        - apiKeyAuth: []
+
+  # WISHES
+  /newwish:
+    post:
+      tags: [ Wishes ]
+      summary: Erstellt einen neuen Wunsch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WishDto'
+      responses:
+        '200':
+          description: Erfolgreich erstellt
+      security:
+        - apiKeyAuth: []
+
+  /updatewish:
+    post:
+      tags: [ Wishes ]
+      summary: Aktualisiert einen Wunsch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WishDto'
+      responses:
+        '200':
+          description: Erfolgreich aktualisiert
+      security:
+        - apiKeyAuth: []
+
+  /deletewish:
+    post:
+      tags: [ Wishes ]
+      summary: Löscht einen Wunsch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WishDto'
+      responses:
+        '200':
+          description: Erfolgreich gelöscht
+      security:
+        - apiKeyAuth: []
+
+  /allwishes/{projectid}:
+    get:
+      tags: [ Wishes ]
+      summary: Listet alle Wünsche eines Projekts
+      parameters:
+        - name: projectid
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Wunschliste
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WishDto'
+      security:
+        - apiKeyAuth: []
+
+  /widgets/maps/token:
+    get:
+      deprecated: true
+      tags: [ Dashboards ]
+      summary: Liefert Token für Map-Widget
+      responses:
+        '200':
+          description: Map-Token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+      security:
+        - apiKeyAuth: []
+
+  # Statistics
+  /widgets/data/piechart:
+    post:
+      tags: [ Statistics ]
+      summary: Liefert Daten für ein Piechart
+      requestBody:
+        description: Daten
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                projectid:
+                  type: string
+                  format: uuid
+                  example: "aeb7c671-0975-4bac-9b86-ae89510c6353"
+                widget:
+                  type: object
+      responses:
+        '200':
+          description: Piechart-Daten
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PieChartDto"
+      security:
+        - apiKeyAuth: []
+
+  /widgets/data/barchart:
+    post:
+      tags: [ Statistics ]
+      summary: Liefert Daten für ein Barchart
+      requestBody:
+        description: Daten
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                projectid:
+                  type: string
+                  format: uuid
+                  example: "aeb7c671-0975-4bac-9b86-ae89510c6353"
+                widget:
+                  type: object
+      responses:
+        '200':
+          description: Barchart-Daten
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BarChartDto"
+      security:
+        - apiKeyAuth: []
+
+  /widgets/data/number:
+    post:
+      tags: [ Statistics ]
+      summary: Liefert Daten für eine Number
+      requestBody:
+        description: Daten
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                projectid:
+                  type: string
+                  format: uuid
+                  example: "aeb7c671-0975-4bac-9b86-ae89510c6353"
+                widget:
+                  type: object
+      responses:
+        '200':
+          description: Number-Daten
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+      security:
+        - apiKeyAuth: []
+
+  /widgets/data/linechart:
+    post:
+      tags: [ Statistics ]
+      summary: Liefert Daten für ein Linechart
+      requestBody:
+        description: Daten
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                projectid:
+                  type: string
+                  format: uuid
+                  example: "aeb7c671-0975-4bac-9b86-ae89510c6353"
+                widget:
+                  type: object
+      responses:
+        '200':
+          description: Linechart-Daten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LineChartDto"
+      security:
+        - apiKeyAuth: []
+
+  /track:
+    post:
+      tags: [ Events ]
+      summary: Sendet Events an die API (SDK)
+      security:
+        - apiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/EventNewDto'
+      responses:
+        '200':
+          description: Events erfolgreich verarbeitet
+        '404':
+          description: Ungültiger API Key / Projekt nicht gefunden
+

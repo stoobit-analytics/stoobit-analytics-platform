@@ -2,8 +2,7 @@ import React, { useState } from 'react';
 import { Box, Stack, Typography, Button, CircularProgress, Dialog } from '@mui/material';
 import SATextField from './TextField';
 import { useNavigate, useParams } from 'react-router';
-import { authenticatedFetch } from '../utils/authentication';
-import { backendURL } from '../utils/defaults';
+import {usePostCreatedashboard} from "../api/generated";
 
 interface CenterSheetProps {
     open: boolean;
@@ -21,42 +20,32 @@ export default function AddDashboardSheet({
 }: CenterSheetProps) {
     const navigate = useNavigate();
 
-    const [error, setError] = useState(false);
-    const [loading, setLoading] = useState(false);
     const [title, setTitle] = useState("");
     const { projectid } = useParams();
 
-    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        setLoading(true);
-        setError(false);
-
-        const json = JSON.stringify({
-            name: title,
-            project_id: projectid
-        });
-
-        authenticatedFetch(backendURL + `/createdashboard`, {
-            method: "POST",
-            body: json
-        })
-            .then((res) => {
-                if (!res.ok) throw new Error("Failed to submit");
-                return res.json();
-            })
-            .then(json => {
+    const { mutate: createDashboard, isPending: loading, isError: error } = usePostCreatedashboard({
+        mutation: {
+            onSuccess: (data) => {
                 onClose();
-                setLoading(false);
-                setError(false);
                 setTitle("");
 
                 onSuccess();
-                navigate(`/projects/${projectid}/${json.id}?title=${title}`)
-            })
-            .catch(_ => {
-                setLoading(false);
-                setError(true);
-            });
+                navigate(`/projects/${projectid}/${data.id}?title=${title}`)
+            }
+        }
+    });
+
+    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+        if (!projectid) return;
+
+        e.preventDefault();
+
+        createDashboard({
+            data: {
+                name: title,
+                project_id: projectid,
+            }
+        });
     }
 
     return (
@@ -117,8 +106,6 @@ export default function AddDashboardSheet({
                             disableElevation
                             onClick={() => {
                                 onClose();
-                                setLoading(false);
-                                setError(false);
                                 setTitle("");
                             }}
                             sx={{
