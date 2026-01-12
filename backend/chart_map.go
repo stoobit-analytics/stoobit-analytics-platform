@@ -9,6 +9,9 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+
+	"github.com/stoobit-analytics-backend/helper"
+	"github.com/stoobit-analytics-backend/types"
 )
 
 /* =========================
@@ -16,7 +19,7 @@ import (
 ========================= */
 
 func mapWidget(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
-	widget, projectID := getWidgetData(w, r)
+	widget, projectID := helper.GetWidgetData(w, r)
 
 	events, err := filteredEvents(widget, projectID, db)
 	if err != nil {

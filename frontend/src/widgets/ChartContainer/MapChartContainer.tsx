@@ -1,4 +1,3 @@
-import { Widget } from "../../models/Widget";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { Box, CircularProgress, Typography } from "@mui/material";
@@ -8,13 +7,14 @@ import { isIsoDate } from "./PieChartContainer";
 import { getStartTime } from "../AddWidget/TimeRangeSelector";
 import { authenticatedFetch } from "../../utils/authentication";
 import { backendURL } from "../../utils/defaults";
+import {WidgetDto} from "../../api/generated";
 
 type MapResponse =
     | { type: "countries"; data: Record<string, number> }
     | { type: "coordinates"; data: { lon: number; lat: number }[] };
 
 type WidgetContainerProps = {
-    widget: Widget;
+    widget: WidgetDto;
     height: number | undefined;
     onStatusChanged: (status: Status) => void;
     retrigger: boolean;
@@ -35,12 +35,12 @@ export const MapChartContainer: React.FC<WidgetContainerProps> = ({ widget, heig
 
         const sendable = { ...widget };
 
-        if (!isIsoDate(sendable.end_time)) {
+        if (!isIsoDate(sendable.end_time ?? "")) {
             sendable.end_time = new Date().toISOString();
         }
 
-        if (!isIsoDate(sendable.start_time)) {
-            sendable.start_time = getStartTime(widget.start_time).toISOString();
+        if (!isIsoDate(sendable.start_time ?? "")) {
+            sendable.start_time = getStartTime(widget.start_time ?? "").toISOString();
         }
 
         const formData = new FormData();

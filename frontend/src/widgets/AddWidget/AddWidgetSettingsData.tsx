@@ -2,13 +2,13 @@ import { AddRounded, DeleteRounded } from "@mui/icons-material";
 import { Stack, Typography, Box, Button } from "@mui/material";
 import { useState } from "react";
 import { SACheckbox } from "../../components/SACheckbox";
-import { Widget, Tag } from "../../models/Widget";
 import AddWidgetBreakdownPicker from "./AddWidgetBreakdownPicker";
 import AddWidgetFilterPicker from "./AddWidgetFilterPicker";
+import {TagDto, WidgetDto} from "../../api/generated";
 
 type AddWidgetTypePickerProps = {
-    widget: Widget;
-    setWidget: React.Dispatch<React.SetStateAction<Widget>>;
+    widget: WidgetDto;
+    setWidget: React.Dispatch<React.SetStateAction<WidgetDto>>;
 };
 
 export default function AddWidgetSettingsData(
@@ -19,7 +19,7 @@ export default function AddWidgetSettingsData(
     const [showGroupPicker, setShowGroupPicker] = useState(false);
 
     const [addFilter, setAddFilter] = useState(false);
-    const [selectedFilter, setSelectedFilter] = useState<Tag | undefined>();
+    const [selectedFilter, setSelectedFilter] = useState<TagDto | undefined>();
 
     function isPrimary(value: string) {
         return value === "" || value === "default" || value === "custom"
@@ -39,7 +39,7 @@ export default function AddWidgetSettingsData(
         <Stack direction="column" spacing={2} sx={{ px: 2, pb: 3 }}>
             <Typography
                 fontWeight="bold"
-                color="gray"
+                color="text.secondary"
                 sx={{ pt: 2, pb: 0 }}
             >
                 Metrics
@@ -65,7 +65,7 @@ export default function AddWidgetSettingsData(
                         >
                             <Typography sx={{
                                 marginLeft: 1,
-                                color: (isPrimary(widget.breakdown)) ? 'primary.main' : "black"
+                                color: (isPrimary(widget.breakdown)) ? 'primary.main' : "text.primary"
                             }}>
                                 {pickerTitle(widget.breakdown)}
                             </Typography>
@@ -110,7 +110,7 @@ export default function AddWidgetSettingsData(
             </Box>
 
             <Stack direction="row" alignItems="center" sx={{ pt: 2, pb: 0 }}>
-                <Typography fontWeight="bold" color="gray">
+                <Typography fontWeight="bold" color="text.secondary">
                     Filters
                 </Typography>
                 <Box flexGrow={1} />
@@ -128,7 +128,7 @@ export default function AddWidgetSettingsData(
                         justifyContent: 'center',
                     }}
                 >
-                    <AddRounded sx={{ color: "gray" }} />
+                    <AddRounded sx={{ color: "text.secondary", ":hover": { color: "text.primary" } }} />
                 </Button>
             </Stack>
 
@@ -154,14 +154,14 @@ export default function AddWidgetSettingsData(
                             marginLeft: 1,
 
                         }}>
-                            {filter.key === "name" ? "Event" : filter.key.replace(/^(custom|default)/, "")}
+                            {filter.key === "name" ? "Event" : filter.key?.replace(/^(custom|default)/, "")}
                         </Typography>
                         <Box flexGrow={1} />
                         <Typography sx={{
                             marginRight: 1,
-                            color: "gray"
+                            color: "text.secondary"
                         }}>
-                            {filter.values.length}
+                            {filter.values?.length}
                         </Typography>
                     </Box>
                 ))
@@ -173,7 +173,7 @@ export default function AddWidgetSettingsData(
                         return <>
                             <Typography
                                 fontWeight="bold"
-                                color="gray"
+                                color="text.secondary"
                                 sx={{ pt: 2, pb: 0 }}
                             >
                                 Groups
@@ -198,7 +198,7 @@ export default function AddWidgetSettingsData(
                                     <Typography
                                         sx={{
                                             marginLeft: 1,
-                                            color: isPrimary(widget.group?.key ?? "") ? 'primary.main' : 'black',
+                                            color: isPrimary(widget.group?.key ?? "") ? 'primary.main' : 'text.primary',
                                         }}
                                     >
                                         {pickerTitle(widget.group?.key ?? "", true)}

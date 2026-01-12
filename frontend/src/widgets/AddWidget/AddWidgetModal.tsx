@@ -1,23 +1,22 @@
 import React, { useEffect, useState } from 'react';
 import AddWidgetSidebar from './AddWidgetSidebar';
-import { Box, Button, Modal, Fade, Stack } from '@mui/material';
+import { Box, Modal, Fade, Stack } from '@mui/material';
 import { LineChartContainer } from '../ChartContainer/LineChartContainer';
 import { BarChartContainer } from '../ChartContainer/BarChartContainer';
 import { PieChartContainer } from '../ChartContainer/PieChartContainer';
 import { TimeRangeSelector } from './TimeRangeSelector';
 import { useParams } from 'react-router';
-import { authenticatedFetch } from '../../utils/authentication';
-import { backendURL } from '../../utils/defaults';
-import { Widget } from '../../models/Widget';
 import { MapChartContainerPreview } from '../ChartPreviews/MapChartContainerPreview';
 import { NumberChartContainer } from '../ChartContainer/NumberChartContainer';
+import {SAButton} from "../../components/buttons/SAButton";
+import {usePostIdNewWidget, WidgetDto} from "../../api/generated";
 
 interface AddWidgetModalProps {
     open: boolean;
     onClose: () => void;
 
-    widgets: Widget[][]
-    selectedWidget: Widget | undefined
+    widgets: WidgetDto[][]
+    selectedWidget: WidgetDto | undefined
 }
 
 const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets, selectedWidget }) => {
@@ -27,7 +26,7 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets,
     const rowIndex = Number(queryParams.get('rowIndex'));
     const columnIndex = Number(queryParams.get('columnIndex'));
 
-    const [widget, setWidget] = useState<Widget>({
+    const [widget, setWidget] = useState<WidgetDto>({
         title: "", description: "", type: "line",
         unique_users: false, breakdown: "",
         filters: [],
@@ -36,6 +35,15 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets,
             values: []
         },
         start_time: "7D", end_time: "now",
+    });
+
+    const { mutate: createWidget } = usePostIdNewWidget({
+        mutation: {
+            onSuccess: () => {
+                onClose();
+                reset();
+            }
+        }
     });
 
     useEffect(() => {
@@ -57,6 +65,7 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets,
     }, []);
 
     function updateWidgets() {
+        if (!dashboardid) return;
         if (selectedWidget === undefined) {
             if (widgets.length === rowIndex) {
                 widgets.push([widget]);
@@ -67,17 +76,9 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets,
             widgets[rowIndex][columnIndex] = widget;
         }
 
-        authenticatedFetch(
-            backendURL + "/" + dashboardid + "/" + "newWidget",
-            {
-                method: "POST",
-                body: JSON.stringify(widgets)
-            }
-        ).then((res) => {
-            if (res.status == 200) {
-                onClose();
-                reset();
-            }
+        createWidget({
+            id: dashboardid,
+            data: widgets
         });
     }
 
@@ -112,7 +113,7 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets,
                         position: 'fixed',
                         top: 0, left: 0, zIndex: 1300,
                         width: '100vw', height: '100vh',
-                        bgcolor: 'white', display: 'flex',
+                        bgcolor: 'background.default', display: 'flex',
                         alignItems: 'center', justifyContent: 'center',
                     }}
                 >
@@ -179,20 +180,16 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets,
 
                         <Box flexGrow={1} />
                         <Stack direction="row" width="100%">
-                            <Button
+                            <SAButton
                                 variant="outlined"
-                                disableElevation
                                 onClick={() => cancel()}
-                                sx={{ width: 87, height: 45, borderRadius: 2.4 }}
                             >
                                 Cancel
-                            </Button>
+                            </SAButton>
                             <Box flexGrow={1} />
-                            <Button
+                            <SAButton
                                 variant="contained"
-                                disableElevation
                                 onClick={() => updateWidgets()}
-                                sx={{ width: 87, height: 45, borderRadius: 2.4 }}
                                 disabled={
                                     (
                                         widget.title === ""
@@ -212,7 +209,7 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets,
                                 }
                             >
                                 {selectedWidget === undefined ? "Create" : "Edit"}
-                            </Button>
+                            </SAButton>
                         </Stack>
                     </Stack>
 

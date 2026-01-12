@@ -1,18 +1,18 @@
 import { Box, Divider, IconButton, Stack, Typography } from "@mui/material";
-import { Widget } from "../models/Widget";
 import { PieChartContainer } from "./ChartContainer/PieChartContainer";
 import { BarChartContainer } from "./ChartContainer/BarChartContainer";
 import { LineChartContainer } from "./ChartContainer/LineChartContainer";
-import { widgetHeight } from "../pages/DashboardPage";
+import { widgetHeight } from "../pages/project/DashboardPage";
 import { WidgetOptionsMenu } from "./WidgetOptionsMenu";
 import { useState } from "react";
 import { FullscreenRounded } from "@mui/icons-material";
 import { MapChartContainer } from "./ChartContainer/MapChartContainer";
 import { NumberChartContainer } from "./ChartContainer/NumberChartContainer";
 import MapChartFullscreenPreview from "./ChartPreviews/MapChartFullscreenPreview";
+import {WidgetDto} from "../api/generated";
 
 type WidgetContainerProps = {
-    widget: Widget;
+    widget: WidgetDto;
     key: string | number;
 
     onDelete: () => void;

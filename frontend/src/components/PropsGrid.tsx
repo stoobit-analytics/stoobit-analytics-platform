@@ -1,19 +1,30 @@
 import React from 'react';
-import { Grid, Typography, Paper } from '@mui/material';
+import { Grid, Typography } from '@mui/material';
+import {EventDtoCustomProps, EventDtoDefaultProps} from "../api/generated";
 
 interface PropsGridProps {
-    data: Record<string, any>;
+    data: EventDtoDefaultProps | EventDtoCustomProps | undefined,//Record<string, any>;
     excludeKeys?: string[];
 }
 
 const PropsGrid: React.FC<PropsGridProps> = ({ data, excludeKeys = ['user_id'] }) => {
+    if (!data) {
+        return null;
+    }
+
     return (
-        <Grid container spacing={1}>
+        <Grid container spacing={2}>
             {Object.keys(data)
                 .filter((key) => !excludeKeys.includes(key))
                 .sort()
                 .map((key) => (
-                    <Grid size={{ xs: 4, sm: 3, md: 2, lg: 1.5, xl: 1}} key={key}>
+                    <Grid
+                        key={key}
+                        sx={{
+                            wordBreak: 'break-word',
+                            overflowWrap: 'break-word',
+                        }}
+                    >
                         <Typography variant="subtitle2" color="textSecondary">
                             {key}
                         </Typography>

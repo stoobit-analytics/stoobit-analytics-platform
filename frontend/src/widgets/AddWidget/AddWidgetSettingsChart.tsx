@@ -1,12 +1,12 @@
 import Stack from '@mui/material/Stack';
-import { Widget } from '../../models/Widget';
 import { Typography } from '@mui/material';
 import AddWidgetTypePicker from './AddWidgetTypePicker';
 import SATextField from '../../components/TextField';
+import {WidgetDto} from "../../api/generated";
 
 type AddWidgetTypePickerProps = {
-    widget: Widget;
-    setWidget: React.Dispatch<React.SetStateAction<Widget>>;
+    widget: WidgetDto;
+    setWidget: React.Dispatch<React.SetStateAction<WidgetDto>>;
 };
 
 export default function AddWidgetSettingsChart(
@@ -16,7 +16,7 @@ export default function AddWidgetSettingsChart(
         <Stack direction="column" spacing={2} sx={{ px: 2, pb: 3 }}>
             <Typography
                 fontWeight="bold"
-                color="gray"
+                color="text.secondary"
                 sx={{ pt: 2, pb: 0 }}
             >
                 Type
@@ -36,7 +36,7 @@ export default function AddWidgetSettingsChart(
 
             <Typography
                 fontWeight="bold"
-                color="gray"
+                color="text.secondary"
                 sx={{ pt: 2, pb: 0 }}
             >
                 About

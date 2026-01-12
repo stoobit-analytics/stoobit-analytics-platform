@@ -1,0 +1,9 @@
+package: api
+generate:
+  gorilla-server: true
+  models: true
+output: ./generated/api.gen.go
+
+
+# Run:
+# go tool oapi-codegen -config config-api.yaml ../openapi.yaml

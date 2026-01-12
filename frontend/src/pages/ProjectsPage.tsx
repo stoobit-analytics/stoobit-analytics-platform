@@ -1,160 +1,113 @@
-import { Grid, Container, Box, } from "@mui/material";
+import {Grid, Box} from "@mui/material";
 import { Global } from '@emotion/react';
 import { useNavigate } from "react-router";
-import React, { useEffect, useState } from "react";
-import { authenticatedFetch } from "../utils/authentication";
-import { backendURL } from "../utils/defaults";
+import React, {useRef, useState} from "react";
 import DialogCreateProject from "../components/DialogCreateProject";
-import NavigationBar from "../components/NavigationBar";
 import ProjectCard from "../components/ProjectCard";
-import { Project } from "../models/Project";
 import NoProjectsPlaceholder from "../components/NoProjectsPlaceholder";
 import LoadingOverlay from "../components/LoadingOverlay";
 import { AddRounded, } from "@mui/icons-material";
+import {FloatingActionButton} from "../components/buttons/FloatingActionButton";
+import {Heading} from "../components/text/Heading";
+import {useAuth} from "../context/AuthContext";
+import {
+  useGetProjects,
+  usePostNewproject, useSetProjectImage
+} from "../api/generated";
 
 const ProjectsPage: React.FC = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
 
-  const [loading, setLoading] = useState(true);
+  const fileRef = useRef<File | null>(null);
 
   const [dialog, setDialog] = useState(false);
-  const [creating, setCreating] = useState(false);
-  const [err, setErr] = useState(false);
-  const [projects, setProjects] = useState<Project[]>([]);
 
-  useEffect(() => {
-    authenticatedFetch(backendURL + "/projects", {
-      method: "GET"
-    })
-      .then(response => {
-        if (!response.ok) {
-          if (response.status === 401) {
-            navigate("/signin");
-          }
-
-          throw new Error(`HTTP Error. Status: ${response.status}`);
+  const { data: projects, isLoading } = useGetProjects();
+  const { mutate: createProject, isPending: creating, isError: err } = usePostNewproject({
+    mutation: {
+      onSuccess: (data) => {
+        if (fileRef.current) {
+          uploadImage(data.id, fileRef.current);
         }
-        console.log(response);
-        return response.json();
-      })
-      .then(data => {
-        setLoading(false);
-
-        if (data != null) {
-          setProjects(data);
-        }
-      })
-  }, []);
+        navigate(`/projects/${data.id}`);
+      },
+    }
+  });
+  const { mutate: setProjectImage } = useSetProjectImage();
 
   function handleCreateProjectSubmit(enteredname: string, platforms: string[], file: File): void {
-    setCreating(true);
-    authenticatedFetch(backendURL + "/newproject", {
-      method: "POST",
-      body: JSON.stringify({
-        name: enteredname,
-        platforms: platforms,
-        image: ""
-      })
-    })
-      .then(async (response) => {
-        setCreating(false);
 
-        if (response.status === 401) {
-          navigate("/signin");
-          throw new Error("Unauthorized");
-        }
-
-        if (!response.ok) {
-          setErr(true);
-          throw new Error("Failed to create project");
-        }
-
-        const data = await response.json();
-
-        navigate(`/projects/${data.id}`);
-        uploadImage(data.id, file);
-      })
+    fileRef.current = file;
+    createProject(
+      { data: { name: enteredname, platforms, image: "" } },
+    );
   }
 
-  function uploadImage(id: String, file: File) {
-    const formData = new FormData();
-    formData.append("image", file);
+  function uploadImage(id: string, file: File) {
 
-    authenticatedFetch(backendURL + `/projects/${id}/setimage`, {
-      method: "POST",
-      body: formData,
-    })
-      .then((response) => {
-        console.log(response);
-      })
+    setProjectImage({id: id, data: { image: file } });
   }
+
+    function getGreeting() {
+        const now = new Date();
+        const hour = now.getHours();
+
+        if (hour >= 5 && hour < 12) return "Good morning";
+        if (hour >= 12 && hour < 14) return "Good noon";
+        if (hour >= 14 && hour < 17) return "Good afternoon";
+        if (hour >= 17 && hour < 20) return "Good evening";
+        return "Good night";
+    }
 
   return (
-    <div>
-      {loading ? <LoadingOverlay /> : <Box sx={{ height: "80vh", display: "flex", flexDirection: "column", p: 3 }}>
-        <NavigationBar />
+    <>
+        { isLoading && <LoadingOverlay /> }
 
-        <Container maxWidth="lg" sx={{ pt: 4, paddingTop: 13, paddingBottom: 3 }} >
+        <Heading title={getGreeting() + ", " + user?.name + "!"}></Heading>
 
-          {(!projects || projects.length === 0) && (
+
+        {(!projects || projects.length === 0) && (
             <NoProjectsPlaceholder />
-          )}
+        )}
 
-          <Box sx={{ py: 2 }}>
+        <Box sx={{ py: 2 }}>
             <Grid
-              container
-              spacing={{ xs: 3, md: 4 }}
-              columns={{ xs: 4, sm: 8, md: 12 }}
-              justifyContent={"center"}
-              sx={{ animationDuration: '1s' }}
+                container
+                spacing={{ xs: 3, md: 4 }}
+                columns={{ xs: 4, sm: 8, md: 12 }}
+                justifyContent={"center"}
+                sx={{ animationDuration: '1s' }}
             >
-              {projects && projects.map((project, index) => (
-                <ProjectCard project={project} index={index} key={index} />
-              ))}
+                {projects && projects.map((project, index) => (
+                    <ProjectCard project={project} index={index} key={index} />
+                ))}
             </Grid>
-          </Box>
-        </Container>
-
-        {dialog && <DialogCreateProject error={err} creating={creating} open={dialog} onClose={() => {
-          setDialog(false);
-        }} handleSubmit={handleCreateProjectSubmit} />}
-        <Box
-          sx={{
-            p: 3,
-            gap: 3,
-            position: 'fixed',
-            bottom: 32,
-            right: 56,
-            background: 'primary.main',
-            borderRadius: '50%',
-            width: 56,
-            height: 56,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            cursor: 'pointer',
-            bgcolor: 'white',
-            boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)',
-            transition: 'transform 0.2s ease, background-color 0.2s ease',
-            '&:hover': {
-              transform: 'scale(1.1)',
-              background: 'primary.dark',
-            }
-          }}
-          onClick={() => setDialog(true)}
-        >
-          <AddRounded style={{ scale: 1.1, fontSize: 28 }} />
         </Box>
+
+        {dialog &&
+            <DialogCreateProject
+                creating={creating}
+                open={dialog}
+                onClose={() => {
+                    setDialog(false);
+                }}
+                handleSubmit={handleCreateProjectSubmit} />
+        }
+
+        <FloatingActionButton onClick={() => setDialog(true)}>
+            <AddRounded style={{ scale: 1.1, fontSize: 28 }} />
+        </FloatingActionButton>
+
         <Global
-          styles={`
+            styles={`
           @keyframes fadeIn {
             from { opacity: 0; transform: translateY(20px); }
             to { opacity: 1; transform: translateY(0); }
           }
         `}
         />
-      </Box>}
-    </div>
+    </>
   );
 };
 

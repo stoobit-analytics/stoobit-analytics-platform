@@ -2,25 +2,12 @@ import { Box, Paper, Skeleton, Stack, Typography } from "@mui/material";
 import { Android as AndroidIcon, Apple as AppleIcon, Web as WebIcon } from "@mui/icons-material";
 import { Grid, styled } from "@mui/system";
 import { useNavigate } from "react-router";
-import { useEffect, useState } from "react";
-import { authenticatedFetch } from "../utils/authentication";
-import { backendURL } from "../utils/defaults";
+import {ProjectDto, useGetProjectImage} from "../api/generated";
 
 const ProjectCard: React.FC<ProjectCardProps> = ({ project, index }) => {
     const navigate = useNavigate();
-    const [imageUrl, setImageUrl] = useState<string | null>(null);
 
-    useEffect(() => {
-        authenticatedFetch(backendURL + `/projects/${project.id}/getimage`)
-            .then(res => {
-                if (!res.ok) throw new Error("Image fetch failed");
-                return res.blob();
-            })
-            .then(blob => {
-                setImageUrl(URL.createObjectURL(blob));
-            })
-            .catch(console.error);
-    }, []);
+    const { data: image } = useGetProjectImage(project.id);
 
     return (
         <Grid
@@ -41,11 +28,11 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, index }) => {
                         mb: 2
                     }}
                 >
-                    {!imageUrl ? (
+                    {!image ? (
                         <Skeleton variant="rectangular" width={200} height={200} />
                     ) : (
                         <ProjectImage
-                            src={imageUrl}
+                            src={URL.createObjectURL(image)}
                             alt={`Project ${index + 1}`}
                             sx={{
                                 width: '200px',
@@ -60,7 +47,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, index }) => {
                     sx={{
                         fontWeight: 600,
                         mt: 2,
-                        color: '#333'
+                        color: "text.primary",
                     }}
                 >
                     {project.name}
@@ -69,13 +56,15 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, index }) => {
                     variant="subtitle2"
                     sx={{
                         fontWeight: 400,
-                        color: '#333'
+                        color: "text.secondary",
                     }}
                 >
                     {new Date(project.created_at).toLocaleDateString()}
                 </Typography>
                 <Stack direction={"row"} sx={{
-                    justifyContent: "center", mt: 0.2
+                    justifyContent: "center",
+                    mt: 0.2,
+                    color: "text.secondary",
                 }}>
                     {project.platforms != null && project.platforms.includes("iOS") && <AppleIcon fontSize="small" sx={{ paddingRight: "5px" }} />}
                     {project.platforms != null && project.platforms.includes("Android") && <AndroidIcon fontSize="small" sx={{ paddingRight: "5px" }} />}
@@ -108,14 +97,7 @@ const Item = styled(Paper)(({ theme }) => ({
     overflow: 'hidden',
 }));
 
-interface Project {
-    id: string;
-    name: string;
-    created_at: string;
-    platforms: string[];
-}
-
 interface ProjectCardProps {
-    project: Project;
+    project: ProjectDto;
     index: number;
 }

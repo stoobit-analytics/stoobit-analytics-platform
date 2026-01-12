@@ -10,6 +10,8 @@ interface MapChartProps {
     mapType: "coordinates" | "countries";
     data: Record<string, number> | { lon: number; lat: number }[];
 }
+import '../../styling/mapstyling.css';
+import {WidgetDto} from "../../api/generated";
 
 /* ============================
    Helper

@@ -3,21 +3,20 @@ import MuiDrawer, { drawerClasses } from '@mui/material/Drawer';
 import { Tag } from '../../models/Widget';
 import { Box, Button, Stack, Typography } from '@mui/material';
 import { useState } from 'react';
-import { Filters } from '../../pages/ProjectEventsPage';
 import { SACheckbox } from '../../components/SACheckbox';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
-import theme from '../../theme';
 import AddWidgetCustomTimeRangeSheet from './AddWidgetCustomTimeRangeSheet';
 import { Dayjs } from 'dayjs';
 import AddRounded from '@mui/icons-material/AddRounded';
 import AddFilterSidebar from './AddFilterSidebar';
+import {FilterDto} from "../../api/generated";
 
 
 type FiltersSidebarProps = {
-    filters: Filters;
+    filters: FilterDto;
     defaultFilter?: Tag;
-    setFilters: React.Dispatch<React.SetStateAction<Filters>>;
-    onSubmit: (filters: Filters) => void;
+    setFilters: React.Dispatch<React.SetStateAction<FilterDto>>;
+    onSubmit: (filters: FilterDto) => void;
 };
 
 export default function FiltersSidebar(
@@ -38,6 +37,7 @@ export default function FiltersSidebar(
                 sx={{
                     display: { xs: 'none', md: 'block' },
                     [`& .${drawerClasses.paper}`]: {
+                        pt: '64px', // Wegen der NewNavigationBar
                         backgroundColor: 'background.paper',
                     },
 
@@ -58,7 +58,7 @@ export default function FiltersSidebar(
 
                     </Box>
                     <Stack direction="row" alignItems="center" sx={{ pt: 2, pb: 0 }}>
-                        <Typography fontWeight="bold" color="gray">
+                        <Typography fontWeight="bold" color="text.secondary">
                             Filters
                         </Typography>
                         <Box flexGrow={1} />
@@ -76,11 +76,11 @@ export default function FiltersSidebar(
                                 justifyContent: 'center',
                             }}
                         >
-                            <AddRounded sx={{ color: "gray" }} />
+                            <AddRounded sx={{ color: "text.secondary", ":hover": { color: "text.primary" } }} />
                         </Button>
                     </Stack>
                     {
-                        filters.filters.map((filter) => (
+                        filters.filters?.map((filter) => (
                             <Box
                                 onClick={() => {
                                     setSelectedFilter(filter);
@@ -105,7 +105,7 @@ export default function FiltersSidebar(
                                 <Box flexGrow={1} />
                                 <Typography sx={{
                                     marginRight: 1,
-                                    color: "gray"
+                                    color: "text.secondary"
                                 }}>
                                     {filter.values.length}
                                 </Typography>
@@ -143,8 +143,8 @@ export default function FiltersSidebar(
 
                     <Button
                         variant="outlined"
-                        startIcon={<CalendarTodayIcon style={{
-                            color: theme.palette.primary.main
+                        startIcon={<CalendarTodayIcon sx={{
+                            color: "primary.main"
                         }} />}
                         sx={{
                             borderRadius: 2.4,
@@ -167,7 +167,7 @@ export default function FiltersSidebar(
                             color={defaultFilter ? "error" : "primary"}
                             disableElevation
                             onClick={() => {
-                                onSubmit({ unique_users: false, start_time: '', end_time: '', filters: [] });
+                                onSubmit({ unique_users: false, filters: [] });
                             }}
                             sx={{
                                 height: 45,
