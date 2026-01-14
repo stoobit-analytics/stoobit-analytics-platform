@@ -140,6 +140,21 @@ func parseCoordinates(input string) (lon, lat float64, ok bool) {
 		input = strings.TrimPrefix(input, "geo:")
 	}
 
+	// "map[lat:.. lon:..]"
+	if strings.HasPrefix(input, "map[") && strings.HasSuffix(input, "]") {
+		content := strings.TrimPrefix(input, "map[")
+		content = strings.TrimSuffix(content, "]")
+		content = strings.TrimSpace(content)
+
+		// Erwartet "lat:48.0893 lon:11.5232"
+		re := regexp.MustCompile(`lat:([-\d.]+)\s+lon:([-\d.]+)`)
+		if matches := re.FindStringSubmatch(content); matches != nil {
+			lat, _ = strconv.ParseFloat(matches[1], 64)
+			lon, _ = strconv.ParseFloat(matches[2], 64)
+			return lon, lat, true
+		}
+	}
+
 	// Decimal pair
 	if m := decimalPairRe.FindStringSubmatch(input); m != nil {
 		a, _ := strconv.ParseFloat(m[1], 64)

@@ -208,8 +208,8 @@ export default function MapChart({ widget, mapType, data }: MapChartProps) {
                         })),
                     },
                     cluster: true,
-                    clusterRadius: 50,
-                    clusterMaxZoom: 6,
+                    clusterRadius: 60,
+                    clusterMaxZoom: 10,
                 });
 
                 /* =========================
@@ -223,15 +223,16 @@ export default function MapChart({ widget, mapType, data }: MapChartProps) {
                     paint: {
                         "circle-color": palette.primary.main,
                         "circle-radius": [
-                            "step",
+                            "interpolate",
+                            ["linear"],
                             ["get", "point_count"],
-                            15,
+                            1, 10,
                             10, 20,
                             50, 30,
                             100, 40,
                         ],
-                        "circle-opacity": 0.85,
-                        "circle-stroke-width": 1,
+                        "circle-opacity": 0.8,
+                        "circle-stroke-width": 2,
                         "circle-stroke-color": "#fff",
                     },
                 });
@@ -246,11 +247,11 @@ export default function MapChart({ widget, mapType, data }: MapChartProps) {
                     filter: ["has", "point_count"],
                     layout: {
                         "text-field": "{point_count_abbreviated}",
-                        "text-font": ["Open Sans Bold"],
-                        "text-size": 12,
+                        "text-font": ["Open Sans Semibold"],
+                        "text-size": 14,
                     },
                     paint: {
-                        "text-color": "#fff",
+                        "text-color": "#ffffff",
                     },
                 });
 
@@ -263,30 +264,39 @@ export default function MapChart({ widget, mapType, data }: MapChartProps) {
                     source: "points",
                     filter: ["!", ["has", "point_count"]],
                     paint: {
-                        "circle-radius": 5,
+                        "circle-radius": 6,
                         "circle-color": palette.primary.main,
-                        "circle-opacity": 0.85,
+                        "circle-opacity": 0.9,
                         "circle-stroke-color": "#fff",
-                        "circle-stroke-width": 1,
+                        "circle-stroke-width": 2,
                     },
                 });
 
                 /* =========================
                    Hover Popup (Einzelpunkt)
                 ========================= */
+                map.on("mouseenter", "clusters", () => {
+                    map.getCanvas().style.cursor = "pointer";
+                });
+
+                map.on("mouseleave", "clusters", () => {
+                    map.getCanvas().style.cursor = "";
+                });
+
                 const pointPopup = new maplibregl.Popup({
                     closeButton: false,
                     closeOnClick: false,
+                    offset: 10,
                 });
 
                 map.on("mouseenter", "unclustered-point", (e: any) => {
                     if (!e.features?.length) return;
-
                     map.getCanvas().style.cursor = "pointer";
 
+                    const coords = e.features[0].geometry.coordinates;
                     pointPopup
-                        .setLngLat(e.features[0].geometry.coordinates)
-                        .setHTML(`${e.features[0].geometry.coordinates}`)
+                        .setLngLat(coords)
+                        .setHTML(`<strong>Koordinaten</strong><br/>Lat: ${coords[1].toFixed(4)}<br/>Lon: ${coords[0].toFixed(4)}`)
                         .addTo(map);
                 });
 
@@ -295,21 +305,43 @@ export default function MapChart({ widget, mapType, data }: MapChartProps) {
                     pointPopup.remove();
                 });
 
+                map.on("click", "unclustered-point", (e: any) => {
+                    if (!e.features?.length) return;
+
+                    const coords = e.features[0].geometry.coordinates;
+                    const lat = coords[1].toFixed(6);
+                    const lon = coords[0].toFixed(6);
+
+                    // Popup anzeigen (optional)
+                    pointPopup
+                        .setLngLat(coords)
+                        .setHTML(`<strong style="color: var(--mui-palette-success-main)">Koordinaten kopiert!</strong>`)
+                        .addTo(map);
+
+                    // Koordinaten in Zwischenablage kopieren
+                    navigator.clipboard.writeText(`${lat},${lon}`)
+                        .then(() => console.log("Koordinaten kopiert:", lat, lon))
+                        .catch(err => console.error("Clipboard write failed:", err));
+                });
+
                 /* =========================
                    Klick auf Cluster → reinzoomen
                 ========================= */
                 map.on("click", "clusters", async (e: any) => {
                     const feature = e.features[0];
                     const clusterId = feature.properties.cluster_id;
-
                     const source = map.getSource("points") as maplibregl.GeoJSONSource;
 
-                    const zoom = await source.getClusterExpansionZoom(clusterId);
-
-                    map.easeTo({
-                        center: feature.geometry.coordinates,
-                        zoom,
-                    });
+                    try {
+                        const zoom = await source.getClusterExpansionZoom(clusterId);
+                        map.easeTo({
+                            center: feature.geometry.coordinates,
+                            zoom: zoom + 0.5,
+                            duration: 500,
+                        });
+                    } catch (err) {
+                        console.error("Cluster zoom error:", err);
+                    }
                 });
             }
         });
