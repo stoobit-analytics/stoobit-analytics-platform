@@ -21,7 +21,7 @@ import (
 func mapWidget(db *sql.DB, w http.ResponseWriter, r *http.Request, user string) {
 	widget, projectID := helper.GetWidgetData(w, r)
 
-	events, err := filteredEvents(widget, projectID, db)
+	events, err := helper.FilteredEvents(widget, projectID, db)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
@@ -52,7 +52,7 @@ type CoordinatePoint struct {
    Core Logic
 ========================= */
 
-func buildMapResponse(events []Event, key, breakdown string) MapResponse {
+func buildMapResponse(events []types.Event, key, breakdown string) MapResponse {
 	points := []CoordinatePoint{}
 	countries := map[string]int{}
 
@@ -99,7 +99,7 @@ func extractBreakdownKey(breakdown string) string {
 	return breakdown
 }
 
-func extractValue(e Event, key, breakdown string) string {
+func extractValue(e types.Event, key, breakdown string) string {
 	// DefaultProps zuerst
 	if strings.HasPrefix(breakdown, "default") || breakdown == key {
 		if v := extractFromJSON(e.DefaultProps, key); v != "" {

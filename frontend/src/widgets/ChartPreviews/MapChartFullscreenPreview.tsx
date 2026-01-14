@@ -46,11 +46,8 @@ const MapChartFullscreenPreview: React.FC<MapChartFullscreenPreviewProps> = ({ o
                             left: 8,
                             width: 35,
                             height: 35,
-                            bgcolor: "white",
+                            bgcolor: "background.default",
                             zIndex: 10,
-                            '&:hover': {
-                                bgcolor: 'white',
-                            },
                         }}
                     >
                         <FullscreenExitRounded />

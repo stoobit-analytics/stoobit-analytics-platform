@@ -3,15 +3,15 @@ import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 
 import { Widget } from "../../models/Widget";
-import theme from "../../theme";
+
+import '../../styling/mapstyling.css';
+import {useColorScheme, useTheme} from "@mui/material/styles";
 
 interface MapChartProps {
     widget: Widget;
     mapType: "coordinates" | "countries";
     data: Record<string, number> | { lon: number; lat: number }[];
 }
-import '../../styling/mapstyling.css';
-import {WidgetDto} from "../../api/generated";
 
 /* ============================
    Helper
@@ -32,13 +32,18 @@ function getFirstLabelLayerId(map: maplibregl.Map): string | undefined {
 ============================ */
 export default function MapChart({ widget, mapType, data }: MapChartProps) {
     const mapRef = useRef<HTMLDivElement | null>(null);
+    const { mode } = useColorScheme();
+
+    const theme = useTheme();
+    const palette =
+        (theme as any).colorSchemes[mode ?? "light"].palette;
 
     useEffect(() => {
         if (!mapRef.current) return;
 
         const map = new maplibregl.Map({
             container: mapRef.current,
-            style: "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json",
+            style: mode == "light" ? "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json" : "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
             center: [10, 50],
             zoom: 2,
         });
@@ -54,7 +59,7 @@ export default function MapChart({ widget, mapType, data }: MapChartProps) {
             /* ============================
                CHOROPLETH
             ============================ */
-            if (mapType == "countries") {
+            if (mapType === "countries") {
                 const countryData = data as Record<string, number>;
                 const response = await fetch(
                     "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson"
@@ -88,7 +93,7 @@ export default function MapChart({ widget, mapType, data }: MapChartProps) {
                         type: "fill",
                         source: "countries",
                         paint: {
-                            "fill-color": theme.palette.primary.main,
+                            "fill-color": palette.primary.main,
                             "fill-opacity": [
                                 "interpolate",
                                 ["linear"],
@@ -112,7 +117,7 @@ export default function MapChart({ widget, mapType, data }: MapChartProps) {
                             "fill-color": [
                                 "case",
                                 ["boolean", ["feature-state", "hover"], false],
-                                theme.palette.primary.main,
+                                palette.primary.main,
                                 "transparent"
                             ],
                             "fill-opacity": [
@@ -133,7 +138,7 @@ export default function MapChart({ widget, mapType, data }: MapChartProps) {
                         type: "line",
                         source: "countries",
                         paint: {
-                            "line-color": theme.palette.divider,
+                            "line-color": palette.divider,
                             "line-width": 1,
                         },
                     },
@@ -216,7 +221,7 @@ export default function MapChart({ widget, mapType, data }: MapChartProps) {
                     source: "points",
                     filter: ["has", "point_count"],
                     paint: {
-                        "circle-color": theme.palette.primary.main,
+                        "circle-color": palette.primary.main,
                         "circle-radius": [
                             "step",
                             ["get", "point_count"],
@@ -259,7 +264,7 @@ export default function MapChart({ widget, mapType, data }: MapChartProps) {
                     filter: ["!", ["has", "point_count"]],
                     paint: {
                         "circle-radius": 5,
-                        "circle-color": theme.palette.primary.main,
+                        "circle-color": palette.primary.main,
                         "circle-opacity": 0.85,
                         "circle-stroke-color": "#fff",
                         "circle-stroke-width": 1,
@@ -310,7 +315,7 @@ export default function MapChart({ widget, mapType, data }: MapChartProps) {
         });
 
         return () => map.remove();
-    }, [data]);
+    }, [data, mode]);
 
-    return <div ref={mapRef} style={{ width: "100%", height: "100%" }} />;
+    return <div className={`map-mode-${mode}`} ref={mapRef} style={{ width: "100%", height: "100%" }} />;
 }
