@@ -1,9 +1,9 @@
-import { createTheme } from '@mui/material/styles';
+import { extendTheme } from '@mui/material/styles';
 
-const theme = createTheme({
-  cssVariables: {
-    colorSchemeSelector: "data-theme",
-  },
+
+const theme = extendTheme({
+  colorSchemeSelector: "data-theme",
+
 
   colorSchemes: {
     light: {
