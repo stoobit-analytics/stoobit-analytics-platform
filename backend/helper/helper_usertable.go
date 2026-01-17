@@ -32,6 +32,19 @@ func GetUserId(db *sql.DB, user string) (string, error) {
 	return id, nil
 }
 
+func GetUserAmount(db *sql.DB) (int, error) {
+	query := "SELECT COUNT(*) FROM users"
+
+	var count int
+	err := db.QueryRow(query).Scan(&count)
+	if err != nil {
+		fmt.Println("Error in GetUserAmount")
+		return 0, err
+	}
+
+	return count, nil
+}
+
 func UserExists(db *sql.DB, email string) (bool, error) {
 	var exists bool
 	query := "SELECT EXISTS (SELECT 1 FROM users WHERE email = $1)"

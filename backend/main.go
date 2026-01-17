@@ -10,6 +10,7 @@ import (
 	_ "github.com/lib/pq"
 	"github.com/stoobit-analytics-backend/controller"
 	api "github.com/stoobit-analytics-backend/generated"
+	"github.com/stoobit-analytics-backend/helper"
 )
 
 func main() {
@@ -40,6 +41,8 @@ func main() {
 		fmt.Println("Successfully connected to PostgreSQL via IP.")
 	}
 	defer database.Close()
+
+	helper.SetupUsers(database)
 
 	router := mux.NewRouter()
 
