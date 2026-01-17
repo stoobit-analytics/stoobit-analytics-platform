@@ -1,10 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Box, Typography, Dialog, Button, Stack, Autocomplete, TextField } from '@mui/material';
-import SATextField from '../../components/TextField';
-import { Tag, Widget } from '../../models/Widget';
-import { authenticatedFetch } from '../../utils/authentication';
-import { backendURL } from '../../utils/defaults';
 import { useNavigate, useParams } from 'react-router';
+import {TagDto, useGetMetricsValuesIdKey, WidgetDto} from "../../api/generated";
 
 interface CenterSheetProps {
     open: boolean;
@@ -12,11 +9,11 @@ interface CenterSheetProps {
     onClose: () => void;
     onBack: () => void;
 
-    setWidget: React.Dispatch<React.SetStateAction<Widget>>;
+    setWidget: React.Dispatch<React.SetStateAction<WidgetDto>>;
 
-    filter: Tag,
-    setFilter: React.Dispatch<React.SetStateAction<Tag>>;
-    defaultFilter?: Tag
+    filter: TagDto,
+    setFilter: React.Dispatch<React.SetStateAction<TagDto>>;
+    defaultFilter?: TagDto
 }
 
 export default function AddWidgetFilterValuesPicker({
@@ -32,33 +29,22 @@ export default function AddWidgetFilterValuesPicker({
     const navigate = useNavigate();
     const { projectid } = useParams();
 
-    const [values, setValues] = useState<string[]>([]);
+    // const [values, setValues] = useState<string[]>([]);
 
     useEffect(() => {
-        setValues([]);
+        if (!projectid) {
+            navigate("/error");
+        }
+    }, [projectid, navigate]);
 
-        authenticatedFetch(backendURL + `/metrics/values/${projectid}/${filter.key}`, {
-            method: "POST",
-        })
-            .then(json => {
-                if (json.status === 401) navigate("/signin");
-                return json.json();
-            })
-            .then((result) => {
-                if (Array.isArray(result)) {
-                    const sorted = [...result].sort();
-                    setValues(sorted);
-                }
-            })
-            .catch(() => {
-                onClose();
-            });
-    }, [open])
+    if (!projectid) return null;
+
+    const { data: values } = useGetMetricsValuesIdKey(projectid, filter.key);
 
     function removeType(value: string) {
-        if (filter.key.startsWith("default")) {
+        if (filter.key?.startsWith("default")) {
             return filter.key.replace("default", "");
-        } else if (filter.key.startsWith("custom")) {
+        } else if (filter.key?.startsWith("custom")) {
             return filter.key.replace("custom", "");
         } else {
             return value;
@@ -123,7 +109,7 @@ export default function AddWidgetFilterValuesPicker({
                         paddingTop={0.4}
                         align="left"
                     >
-                        Filter by {filter.key === "name" ? "Events" : removeType(filter.key)}
+                        Filter by {filter.key === "name" ? "Events" : removeType(filter.key ?? "")}
                     </Typography>
 
                     <Stack direction="row" alignItems="center" spacing={2}>
@@ -133,11 +119,11 @@ export default function AddWidgetFilterValuesPicker({
                     <Autocomplete
                         multiple
                         freeSolo
-                        options={values}
+                        options={values ?? []}
                         value={filter.values}
                         onChange={(_, values) => {
                             setFilter(prev => ({
-                                ...prev, values: values,
+                                ...prev, values: values.map(i => i.toString()),
                             }));
                         }}
                         slotProps={{
@@ -202,7 +188,7 @@ export default function AddWidgetFilterValuesPicker({
                                 filter.key === "" ||
                                 filter.key === "custom" ||
                                 filter.key === "default" ||
-                                filter.values.length === 0
+                                filter.values?.length === 0
                             }
                             type="submit"
                             sx={{

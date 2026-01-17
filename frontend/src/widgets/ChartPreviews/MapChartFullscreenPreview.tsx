@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Modal, Fade, Stack, IconButton } from '@mui/material';
-import { Widget } from '../../models/Widget';
 import { MapChartContainer } from '../ChartContainer/MapChartContainer';
 import { FullscreenExitRounded } from '@mui/icons-material';
+import {WidgetDto} from "../../api/generated";
 
 interface MapChartFullscreenPreviewProps {
     open: boolean;
     onClose: () => void;
-    widget: Widget
+    widget: WidgetDto
 }
 
 const MapChartFullscreenPreview: React.FC<MapChartFullscreenPreviewProps> = ({ open, onClose, widget }) => {
@@ -46,11 +46,8 @@ const MapChartFullscreenPreview: React.FC<MapChartFullscreenPreviewProps> = ({ o
                             left: 8,
                             width: 35,
                             height: 35,
-                            bgcolor: "white",
+                            bgcolor: "background.default",
                             zIndex: 10,
-                            '&:hover': {
-                                bgcolor: 'white',
-                            },
                         }}
                     >
                         <FullscreenExitRounded />

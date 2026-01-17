@@ -1,5 +1,4 @@
 import { LineChart, LineSeriesType } from "@mui/x-charts";
-import { Widget } from "../../models/Widget";
 import { MakeOptional } from "@mui/x-internals/types";
 import { useEffect, useState } from "react";
 import { authenticatedFetch } from "../../utils/authentication";
@@ -9,9 +8,10 @@ import { Status } from "../WidgetContainer";
 import { Box, CircularProgress, Typography } from "@mui/material";
 import { getStartTime } from "../AddWidget/TimeRangeSelector";
 import { isIsoDate } from "./PieChartContainer";
+import {WidgetDto} from "../../api/generated";
 
 type WidgetContainerProps = {
-    widget: Widget;
+    widget: WidgetDto;
     height: number | undefined;
     onStatusChanged: (status: Status) => void;
     retrigger: Boolean;
@@ -170,7 +170,7 @@ function generateLabels(dates: string[], data: DataPoints, format: string): stri
 function generateSeries(
     data: DataPoints,
     dates: string[],
-    chartType: Widget["type"]
+    chartType: WidgetDto["type"]
 ): Readonly<MakeOptional<LineSeriesType, 'type'>[]> {
     return Object.entries(data).map(([label, points]) => {
         const pointMap = new Map(points.map(p => [p.date, p.count]));

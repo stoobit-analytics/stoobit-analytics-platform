@@ -10,10 +10,8 @@ import { styled } from '@mui/material/styles';
 import WidgetsRoundedIcon from '@mui/icons-material/WidgetsRounded';
 import { HomeRounded } from '@mui/icons-material';
 import { useNavigate, useParams } from 'react-router';
-import { useEffect, useState } from 'react';
-import { Project } from '../models/Project';
-import { backendURL } from '../utils/defaults';
-import { authenticatedFetch } from '../utils/authentication';
+import { useState } from 'react';
+import {useGetProjects} from "../api/generated";
 
 const Avatar = styled(MuiAvatar)(({ theme }) => ({
   width: 28,
@@ -34,25 +32,7 @@ export default function SelectContent() {
   const { projectid } = useParams();
   const [porjectid, setProjectID] = useState(projectid);
 
-  const [projects, setProjects] = useState<Project[]>([])
-
-  const fetchDashboards = async () => {
-    try {
-      const response = await authenticatedFetch(
-        backendURL + `/projects`
-      )
-      const data: Project[] = await response.json()
-      setProjects(data)
-
-      console.log("Projects: ", data)
-    } catch (error) {
-      console.error('Error fetching projects:', error)
-    }
-  }
-
-  useEffect(() => {
-    fetchDashboards();
-  }, []);
+  const { data: projects } = useGetProjects();
 
   const handleChange = (event: SelectChangeEvent) => {
     setProjectID(event.target.value);

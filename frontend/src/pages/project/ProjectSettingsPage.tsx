@@ -1,70 +1,51 @@
 import { useEffect, useState } from "react";
 import SATextField from "../../components/TextField";
-import { backendURL } from "../../utils/defaults";
-import { authenticatedFetch } from "../../utils/authentication";
 import { Stack } from "@mui/material";
 import { useNavigate, useParams } from "react-router";
 import DialogDeleteProject from "../../components/DialogDeleteProject";
 import {SAButton} from "../../components/buttons/SAButton";
 import {Heading} from "../../components/text/Heading";
+import {useDeleteDeleteprojectId, useGetProjectDataId} from "../../api/generated";
+import LoadingOverlay from "../../components/LoadingOverlay";
 
 const ProjectSettingsPage: React.FC = () => {
     const navigate = useNavigate();
     const { projectid } = useParams();
 
     const [dialog, setDialog] = useState(false);
-    const [deleting, setDeleting] = useState(false);
-    const [err, setErr] = useState(false);
-
-    const [name, setName] = useState("");
-    const [apiKey, setAPIKey] = useState("");
 
     useEffect(() => {
-        authenticatedFetch(backendURL + `/project/data/${projectid}`)
-            .then(response => {
-                if (response.status === 401) {
-                    throw new Error("unauthorized");
-                }
-                return response.json();
-            })
-            .then(data => {
-                setName(data.name);
-                setAPIKey(data.apikey);
-            })
-            .catch(_ => {
-                navigate("/signin");
-            });
-    }, []);
+        if (!projectid) {
+            navigate("/error");
+        }
+    }, [projectid, navigate]);
+
+    if (!projectid) return null
+
+    const { data: project, isLoading } = useGetProjectDataId(projectid);
+    const { mutate: deleteProfile, isPending: deleting, isError: err } = useDeleteDeleteprojectId({
+        mutation: {
+            onSuccess: () => {
+                setDialog(false);
+                navigate("/projects");
+            },
+        }
+    });
 
     const handleDelete = () => {
-        setDeleting(true);
-        authenticatedFetch(backendURL + `/deleteproject/${projectid}`,
-            {
-                method: "DELETE",
-                credentials: 'include'
-            }
-        )
-            .then(response => {
-                if (response.ok) {
-                    setDialog(false);
-                    setDeleting(false);
-                    navigate("/projects");
-                } else {
-                    setErr(true);
-                    setDeleting(false);
-                    console.log("err");
-                }
-            })
+        deleteProfile({ id: projectid });
     };
 
     return (
         <>
+            { isLoading && <LoadingOverlay/> }
+
             <Heading title="Project Settings" subtitle="View project info and modify settings" />
 
 
             <Stack spacing={3} sx={{ margin: "auto" }}>
                 <SATextField
-                    value={ name }
+                    value={ project?.name }
                     disabled
                     id="title"
                     label="Title"
@@ -72,7 +53,7 @@ const ProjectSettingsPage: React.FC = () => {
                 />
 
                 <SATextField
-                    value={ apiKey }
+                    value={ project?.apikey }
                     disabled
                     id="apikey"
                     label="API Key"
@@ -93,8 +74,6 @@ const ProjectSettingsPage: React.FC = () => {
 
             <DialogDeleteProject error={err} deleting={deleting} open={dialog} onClose={() => {
                 setDialog(false);
-                setDeleting(false);
-                setErr(false);
             }} handleSubmit={handleDelete} />
         </>
     );

@@ -1,15 +1,15 @@
 import { styled } from '@mui/material/styles';
 import MuiDrawer, { drawerClasses } from '@mui/material/Drawer';
-import { Widget } from '../../models/Widget';
 import { Box, Tab, Tabs, Typography } from '@mui/material';
 import { useState } from 'react';
 import { TabPanel } from '../../components/TabPanel';
 import AddWidgetSettingsChart from './AddWidgetSettingsChart';
 import AddWidgetSettingsData from './AddWidgetSettingsData';
+import {WidgetDto} from "../../api/generated";
 
 type AddWidgetTypePickerProps = {
-    widget: Widget;
-    setWidget: React.Dispatch<React.SetStateAction<Widget>>;
+    widget: WidgetDto;
+    setWidget: React.Dispatch<React.SetStateAction<WidgetDto>>;
 };
 
 export default function AddWidgetSidebar(

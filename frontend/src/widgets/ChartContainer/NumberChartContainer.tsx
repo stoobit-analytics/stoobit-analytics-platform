@@ -1,4 +1,3 @@
-import { Widget } from "../../models/Widget";
 import { useEffect, useState } from "react";
 import { authenticatedFetch } from "../../utils/authentication";
 import { backendURL } from "../../utils/defaults";
@@ -7,9 +6,10 @@ import { Status } from "../WidgetContainer";
 import { Box, CircularProgress, Typography } from "@mui/material";
 import { getStartTime } from "../AddWidget/TimeRangeSelector";
 import { isIsoDate } from "./PieChartContainer";
+import {WidgetDto} from "../../api/generated";
 
 type WidgetContainerProps = {
-    widget: Widget;
+    widget: WidgetDto;
     height: number | undefined;
     onStatusChanged: (status: Status) => void;
     retrigger: Boolean;
