@@ -5,13 +5,22 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   plugins: [react()],
   server: {
-    host: '0.0.0.0', // Allow external access
-    port: 4173,   
-    allowedHosts: ['analytics.stoobit.com', 'stoobit.com'],
+    host: '0.0.0.0',
+    port: 4173,
+    strictPort: true,
+    watch: {
+      usePolling: true,
+    },
   },
-  preview: {
-    host: '0.0.0.0', // Allow external access
-    port: 4173,   
-    allowedHosts: ['analytics.stoobit.com', 'stoobit.com'],
+  build: {
+    outDir: 'dist',
+    sourcemap: false,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          vendor: ['react', 'react-dom'],
+        },
+      },
+    },
   },
 });

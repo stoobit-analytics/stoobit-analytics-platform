@@ -1,3 +1,2 @@
-// "http://localhost:3456" or "https://analyticsapi.stoobit.com"
-export const backendURL = "http://localhost:3456"
+export const backendURL = import.meta.env.VITE_BACKEND_URL ?? "no backend url specified"
 

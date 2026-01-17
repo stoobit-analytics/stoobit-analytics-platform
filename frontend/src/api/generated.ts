@@ -1483,7 +1483,7 @@ export const useDeleteDeletedashboard = <TError = void | void,
  */
 export const postIdNewWidget = (
     id: string,
-    widgetNewDto: WidgetNewDto[][],
+    widgetDto: WidgetDto[][],
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
       
@@ -1491,7 +1491,7 @@ export const postIdNewWidget = (
       return customInstance<void>(
       {url: `http://localhost:3456/${id}/newWidget`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
-      data: widgetNewDto, signal
+      data: widgetDto, signal
     },
       options);
     }
@@ -1499,8 +1499,8 @@ export const postIdNewWidget = (
 
 
 export const getPostIdNewWidgetMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postIdNewWidget>>, TError,{id: string;data: WidgetNewDto[][]}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof postIdNewWidget>>, TError,{id: string;data: WidgetNewDto[][]}, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postIdNewWidget>>, TError,{id: string;data: WidgetDto[][]}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof postIdNewWidget>>, TError,{id: string;data: WidgetDto[][]}, TContext> => {
 
 const mutationKey = ['postIdNewWidget'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -1512,7 +1512,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postIdNewWidget>>, {id: string;data: WidgetNewDto[][]}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postIdNewWidget>>, {id: string;data: WidgetDto[][]}> = (props) => {
           const {id,data} = props ?? {};
 
           return  postIdNewWidget(id,data,requestOptions)
@@ -1524,18 +1524,18 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type PostIdNewWidgetMutationResult = NonNullable<Awaited<ReturnType<typeof postIdNewWidget>>>
-    export type PostIdNewWidgetMutationBody = WidgetNewDto[][]
+    export type PostIdNewWidgetMutationBody = WidgetDto[][]
     export type PostIdNewWidgetMutationError = unknown
 
     /**
  * @summary Fügt Widgets zu einem Dashboard hinzu
  */
 export const usePostIdNewWidget = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postIdNewWidget>>, TError,{id: string;data: WidgetNewDto[][]}, TContext>, request?: SecondParameter<typeof customInstance>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postIdNewWidget>>, TError,{id: string;data: WidgetDto[][]}, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof postIdNewWidget>>,
         TError,
-        {id: string;data: WidgetNewDto[][]},
+        {id: string;data: WidgetDto[][]},
         TContext
       > => {
 

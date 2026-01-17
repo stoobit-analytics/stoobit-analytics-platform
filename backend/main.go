@@ -10,18 +10,18 @@ import (
 	_ "github.com/lib/pq"
 	"github.com/stoobit-analytics-backend/controller"
 	api "github.com/stoobit-analytics-backend/generated"
+	"github.com/stoobit-analytics-backend/helper"
 )
 
-// DATABASE
-// username: postgres
-// password: xCL-sTo-4Lx
-
 func main() {
+
+	initializeEnvironment()
+
 	var database *sql.DB
 	var err error
 
-	localhostStr := "postgresql://postgres:xCL-sTo-4Lx@localhost/analytics?sslmode=disable"
-	ipStr := "postgresql://postgres:xCL-sTo-4Lx@192.168.2.178/analytics?sslmode=disable"
+	localhostStr := fmt.Sprintf("postgresql://%s:%s@localhost/%s?sslmode=disable", dbUser, dbPassword, dbName)
+	containerStr := fmt.Sprintf("postgresql://%s:%s@postgres:5432/%s?sslmode=disable", dbUser, dbPassword, dbName)
 
 	database, err = sql.Open("postgres", localhostStr)
 	if err != nil {
@@ -31,7 +31,7 @@ func main() {
 	} else {
 		log.Println("Ping to localhost failed:", err)
 		database.Close()
-		database, err = sql.Open("postgres", ipStr)
+		database, err = sql.Open("postgres", containerStr)
 		if err != nil {
 			log.Fatal("Failed to open connection to IP:", err)
 		}
@@ -41,6 +41,8 @@ func main() {
 		fmt.Println("Successfully connected to PostgreSQL via IP.")
 	}
 	defer database.Close()
+
+	helper.SetupUsers(database)
 
 	router := mux.NewRouter()
 

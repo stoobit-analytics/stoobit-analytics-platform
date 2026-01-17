@@ -2,14 +2,15 @@ import React, { useEffect, useState } from 'react';
 import { Box, Stack, Typography, Button, Dialog, FormControl, InputLabel, MenuItem, Select } from '@mui/material';
 import SATextField from '../../components/TextField';
 import { Tag } from '../../models/Widget';
-import { Filters } from '../../pages/project/ProjectEventsPage';
+// import { Filters } from '../../pages/project/ProjectEventsPage';
+import {FilterDto} from "../../api/generated";
 
 interface CenterSheetProps {
     open: boolean; onClose: () => void;
     width?: number | string;
 
-    filters: Filters;
-    setFilters: React.Dispatch<React.SetStateAction<Filters>>;
+    filters: FilterDto;
+    setFilters: React.Dispatch<React.SetStateAction<FilterDto>>;
 
     defaultFilter?: Tag;
 }
@@ -27,13 +28,13 @@ export default function AddFilterSidebar({
         if (defaultFilter) {
             setFilters(prev => ({
                 ...prev,
-                filters: prev.filters.filter(f => f.key !== defaultFilter.key)
+                filters: prev.filters?.filter(f => f.key !== defaultFilter.key)
             }));
         }
 
         setFilters(prev => ({
             ...prev,
-            filters: [...prev.filters, filter],
+            filters: [...prev.filters ?? [], filter],
         }));
 
         onClose();
@@ -195,7 +196,7 @@ export default function AddFilterSidebar({
                                 if (defaultFilter) {
                                     setFilters(prev => ({
                                         ...prev,
-                                        filters: prev.filters.filter(f => f.key !== defaultFilter.key)
+                                        filters: prev.filters?.filter(f => f.key !== defaultFilter.key)
                                     }));
                                 }
 
