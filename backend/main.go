@@ -24,7 +24,7 @@ func main() {
 	//ipStr := "postgresql://postgres:xCL-sTo-4Lx@stoobit-postgres:5432/analytics?sslmode=disable"
 
 	localhostStr := "postgresql://postgres:xCL-sTo-4Lx@localhost/analytics?sslmode=disable"
-	ipStr := "postgresql://postgres:xCL-sTo-4Lx@192.168.2.178/analytics?sslmode=disable"
+	ipStr := "postgresql://postgres:xCL-sTo-4Lx@postgres:5432/analytics?sslmode=disable"
 
 	database, err = sql.Open("postgres", localhostStr)
 	if err != nil {

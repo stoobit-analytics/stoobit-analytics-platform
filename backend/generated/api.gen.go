@@ -150,12 +150,6 @@ type WidgetDto struct {
 	UniqueUsers bool      `json:"unique_users"`
 }
 
-// WidgetNewDto defines model for WidgetNewDto.
-type WidgetNewDto struct {
-	Config map[string]interface{} `json:"config"`
-	Type   string                 `json:"type"`
-}
-
 // WishDto defines model for WishDto.
 type WishDto struct {
 	Description string    `json:"description"`
@@ -216,7 +210,7 @@ type PostWidgetsDataPiechartJSONBody struct {
 }
 
 // PostIdNewWidgetJSONBody defines parameters for PostIdNewWidget.
-type PostIdNewWidgetJSONBody = [][]WidgetNewDto
+type PostIdNewWidgetJSONBody = [][]WidgetDto
 
 // PostCreatedashboardJSONRequestBody defines body for PostCreatedashboard for application/json ContentType.
 type PostCreatedashboardJSONRequestBody = DashboardNewDto

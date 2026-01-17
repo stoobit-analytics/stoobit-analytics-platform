@@ -654,7 +654,7 @@ paths:
               items:
                 type: array
                 items:
-                  $ref: '#/components/schemas/WidgetNewDto'
+                  $ref: '#/components/schemas/WidgetDto'
       responses:
         '200':
           description: Widgets erfolgreich hinzugefügt
