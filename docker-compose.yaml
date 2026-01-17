@@ -17,6 +17,8 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
+#      args:
+#        - MODE=development # MODE bestimmt die environment, und damit, welche .env-Datei genommen wird
     ports:
       - "3456:3456"
     restart: always

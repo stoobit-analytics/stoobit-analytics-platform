@@ -9,6 +9,9 @@ RUN go mod download
 # Copy the rest of the application files
 COPY . .
 
+ARG MODE=production
+ENV MODE=$MODE
+
 # Build the Go application
 RUN go build -o backend .
 
