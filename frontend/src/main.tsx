@@ -48,7 +48,7 @@ ReactDOM.createRoot(root).render(
                   <Route path="events" element={<ProjectEventsPage />} />
                   <Route path="settings" element={<ProjectSettingsPage />} />
                   <Route path="wishlist" element={<ProjectWishlistPage />} />
-                  <Route path=":dashboardid" element={<DashboardPage />} />
+                  <Route path=":dashboardUrlId" element={<DashboardPage />} />
                 </Route>
 
                 <Route path="*" element={<NotFoundPage />} />

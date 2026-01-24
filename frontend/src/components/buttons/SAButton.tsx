@@ -1,18 +1,22 @@
 import {Button, SxProps} from "@mui/material";
-import React, {ReactNode} from "react";
+import React, {MouseEventHandler, ReactNode} from "react";
+import {OverridableStringUnion} from "@mui/types";
+import {ButtonPropsSizeOverrides} from "@mui/material/esm/Button/Button";
 
 type SAButtonProps = {
     children: ReactNode;
+    size?: 'small' | 'medium' | 'large';
     variant: "outlined" | "contained" | "text";
     type?: string;
     disabled?: boolean;
     color?: "inherit" | "primary" | "secondary" | "success" | "error" | "info" | "warning";
     sx?: SxProps;
+    startIcon?: React.ReactNode;
     component?: any;
-    onClick?: () => void;
+    onClick?: MouseEventHandler | undefined;
 }
 
-export function SAButton({children, color, disabled = false, variant, type, sx, component, onClick}: SAButtonProps) {
+export function SAButton({children, color, disabled = false, size = "large", variant, type, sx, startIcon, component, onClick}: SAButtonProps) {
 
     const textBtn = variant === "text";
 
@@ -22,16 +26,18 @@ export function SAButton({children, color, disabled = false, variant, type, sx, 
             disableRipple={textBtn}
             component={component}
             color={color}
+            size={size}
             variant={variant}
             type={type}
             disabled={disabled}
             onClick={onClick}
+            startIcon={startIcon}
             sx={{
                 borderRadius: 2.4,
 
-                ...(!textBtn && {
-                    height: 45,
-                }),
+                // ...(!textBtn && {
+                //     height: 45,
+                // }),
 
                 ...(textBtn && {
                     p: 0,

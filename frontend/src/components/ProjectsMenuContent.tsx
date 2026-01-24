@@ -12,7 +12,7 @@ import AddDashboardSheet from "./DialogAddDashboard";
 import {SidenavLink} from "./navigation/SidenavLink";
 import {SidenavLinkGroup} from "./navigation/SidenavLinkGroup";
 import {
-    useDeleteDeletedashboard, useGetGetdashboardsProjectid
+    useDeleteDashboard, useGetGetdashboardsProjectid
 } from "../api/generated";
 
 
@@ -20,7 +20,7 @@ export default function MenuContent() {
 
     const navigate = useNavigate();
     const location = useLocation();
-    const { projectid, dashboardid } = useParams();
+    const { projectid, dashboardUrlId } = useParams();
 
     useEffect(() => {
         if (!projectid) {
@@ -35,11 +35,11 @@ export default function MenuContent() {
     const itemRefs = useRef<Record<string, HTMLLIElement | null>>({});
 
     const { data: dashboards, refetch: refetchDashboards } = useGetGetdashboardsProjectid(projectid);
-    const { mutate: deleteDashboard, isPending: deleteLoading } = useDeleteDeletedashboard({
+    const { mutate: deleteDashboard, isPending: deleteLoading } = useDeleteDashboard({
         mutation: {
             onSuccess: async (_data, variables) => {
-                const id = variables.params.dashboard_id;
-                if (id === dashboardid || dashboardid === undefined) {
+                const id = variables.dashboardUrlId;
+                if (id === dashboardUrlId || dashboardUrlId === undefined) {
                     navigate(`/projects/${projectid}`);
                 }
                 refetchDashboards();
@@ -47,18 +47,16 @@ export default function MenuContent() {
         }
     });
 
-    function handleDelete(id: string | undefined) {
-        if (!id) return;
+    function handleDelete(dashboardUrlId: string | undefined) {
+        if (!dashboardUrlId) return;
         deleteDashboard({
-            params: {
-                dashboard_id: id,
-            }
+            dashboardUrlId: dashboardUrlId,
         });
     }
 
     useEffect(() => {
-        if (dashboardid) {
-            const selectedRef = itemRefs.current[dashboardid];
+        if (dashboardUrlId) {
+            const selectedRef = itemRefs.current[dashboardUrlId];
             if (selectedRef) {
                 selectedRef.scrollIntoView(
                     { behavior: 'smooth', block: 'center' }
@@ -114,14 +112,14 @@ export default function MenuContent() {
                     return (
 
                         <SidenavLink
-                            label={item.name ?? "Loading..."}
-                            selected={item.id === dashboardid}
+                            label={item.title ?? "Loading..."}
+                            selected={item.id === dashboardUrlId}
                             icon={<BarChartRounded />}
                             onClick={() => {
-                                navigate(`/projects/${projectid}/${item.id}?title=${item.name}`)
+                                navigate(`/projects/${projectid}/${item.urlId}`)
                             }}
                             deleteLoading={deleteLoading}
-                            onDelete={() => handleDelete(item.id)}
+                            onDelete={() => handleDelete(item.urlId)}
                         />
                 );
                 })}

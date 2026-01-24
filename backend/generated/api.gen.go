@@ -38,14 +38,40 @@ type BarChartDto struct {
 // DashboardDto defines model for DashboardDto.
 type DashboardDto struct {
 	Id        string `json:"id"`
-	Name      string `json:"name"`
 	ProjectId string `json:"projectId"`
+	Subtitle  string `json:"subtitle"`
+	Title     string `json:"title"`
+	UrlId     string `json:"urlId"`
+}
+
+// DashboardExpandedDto defines model for DashboardExpandedDto.
+type DashboardExpandedDto struct {
+	Id        string                 `json:"id"`
+	ProjectId string                 `json:"projectId"`
+	Sections  *[]DashboardSectionDto `json:"sections,omitempty"`
+	Subtitle  string                 `json:"subtitle"`
+	Title     string                 `json:"title"`
+	UrlId     string                 `json:"urlId"`
 }
 
 // DashboardNewDto defines model for DashboardNewDto.
 type DashboardNewDto struct {
-	Name      string `json:"name"`
-	ProjectId string `json:"project_id"`
+	ProjectId string  `json:"projectId"`
+	Subtitle  string  `json:"subtitle"`
+	Title     string  `json:"title"`
+	UrlId     *string `json:"urlId,omitempty"`
+}
+
+// DashboardSectionDto defines model for DashboardSectionDto.
+type DashboardSectionDto struct {
+	SectionId    string       `json:"sectionId"`
+	SectionTitle string       `json:"sectionTitle"`
+	Widgets      *[]WidgetDto `json:"widgets,omitempty"`
+}
+
+// DashboardSectionNewDto defines model for DashboardSectionNewDto.
+type DashboardSectionNewDto struct {
+	Title string `json:"title"`
 }
 
 // EventDto defines model for EventDto.
@@ -139,15 +165,15 @@ type UserProfile struct {
 
 // WidgetDto defines model for WidgetDto.
 type WidgetDto struct {
-	Breakdown   string    `json:"breakdown"`
-	Description string    `json:"description"`
-	EndTime     time.Time `json:"end_time"`
-	Filters     []TagDto  `json:"filters"`
-	Group       TagDto    `json:"group"`
-	StartTime   time.Time `json:"start_time"`
-	Title       string    `json:"title"`
-	Type        string    `json:"type"`
-	UniqueUsers bool      `json:"unique_users"`
+	Breakdown   string   `json:"breakdown"`
+	Description string   `json:"description"`
+	EndTime     string   `json:"end_time"`
+	Filters     []TagDto `json:"filters"`
+	Group       TagDto   `json:"group"`
+	StartTime   string   `json:"start_time"`
+	Title       string   `json:"title"`
+	Type        string   `json:"type"`
+	UniqueUsers bool     `json:"unique_users"`
 }
 
 // WishDto defines model for WishDto.
@@ -161,9 +187,9 @@ type WishDto struct {
 	Upvotes     int       `json:"upvotes"`
 }
 
-// DeleteDeletedashboardParams defines parameters for DeleteDeletedashboard.
-type DeleteDeletedashboardParams struct {
-	DashboardId string `form:"dashboard_id" json:"dashboard_id"`
+// AddDashboardSectionWidgetParams defines parameters for AddDashboardSectionWidget.
+type AddDashboardSectionWidgetParams struct {
+	DashboardSectionId string `form:"dashboardSectionId" json:"dashboardSectionId"`
 }
 
 // SetProjectImageMultipartBody defines parameters for SetProjectImage.
@@ -209,11 +235,14 @@ type PostWidgetsDataPiechartJSONBody struct {
 	Widget    *map[string]interface{} `json:"widget,omitempty"`
 }
 
-// PostIdNewWidgetJSONBody defines parameters for PostIdNewWidget.
-type PostIdNewWidgetJSONBody = [][]WidgetDto
-
 // PostCreatedashboardJSONRequestBody defines body for PostCreatedashboard for application/json ContentType.
 type PostCreatedashboardJSONRequestBody = DashboardNewDto
+
+// AddDashboardSectionJSONRequestBody defines body for AddDashboardSection for application/json ContentType.
+type AddDashboardSectionJSONRequestBody = DashboardSectionNewDto
+
+// AddDashboardSectionWidgetJSONRequestBody defines body for AddDashboardSectionWidget for application/json ContentType.
+type AddDashboardSectionWidgetJSONRequestBody = WidgetDto
 
 // PostDeletewishJSONRequestBody defines body for PostDeletewish for application/json ContentType.
 type PostDeletewishJSONRequestBody = WishDto
@@ -254,9 +283,6 @@ type PostWidgetsDataNumberJSONRequestBody PostWidgetsDataNumberJSONBody
 // PostWidgetsDataPiechartJSONRequestBody defines body for PostWidgetsDataPiechart for application/json ContentType.
 type PostWidgetsDataPiechartJSONRequestBody PostWidgetsDataPiechartJSONBody
 
-// PostIdNewWidgetJSONRequestBody defines body for PostIdNewWidget for application/json ContentType.
-type PostIdNewWidgetJSONRequestBody = PostIdNewWidgetJSONBody
-
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
 	// Listet alle Wünsche eines Projekts
@@ -265,12 +291,21 @@ type ServerInterface interface {
 	// Erstellt ein Dashboard
 	// (POST /createdashboard)
 	PostCreatedashboard(w http.ResponseWriter, r *http.Request)
+	// Löscht ein Dashboard
+	// (DELETE /dashboards/{dashboardUrlId})
+	DeleteDashboard(w http.ResponseWriter, r *http.Request, dashboardUrlId string)
+	// Gibt die Daten eines Dashboards wieder
+	// (GET /dashboards/{dashboardUrlId})
+	GetDashboardsDashboardUrlId(w http.ResponseWriter, r *http.Request, dashboardUrlId string)
+	// Fügt eine neue DashboardSection hinzu
+	// (POST /dashboards/{dashboardUrlId}/sections)
+	AddDashboardSection(w http.ResponseWriter, r *http.Request, dashboardUrlId string)
+	// Fügt Widgets zu einer DashboardSection hinzu
+	// (POST /dashboards/{dashboardUrlId}/widgets)
+	AddDashboardSectionWidget(w http.ResponseWriter, r *http.Request, dashboardUrlId string, params AddDashboardSectionWidgetParams)
 	// Listet Widgets eines Dashboards
 	// (GET /dashboards/{id}/widgets)
 	GetDashboardsIdWidgets(w http.ResponseWriter, r *http.Request, id string)
-	// Löscht ein Dashboard
-	// (DELETE /deletedashboard)
-	DeleteDeletedashboard(w http.ResponseWriter, r *http.Request, params DeleteDeletedashboardParams)
 	// Löscht das Nutzerprofil
 	// (POST /deleteprofile)
 	PostDeleteprofile(w http.ResponseWriter, r *http.Request)
@@ -349,9 +384,6 @@ type ServerInterface interface {
 	// Liefert Token für Map-Widget
 	// (GET /widgets/maps/token)
 	GetWidgetsMapsToken(w http.ResponseWriter, r *http.Request)
-	// Fügt Widgets zu einem Dashboard hinzu
-	// (POST /{id}/newWidget)
-	PostIdNewWidget(w http.ResponseWriter, r *http.Request, id string)
 }
 
 // ServerInterfaceWrapper converts contexts to parameters.
@@ -414,6 +446,148 @@ func (siw *ServerInterfaceWrapper) PostCreatedashboard(w http.ResponseWriter, r 
 	handler.ServeHTTP(w, r)
 }
 
+// DeleteDashboard operation middleware
+func (siw *ServerInterfaceWrapper) DeleteDashboard(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	// ------------- Path parameter "dashboardUrlId" -------------
+	var dashboardUrlId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "dashboardUrlId", mux.Vars(r)["dashboardUrlId"], &dashboardUrlId, runtime.BindStyledParameterOptions{Explode: false, Required: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "dashboardUrlId", Err: err})
+		return
+	}
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, ApiKeyAuthScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeleteDashboard(w, r, dashboardUrlId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetDashboardsDashboardUrlId operation middleware
+func (siw *ServerInterfaceWrapper) GetDashboardsDashboardUrlId(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	// ------------- Path parameter "dashboardUrlId" -------------
+	var dashboardUrlId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "dashboardUrlId", mux.Vars(r)["dashboardUrlId"], &dashboardUrlId, runtime.BindStyledParameterOptions{Explode: false, Required: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "dashboardUrlId", Err: err})
+		return
+	}
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, ApiKeyAuthScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetDashboardsDashboardUrlId(w, r, dashboardUrlId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AddDashboardSection operation middleware
+func (siw *ServerInterfaceWrapper) AddDashboardSection(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	// ------------- Path parameter "dashboardUrlId" -------------
+	var dashboardUrlId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "dashboardUrlId", mux.Vars(r)["dashboardUrlId"], &dashboardUrlId, runtime.BindStyledParameterOptions{Explode: false, Required: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "dashboardUrlId", Err: err})
+		return
+	}
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, ApiKeyAuthScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AddDashboardSection(w, r, dashboardUrlId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AddDashboardSectionWidget operation middleware
+func (siw *ServerInterfaceWrapper) AddDashboardSectionWidget(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+
+	// ------------- Path parameter "dashboardUrlId" -------------
+	var dashboardUrlId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "dashboardUrlId", mux.Vars(r)["dashboardUrlId"], &dashboardUrlId, runtime.BindStyledParameterOptions{Explode: false, Required: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "dashboardUrlId", Err: err})
+		return
+	}
+
+	ctx := r.Context()
+
+	ctx = context.WithValue(ctx, ApiKeyAuthScopes, []string{})
+
+	r = r.WithContext(ctx)
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params AddDashboardSectionWidgetParams
+
+	// ------------- Required query parameter "dashboardSectionId" -------------
+
+	if paramValue := r.URL.Query().Get("dashboardSectionId"); paramValue != "" {
+
+	} else {
+		siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "dashboardSectionId"})
+		return
+	}
+
+	err = runtime.BindQueryParameter("form", true, true, "dashboardSectionId", r.URL.Query(), &params.DashboardSectionId)
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "dashboardSectionId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AddDashboardSectionWidget(w, r, dashboardUrlId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetDashboardsIdWidgets operation middleware
 func (siw *ServerInterfaceWrapper) GetDashboardsIdWidgets(w http.ResponseWriter, r *http.Request) {
 
@@ -436,46 +610,6 @@ func (siw *ServerInterfaceWrapper) GetDashboardsIdWidgets(w http.ResponseWriter,
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GetDashboardsIdWidgets(w, r, id)
-	}))
-
-	for _, middleware := range siw.HandlerMiddlewares {
-		handler = middleware(handler)
-	}
-
-	handler.ServeHTTP(w, r)
-}
-
-// DeleteDeletedashboard operation middleware
-func (siw *ServerInterfaceWrapper) DeleteDeletedashboard(w http.ResponseWriter, r *http.Request) {
-
-	var err error
-
-	ctx := r.Context()
-
-	ctx = context.WithValue(ctx, ApiKeyAuthScopes, []string{})
-
-	r = r.WithContext(ctx)
-
-	// Parameter object where we will unmarshal all parameters from the context
-	var params DeleteDeletedashboardParams
-
-	// ------------- Required query parameter "dashboard_id" -------------
-
-	if paramValue := r.URL.Query().Get("dashboard_id"); paramValue != "" {
-
-	} else {
-		siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "dashboard_id"})
-		return
-	}
-
-	err = runtime.BindQueryParameter("form", true, true, "dashboard_id", r.URL.Query(), &params.DashboardId)
-	if err != nil {
-		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "dashboard_id", Err: err})
-		return
-	}
-
-	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.DeleteDeletedashboard(w, r, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -1099,37 +1233,6 @@ func (siw *ServerInterfaceWrapper) GetWidgetsMapsToken(w http.ResponseWriter, r 
 	handler.ServeHTTP(w, r)
 }
 
-// PostIdNewWidget operation middleware
-func (siw *ServerInterfaceWrapper) PostIdNewWidget(w http.ResponseWriter, r *http.Request) {
-
-	var err error
-
-	// ------------- Path parameter "id" -------------
-	var id string
-
-	err = runtime.BindStyledParameterWithOptions("simple", "id", mux.Vars(r)["id"], &id, runtime.BindStyledParameterOptions{Explode: false, Required: true})
-	if err != nil {
-		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
-		return
-	}
-
-	ctx := r.Context()
-
-	ctx = context.WithValue(ctx, ApiKeyAuthScopes, []string{})
-
-	r = r.WithContext(ctx)
-
-	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.PostIdNewWidget(w, r, id)
-	}))
-
-	for _, middleware := range siw.HandlerMiddlewares {
-		handler = middleware(handler)
-	}
-
-	handler.ServeHTTP(w, r)
-}
-
 type UnescapedCookieParamError struct {
 	ParamName string
 	Err       error
@@ -1247,9 +1350,15 @@ func HandlerWithOptions(si ServerInterface, options GorillaServerOptions) http.H
 
 	r.HandleFunc(options.BaseURL+"/createdashboard", wrapper.PostCreatedashboard).Methods("POST")
 
-	r.HandleFunc(options.BaseURL+"/dashboards/{id}/widgets", wrapper.GetDashboardsIdWidgets).Methods("GET")
+	r.HandleFunc(options.BaseURL+"/dashboards/{dashboardUrlId}", wrapper.DeleteDashboard).Methods("DELETE")
 
-	r.HandleFunc(options.BaseURL+"/deletedashboard", wrapper.DeleteDeletedashboard).Methods("DELETE")
+	r.HandleFunc(options.BaseURL+"/dashboards/{dashboardUrlId}", wrapper.GetDashboardsDashboardUrlId).Methods("GET")
+
+	r.HandleFunc(options.BaseURL+"/dashboards/{dashboardUrlId}/sections", wrapper.AddDashboardSection).Methods("POST")
+
+	r.HandleFunc(options.BaseURL+"/dashboards/{dashboardUrlId}/widgets", wrapper.AddDashboardSectionWidget).Methods("POST")
+
+	r.HandleFunc(options.BaseURL+"/dashboards/{id}/widgets", wrapper.GetDashboardsIdWidgets).Methods("GET")
 
 	r.HandleFunc(options.BaseURL+"/deleteprofile", wrapper.PostDeleteprofile).Methods("POST")
 
@@ -1302,8 +1411,6 @@ func HandlerWithOptions(si ServerInterface, options GorillaServerOptions) http.H
 	r.HandleFunc(options.BaseURL+"/widgets/data/piechart", wrapper.PostWidgetsDataPiechart).Methods("POST")
 
 	r.HandleFunc(options.BaseURL+"/widgets/maps/token", wrapper.GetWidgetsMapsToken).Methods("GET")
-
-	r.HandleFunc(options.BaseURL+"/{id}/newWidget", wrapper.PostIdNewWidget).Methods("POST")
 
 	return r
 }

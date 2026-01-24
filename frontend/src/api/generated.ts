@@ -58,13 +58,36 @@ export interface ProjectNewDto {
 
 export interface DashboardDto {
   id: string;
-  name: string;
+  title: string;
+  subtitle: string;
+  urlId: string;
   projectId: string;
 }
 
+export interface DashboardExpandedDto {
+  id: string;
+  title: string;
+  subtitle: string;
+  urlId: string;
+  projectId: string;
+  sections?: DashboardSectionDto[];
+}
+
+export interface DashboardSectionDto {
+  sectionId: string;
+  sectionTitle: string;
+  widgets?: WidgetDto[];
+}
+
+export interface DashboardSectionNewDto {
+  title: string;
+}
+
 export interface DashboardNewDto {
-  name: string;
-  project_id: string;
+  title: string;
+  subtitle: string;
+  urlId?: string;
+  projectId: string;
 }
 
 export interface TagDto {
@@ -206,8 +229,8 @@ export type SetProjectImageBody = {
   image: Blob;
 };
 
-export type DeleteDeletedashboardParams = {
-dashboard_id: string;
+export type AddDashboardSectionWidgetParams = {
+dashboardSectionId: string;
 };
 
 export type GetMetricsKeysId200 = {[key: string]: string[]};
@@ -1324,6 +1347,226 @@ export const usePostCreatedashboard = <TError = unknown,
     }
     
 /**
+ * @summary Gibt die Daten eines Dashboards wieder
+ */
+export const getDashboardsDashboardUrlId = (
+    dashboardUrlId: string,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<DashboardExpandedDto>(
+      {url: `http://localhost:3456/dashboards/${dashboardUrlId}`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+
+
+export const getGetDashboardsDashboardUrlIdQueryKey = (dashboardUrlId?: string,) => {
+    return [
+    `http://localhost:3456/dashboards/${dashboardUrlId}`
+    ] as const;
+    }
+
+    
+export const getGetDashboardsDashboardUrlIdQueryOptions = <TData = Awaited<ReturnType<typeof getDashboardsDashboardUrlId>>, TError = void>(dashboardUrlId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardsDashboardUrlId>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetDashboardsDashboardUrlIdQueryKey(dashboardUrlId);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getDashboardsDashboardUrlId>>> = ({ signal }) => getDashboardsDashboardUrlId(dashboardUrlId, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(dashboardUrlId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getDashboardsDashboardUrlId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetDashboardsDashboardUrlIdQueryResult = NonNullable<Awaited<ReturnType<typeof getDashboardsDashboardUrlId>>>
+export type GetDashboardsDashboardUrlIdQueryError = void
+
+
+export function useGetDashboardsDashboardUrlId<TData = Awaited<ReturnType<typeof getDashboardsDashboardUrlId>>, TError = void>(
+ dashboardUrlId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardsDashboardUrlId>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getDashboardsDashboardUrlId>>,
+          TError,
+          Awaited<ReturnType<typeof getDashboardsDashboardUrlId>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetDashboardsDashboardUrlId<TData = Awaited<ReturnType<typeof getDashboardsDashboardUrlId>>, TError = void>(
+ dashboardUrlId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardsDashboardUrlId>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getDashboardsDashboardUrlId>>,
+          TError,
+          Awaited<ReturnType<typeof getDashboardsDashboardUrlId>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetDashboardsDashboardUrlId<TData = Awaited<ReturnType<typeof getDashboardsDashboardUrlId>>, TError = void>(
+ dashboardUrlId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardsDashboardUrlId>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Gibt die Daten eines Dashboards wieder
+ */
+
+export function useGetDashboardsDashboardUrlId<TData = Awaited<ReturnType<typeof getDashboardsDashboardUrlId>>, TError = void>(
+ dashboardUrlId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardsDashboardUrlId>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetDashboardsDashboardUrlIdQueryOptions(dashboardUrlId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary Löscht ein Dashboard
+ */
+export const deleteDashboard = (
+    dashboardUrlId: string,
+ options?: SecondParameter<typeof customInstance>,) => {
+      
+      
+      return customInstance<void>(
+      {url: `http://localhost:3456/dashboards/${dashboardUrlId}`, method: 'DELETE'
+    },
+      options);
+    }
+  
+
+
+export const getDeleteDashboardMutationOptions = <TError = void | void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteDashboard>>, TError,{dashboardUrlId: string}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteDashboard>>, TError,{dashboardUrlId: string}, TContext> => {
+
+const mutationKey = ['deleteDashboard'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteDashboard>>, {dashboardUrlId: string}> = (props) => {
+          const {dashboardUrlId} = props ?? {};
+
+          return  deleteDashboard(dashboardUrlId,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteDashboardMutationResult = NonNullable<Awaited<ReturnType<typeof deleteDashboard>>>
+    
+    export type DeleteDashboardMutationError = void | void
+
+    /**
+ * @summary Löscht ein Dashboard
+ */
+export const useDeleteDashboard = <TError = void | void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteDashboard>>, TError,{dashboardUrlId: string}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteDashboard>>,
+        TError,
+        {dashboardUrlId: string},
+        TContext
+      > => {
+
+      const mutationOptions = getDeleteDashboardMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    
+/**
+ * @summary Fügt eine neue DashboardSection hinzu
+ */
+export const addDashboardSection = (
+    dashboardUrlId: string,
+    dashboardSectionNewDto: DashboardSectionNewDto,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<DashboardExpandedDto>(
+      {url: `http://localhost:3456/dashboards/${dashboardUrlId}/sections`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: dashboardSectionNewDto, signal
+    },
+      options);
+    }
+  
+
+
+export const getAddDashboardSectionMutationOptions = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addDashboardSection>>, TError,{dashboardUrlId: string;data: DashboardSectionNewDto}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof addDashboardSection>>, TError,{dashboardUrlId: string;data: DashboardSectionNewDto}, TContext> => {
+
+const mutationKey = ['addDashboardSection'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof addDashboardSection>>, {dashboardUrlId: string;data: DashboardSectionNewDto}> = (props) => {
+          const {dashboardUrlId,data} = props ?? {};
+
+          return  addDashboardSection(dashboardUrlId,data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AddDashboardSectionMutationResult = NonNullable<Awaited<ReturnType<typeof addDashboardSection>>>
+    export type AddDashboardSectionMutationBody = DashboardSectionNewDto
+    export type AddDashboardSectionMutationError = void
+
+    /**
+ * @summary Fügt eine neue DashboardSection hinzu
+ */
+export const useAddDashboardSection = <TError = void,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addDashboardSection>>, TError,{dashboardUrlId: string;data: DashboardSectionNewDto}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof addDashboardSection>>,
+        TError,
+        {dashboardUrlId: string;data: DashboardSectionNewDto},
+        TContext
+      > => {
+
+      const mutationOptions = getAddDashboardSectionMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    
+/**
  * @summary Liefert alle Dashboards eines Projekts
  */
 export const getGetdashboardsProjectid = (
@@ -1416,93 +1659,32 @@ export function useGetGetdashboardsProjectid<TData = Awaited<ReturnType<typeof g
 
 
 /**
- * @summary Löscht ein Dashboard
+ * @summary Fügt Widgets zu einer DashboardSection hinzu
  */
-export const deleteDeletedashboard = (
-    params: DeleteDeletedashboardParams,
- options?: SecondParameter<typeof customInstance>,) => {
-      
-      
-      return customInstance<void>(
-      {url: `http://localhost:3456/deletedashboard`, method: 'DELETE',
-        params
-    },
-      options);
-    }
-  
-
-
-export const getDeleteDeletedashboardMutationOptions = <TError = void | void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteDeletedashboard>>, TError,{params: DeleteDeletedashboardParams}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof deleteDeletedashboard>>, TError,{params: DeleteDeletedashboardParams}, TContext> => {
-
-const mutationKey = ['deleteDeletedashboard'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteDeletedashboard>>, {params: DeleteDeletedashboardParams}> = (props) => {
-          const {params} = props ?? {};
-
-          return  deleteDeletedashboard(params,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type DeleteDeletedashboardMutationResult = NonNullable<Awaited<ReturnType<typeof deleteDeletedashboard>>>
-    
-    export type DeleteDeletedashboardMutationError = void | void
-
-    /**
- * @summary Löscht ein Dashboard
- */
-export const useDeleteDeletedashboard = <TError = void | void,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteDeletedashboard>>, TError,{params: DeleteDeletedashboardParams}, TContext>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof deleteDeletedashboard>>,
-        TError,
-        {params: DeleteDeletedashboardParams},
-        TContext
-      > => {
-
-      const mutationOptions = getDeleteDeletedashboardMutationOptions(options);
-
-      return useMutation(mutationOptions, queryClient);
-    }
-    
-/**
- * @summary Fügt Widgets zu einem Dashboard hinzu
- */
-export const postIdNewWidget = (
-    id: string,
-    widgetDto: WidgetDto[][],
+export const addDashboardSectionWidget = (
+    dashboardUrlId: string,
+    widgetDto: WidgetDto,
+    params: AddDashboardSectionWidgetParams,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
       
       
       return customInstance<void>(
-      {url: `http://localhost:3456/${id}/newWidget`, method: 'POST',
+      {url: `http://localhost:3456/dashboards/${dashboardUrlId}/widgets`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
-      data: widgetDto, signal
+      data: widgetDto,
+        params, signal
     },
       options);
     }
   
 
 
-export const getPostIdNewWidgetMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postIdNewWidget>>, TError,{id: string;data: WidgetDto[][]}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof postIdNewWidget>>, TError,{id: string;data: WidgetDto[][]}, TContext> => {
+export const getAddDashboardSectionWidgetMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addDashboardSectionWidget>>, TError,{dashboardUrlId: string;data: WidgetDto;params: AddDashboardSectionWidgetParams}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof addDashboardSectionWidget>>, TError,{dashboardUrlId: string;data: WidgetDto;params: AddDashboardSectionWidgetParams}, TContext> => {
 
-const mutationKey = ['postIdNewWidget'];
+const mutationKey = ['addDashboardSectionWidget'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -1512,10 +1694,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postIdNewWidget>>, {id: string;data: WidgetDto[][]}> = (props) => {
-          const {id,data} = props ?? {};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof addDashboardSectionWidget>>, {dashboardUrlId: string;data: WidgetDto;params: AddDashboardSectionWidgetParams}> = (props) => {
+          const {dashboardUrlId,data,params} = props ?? {};
 
-          return  postIdNewWidget(id,data,requestOptions)
+          return  addDashboardSectionWidget(dashboardUrlId,data,params,requestOptions)
         }
 
         
@@ -1523,23 +1705,23 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type PostIdNewWidgetMutationResult = NonNullable<Awaited<ReturnType<typeof postIdNewWidget>>>
-    export type PostIdNewWidgetMutationBody = WidgetDto[][]
-    export type PostIdNewWidgetMutationError = unknown
+    export type AddDashboardSectionWidgetMutationResult = NonNullable<Awaited<ReturnType<typeof addDashboardSectionWidget>>>
+    export type AddDashboardSectionWidgetMutationBody = WidgetDto
+    export type AddDashboardSectionWidgetMutationError = unknown
 
     /**
- * @summary Fügt Widgets zu einem Dashboard hinzu
+ * @summary Fügt Widgets zu einer DashboardSection hinzu
  */
-export const usePostIdNewWidget = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postIdNewWidget>>, TError,{id: string;data: WidgetDto[][]}, TContext>, request?: SecondParameter<typeof customInstance>}
+export const useAddDashboardSectionWidget = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addDashboardSectionWidget>>, TError,{dashboardUrlId: string;data: WidgetDto;params: AddDashboardSectionWidgetParams}, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof postIdNewWidget>>,
+        Awaited<ReturnType<typeof addDashboardSectionWidget>>,
         TError,
-        {id: string;data: WidgetDto[][]},
+        {dashboardUrlId: string;data: WidgetDto;params: AddDashboardSectionWidgetParams},
         TContext
       > => {
 
-      const mutationOptions = getPostIdNewWidgetMutationOptions(options);
+      const mutationOptions = getAddDashboardSectionWidgetMutationOptions(options);
 
       return useMutation(mutationOptions, queryClient);
     }

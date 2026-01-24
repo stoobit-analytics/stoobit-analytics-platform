@@ -96,3 +96,49 @@ func ValidProjectId(db *sql.DB, project_id string, user string) (bool, error) {
 
 	return exists, nil
 }
+
+func UserHasProjectAccess(db *sql.DB, projectId string, userEmail string) (bool, error) {
+	var exists bool
+
+	query := `
+		SELECT EXISTS (
+			SELECT 1
+			FROM projects p
+			JOIN users u ON p.user_id = u.id
+			WHERE u.email = $1
+			  AND p.id = $2
+		)
+	`
+
+	err := db.QueryRow(query, userEmail, projectId).Scan(&exists)
+	if err != nil {
+		return false, err
+	}
+
+	return exists, nil
+}
+
+func GetProject(db *sql.DB, projectId string) (Project, error) {
+	query := `
+		SELECT id, user_id, name, image, platforms, apikey, created_at
+		FROM projects
+		WHERE id = $1
+	`
+
+	var project Project
+
+	err := db.QueryRow(query, projectId).Scan(
+		&project.Id,
+		&project.User,
+		&project.Name,
+		&project.Image,
+		pq.Array(&project.Platforms),
+		&project.Apikey,
+		&project.Created_at,
+	)
+	if err != nil {
+		return Project{}, err
+	}
+
+	return project, nil
+}

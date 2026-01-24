@@ -30,7 +30,7 @@ export default function AddDashboardSheet({
                 setTitle("");
 
                 onSuccess();
-                navigate(`/projects/${projectid}/${data.id}?title=${title}`)
+                navigate(`/projects/${projectid}/${data.urlId}`)
             }
         }
     });
@@ -42,8 +42,9 @@ export default function AddDashboardSheet({
 
         createDashboard({
             data: {
-                name: title,
-                project_id: projectid,
+                title: title,
+                subtitle: "TODO: Subtitles verfügbar machen",
+                projectId: projectid,
             }
         });
     }

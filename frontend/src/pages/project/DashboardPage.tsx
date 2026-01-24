@@ -2,75 +2,75 @@ import * as React from 'react';
 
 import { useNavigate, useParams } from "react-router";
 import { useEffect, useState } from 'react';
-import { Button, Stack } from '@mui/material';
-import AddRoundedIcon from '@mui/icons-material/AddRounded';
-import { WidgetContainer } from '../../widgets/WidgetContainer';
 import LoadingOverlay from '../../components/LoadingOverlay';
 import NoWidgetsPlaceholder from '../../components/NoWidgetsPlaceholder';
 import AddWidgetModal from '../../widgets/AddWidget/AddWidgetModal';
 import {Heading} from "../../components/text/Heading";
 import {
-    getGetDashboardsIdWidgetsQueryKey,
-    useGetDashboardsIdWidgets,
-    usePostIdNewWidget,
+    DashboardSectionDto,
+    getGetDashboardsIdWidgetsQueryKey, useAddDashboardSectionWidget, useGetDashboardsDashboardUrlId,
     WidgetDto
 } from "../../api/generated";
 import {useQueryClient} from "@tanstack/react-query";
+import {DashboardSection} from "../../components/dashboard/DashboardSection";
+import {SAButton} from "../../components/buttons/SAButton";
+import AddDashboardSectionSheet from "../../components/DialogAddDashboardSection";
 
 export const widgetHeight = 370;
 export const DashboardPage: React.FC = () => {
     const navigate = useNavigate();
-    const { dashboardid } = useParams();
+    const { dashboardUrlId } = useParams();
 
     useEffect(() => {
-        if (!dashboardid) {
+        if (!dashboardUrlId) {
             navigate("/error");
         }
-    }, [dashboardid, navigate]);
+    }, [dashboardUrlId, navigate]);
 
-    if (!dashboardid) return null;
-
-    const queryParams = new URLSearchParams(location.search);
-    const title = queryParams.get('title');
+    if (!dashboardUrlId) return null;
 
     const [selectedWidget, setSelectedWidget] = useState<WidgetDto | undefined>(undefined);
+    const [selectedSection, setSelectedSection] = useState<DashboardSectionDto | undefined>(undefined);
 
     const [openAddModal, setOpenAddModal] = useState(false);
+    const [addDashboardSectionSheetOpen, setAddDashboardSectionSheetOpen] = useState(false);
     const queryClient = useQueryClient();
 
-    function deleteWidget(rowIndex: number, columnIndex: number) {
-        if (!widgets) return;
-        const newWidgets = [...widgets];
-        const row = [...newWidgets[rowIndex]];
 
-        row.splice(columnIndex, 1);
+    // function deleteWidget(rowIndex: number, columnIndex: number) {
+    //     if (!widgets) return;
+    //     const newWidgets = [...widgets];
+    //     const row = [...newWidgets[rowIndex]];
+    //
+    //     row.splice(columnIndex, 1);
+    //
+    //     if (row.length === 0) {
+    //         newWidgets.splice(rowIndex, 1);
+    //     } else {
+    //         newWidgets[rowIndex] = row;
+    //     }
+    //
+    //     newWidget({
+    //         id: dashboardUrlId ?? "",
+    //         data: newWidgets,
+    //     });
+    //
+    //     return newWidgets;
+    // }
 
-        if (row.length === 0) {
-            newWidgets.splice(rowIndex, 1);
-        } else {
-            newWidgets[rowIndex] = row;
-        }
-
-        newWidget({
-            id: dashboardid ?? "",
-            data: newWidgets,
-        });
-
-        return newWidgets;
-    }
-
-    const { data: widgets, isLoading: loading } = useGetDashboardsIdWidgets(dashboardid);
-    const { mutate: newWidget } = usePostIdNewWidget({
+    const { data: dashboard, isLoading: loadingDashboard } = useGetDashboardsDashboardUrlId(dashboardUrlId);
+    // const { data: widgets, isLoading: loadingWidgets } = useGetDashboardsIdWidgets("dashboardid"); // TODO dashboards haben url-ids
+    const { mutate: newWidget } = useAddDashboardSectionWidget({
         mutation: {
             onSuccess: () => {
-                queryClient.removeQueries({queryKey: getGetDashboardsIdWidgetsQueryKey(dashboardid)})
+                queryClient.removeQueries({queryKey: getGetDashboardsIdWidgetsQueryKey("dashboardid")}) // TODO dashboards haben url-ids
             }
         }
     });
 
-    const handleOpen = (rowIndex: number, columnIndex: number) => {
+    const handleOpen = (section: DashboardSectionDto) => {
         setOpenAddModal(true);
-        navigate(`?rowIndex=${rowIndex}&columnIndex=${columnIndex}&title=${title}`);
+        setSelectedSection(section);
     };
 
     useEffect(() => {
@@ -86,80 +86,51 @@ export const DashboardPage: React.FC = () => {
 
     const gridSpacing = 1.7;
     return <>
-        {loading && <LoadingOverlay showSidebar={true} />}
+        {loadingDashboard && <LoadingOverlay showSidebar={true} />}
 
-        <Heading title={title ?? ""} />
+        <Heading title={dashboard?.title ?? ""} subtitle={dashboard?.subtitle}>
+            <SAButton
+                variant={"contained"}
+                onClick={() => {
+                    setAddDashboardSectionSheetOpen(true);
+                }}
+            >
+                Add Section
+            </SAButton>
+        </Heading>
 
-        {widgets?.length === 0 ? <NoWidgetsPlaceholder onClick={
-            () => handleOpen(0, 0)
+        {dashboard?.sections?.length === 0 ? <NoWidgetsPlaceholder onClick={
+            () => null
         } /> :
-            <Stack direction={"column"} spacing={gridSpacing} style={{
-                width: "100%",
-            }}>
 
-                {widgets?.map((row, rowIndex) => {
-                    return (<Stack
-                        key={rowIndex}
-                        direction={"row"}
-                        spacing={gridSpacing}
-                        height={widgetHeight}
-                    >
-                        {
-                            row.map((widget, columnIndex) => (
-                                <WidgetContainer
-                                    key={columnIndex}
-                                    widget={widget}
-                                    onDelete={() => {
-                                        deleteWidget(rowIndex, columnIndex);
-                                    }}
-                                    onEdit={() => {
-                                        setSelectedWidget(widget);
-                                        handleOpen(rowIndex, columnIndex);
-                                    }}
-                                />
-                            ))
-                        }
+                dashboard?.sections?.map((section, sectionIndex) => {
+                    return <DashboardSection
+                        section={section}
+                        onNewWidget={() => handleOpen(section)}
+                    />;
+                })
 
-                        <Button
-                            style={{
-                                borderRadius: "8px",
-                                width: 30,
-                                height: "100%",
-                                minWidth: 30,
-                                padding: 0,
-                                alignSelf: "stretch",
-                            }}
-                            onClick={() => {
-                                handleOpen(rowIndex, row.length);
-                            }}
-                        >
-                            <AddRoundedIcon />
-                        </Button>
-                    </Stack>
-                    );
-                })}
-
-                <Button
-                    style={{
-                        borderRadius: "8px",
-                        height: 30,
-                        width: `calc(100% - ${30 + gridSpacing}pt)`,
-                    }}
-                    onClick={() => {
-                        handleOpen(widgets?.length ?? 0, 0);
-                    }}
-                >
-                    <AddRoundedIcon />
-                </Button>
-            </Stack >}
+        }
 
         <AddWidgetModal
             open={openAddModal}
-            widgets={widgets ?? []}
+            dashboardSectionId={selectedSection?.sectionId ?? ""}
+            widgets={/* dashboard.sections ?? */[]} // todo
             selectedWidget={selectedWidget}
             onClose={() => {
                 setSelectedWidget(undefined);
                 setOpenAddModal(false);
+            }}
+        />
+
+        <AddDashboardSectionSheet
+            open={addDashboardSectionSheetOpen}
+            dashboardUrlId={dashboardUrlId}
+            onClose={() => {
+                setAddDashboardSectionSheetOpen(false);
+            }}
+            onSuccess={() => {
+                setAddDashboardSectionSheetOpen(false);
             }}
         />
     </>;

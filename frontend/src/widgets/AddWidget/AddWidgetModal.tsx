@@ -5,26 +5,23 @@ import { LineChartContainer } from '../ChartContainer/LineChartContainer';
 import { BarChartContainer } from '../ChartContainer/BarChartContainer';
 import { PieChartContainer } from '../ChartContainer/PieChartContainer';
 import { TimeRangeSelector } from './TimeRangeSelector';
-import { useParams } from 'react-router';
+import {useNavigate, useParams} from 'react-router';
 import { MapChartContainerPreview } from '../ChartPreviews/MapChartContainerPreview';
 import { NumberChartContainer } from '../ChartContainer/NumberChartContainer';
 import {SAButton} from "../../components/buttons/SAButton";
-import {usePostIdNewWidget, WidgetDto} from "../../api/generated";
+import {useAddDashboardSectionWidget, WidgetDto, WidgetNewDto} from "../../api/generated";
 
 interface AddWidgetModalProps {
     open: boolean;
     onClose: () => void;
+    dashboardSectionId: string;
 
     widgets: WidgetDto[][]
     selectedWidget: WidgetDto | undefined
 }
 
-const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets, selectedWidget }) => {
-    const queryParams = new URLSearchParams(location.search);
-    const { dashboardid } = useParams();
-
-    const rowIndex = Number(queryParams.get('rowIndex'));
-    const columnIndex = Number(queryParams.get('columnIndex'));
+const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets, selectedWidget, dashboardSectionId }) => {
+    const { dashboardUrlId } = useParams();
 
     const [widget, setWidget] = useState<WidgetDto>({
         title: "", description: "", type: "line",
@@ -37,7 +34,7 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets,
         start_time: "7D", end_time: "now",
     });
 
-    const { mutate: createWidget } = usePostIdNewWidget({
+    const { mutate: createWidget } = useAddDashboardSectionWidget({
         mutation: {
             onSuccess: () => {
                 onClose();
@@ -65,20 +62,14 @@ const AddWidgetModal: React.FC<AddWidgetModalProps> = ({ open, onClose, widgets,
     }, []);
 
     function updateWidgets() {
-        if (!dashboardid) return;
-        if (selectedWidget === undefined) {
-            if (widgets.length === rowIndex) {
-                widgets.push([widget]);
-            } else {
-                widgets[rowIndex].splice(columnIndex, 0, widget);
-            }
-        } else {
-            widgets[rowIndex][columnIndex] = widget;
-        }
+        if (!dashboardUrlId) return;
 
         createWidget({
-            id: dashboardid,
-            data: widgets
+            dashboardUrlId: dashboardUrlId,
+            data: widget,
+            params: {
+                dashboardSectionId: dashboardSectionId,
+            }
         });
     }
 

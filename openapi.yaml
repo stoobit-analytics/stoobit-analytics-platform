@@ -97,29 +97,87 @@ components:
           type: array
           items:
             type: string
+
     DashboardDto:
       type: object
       required:
         - id
-        - name
+        - title
+        - subtitle
+        - urlId
         - projectId
       properties:
         id:
           type: string
-        name:
+        title:
+          type: string
+        subtitle:
+          type: string
+        urlId:
           type: string
         projectId:
           type: string
+    DashboardExpandedDto:
+      type: object
+      required:
+        - id
+        - title
+        - subtitle
+        - urlId
+        - projectId
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        subtitle:
+          type: string
+        urlId:
+          type: string
+        projectId:
+          type: string
+        sections:
+          type: array
+          items:
+            $ref: "#/components/schemas/DashboardSectionDto"
+    DashboardSectionDto:
+      type: object
+      required:
+        - sectionId
+        - sectionTitle
+      properties:
+        sectionId:
+          type: string
+        sectionTitle:
+          type: string
+        widgets:
+          type: array
+          items:
+            $ref: "#/components/schemas/WidgetDto"
+    DashboardSectionNewDto:
+      type: object
+      required:
+        - title
+      properties:
+        title:
+          type: string
+
     DashboardNewDto:
       type: object
       required:
-        - name
-        - project_id
+        - title
+        - subtitle
+        - projectId
       properties:
-        name:
+        title:
           type: string
-        project_id:
+        subtitle:
           type: string
+        urlId:
+          type: string
+        projectId:
+          type: string
+
     TagDto:
       type: object
       required:
@@ -163,10 +221,10 @@ components:
             $ref: '#/components/schemas/TagDto'
         start_time:
           type: string
-          format: date-time
+#          format: date-time
         end_time:
           type: string
-          format: date-time
+#          format: date-time
     WidgetNewDto:
       type: object
       required:
@@ -592,6 +650,78 @@ paths:
       security:
         - apiKeyAuth: []
 
+
+  /dashboards/{dashboardUrlId}:
+    get:
+      tags: [ Dashboards ]
+      summary: Gibt die Daten eines Dashboards wieder
+      parameters:
+        - name: dashboardUrlId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Dashboard
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardExpandedDto'
+        '404':
+          description: Dashboard not found
+      security:
+        - apiKeyAuth: []
+
+    delete:
+      tags: [ Dashboards ]
+      summary: Löscht ein Dashboard
+      operationId: deleteDashboard
+      parameters:
+        - name: dashboardUrlId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Dashboard gelöscht
+        '401':
+          description: Ungültige oder nicht berechtigte Dashboard-ID
+        '409':
+          description: Löschen fehlgeschlagen (Konflikt)
+      security:
+        - apiKeyAuth: [ ]
+
+  /dashboards/{dashboardUrlId}/sections:
+    post:
+      tags: [ Dashboards ]
+      summary: Fügt eine neue DashboardSection hinzu
+      operationId: addDashboardSection
+      parameters:
+        - name: dashboardUrlId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DashboardSectionNewDto'
+      responses:
+        '200':
+          description: Section erstellt
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardExpandedDto'
+        '404':
+          description: Dashboard not found
+      security:
+        - apiKeyAuth: []
+
   /getdashboards/{projectid}:
     get:
       tags: [ Dashboards ]
@@ -614,34 +744,20 @@ paths:
       security:
         - apiKeyAuth: []
 
-  /deletedashboard:
-    delete:
+
+  /dashboards/{dashboardUrlId}/widgets:
+    post:
       tags: [ Dashboards ]
-      summary: Löscht ein Dashboard
+      summary: Fügt Widgets zu einer DashboardSection hinzu
+      operationId: addDashboardSectionWidget
       parameters:
-        - name: dashboard_id
-          in: query
+        - name: dashboardUrlId
+          in: path
           required: true
           schema:
             type: string
-      responses:
-        '200':
-          description: Dashboard gelöscht
-        '401':
-          description: Ungültige oder nicht berechtigte Dashboard-ID
-        '409':
-          description: Löschen fehlgeschlagen (Konflikt)
-      security:
-        - apiKeyAuth: [ ]
-
-
-  /{id}/newWidget:
-    post:
-      tags: [ Dashboards ]
-      summary: Fügt Widgets zu einem Dashboard hinzu
-      parameters:
-        - name: id
-          in: path
+        - name: dashboardSectionId
+          in: query
           required: true
           schema:
             type: string
@@ -650,14 +766,10 @@ paths:
         content:
           application/json:
             schema:
-              type: array
-              items:
-                type: array
-                items:
-                  $ref: '#/components/schemas/WidgetDto'
+              $ref: '#/components/schemas/WidgetDto'
       responses:
         '200':
-          description: Widgets erfolgreich hinzugefügt
+          description: Widget erfolgreich hinzugefügt
       security:
         - apiKeyAuth: []
 
