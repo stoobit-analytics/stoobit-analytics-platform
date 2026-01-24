@@ -39,12 +39,13 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({ widget, key, o
         key={key}
         direction="column"
         height={widgetHeight}
-        style={{
-            border: "1px solid #ddd",
+        sx={{
+            border: "1px solid",
+            borderColor: "divider",
             borderRadius: "8px",
             overflow: 'hidden',
             width: "100%",
-            padding: 0
+            padding: 0,
         }}
     >
         <Stack

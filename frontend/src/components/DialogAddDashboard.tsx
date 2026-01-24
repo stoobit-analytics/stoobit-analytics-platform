@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import { Box, Stack, Typography, Button, CircularProgress, Dialog } from '@mui/material';
 import SATextField from './TextField';
 import { useNavigate, useParams } from 'react-router';
@@ -21,6 +21,7 @@ export default function AddDashboardSheet({
     const navigate = useNavigate();
 
     const [title, setTitle] = useState("");
+    const [subtitle, setSubtitle] = useState("");
     const { projectid } = useParams();
 
     const { mutate: createDashboard, isPending: loading, isError: error } = usePostCreatedashboard({
@@ -43,7 +44,7 @@ export default function AddDashboardSheet({
         createDashboard({
             data: {
                 title: title,
-                subtitle: "TODO: Subtitles verfügbar machen",
+                subtitle: subtitle,
                 projectId: projectid,
             }
         });
@@ -90,7 +91,6 @@ export default function AddDashboardSheet({
 
                     <SATextField
                         id="title"
-                        inputRef={input => input && input.focus()}
                         error={error}
                         helperText={error ? "Failed to create dashboard. Please try again." : ""}
                         disabled={loading}
@@ -98,6 +98,17 @@ export default function AddDashboardSheet({
                         variant="outlined"
                         value={title}
                         onChange={(e) => setTitle(e.target.value)}
+                    />
+
+                    <SATextField
+                        id="subtitle"
+                        error={error}
+                        helperText={error ? "Failed to create dashboard. Please try again." : ""}
+                        disabled={loading}
+                        label="Subtitle"
+                        variant="outlined"
+                        value={subtitle}
+                        onChange={(e) => setSubtitle(e.target.value)}
                     />
 
                     <Stack direction="row" alignItems="center" paddingTop="15px" height="45px">
@@ -108,6 +119,7 @@ export default function AddDashboardSheet({
                             onClick={() => {
                                 onClose();
                                 setTitle("");
+                                setSubtitle("");
                             }}
                             sx={{
                                 height: 45,

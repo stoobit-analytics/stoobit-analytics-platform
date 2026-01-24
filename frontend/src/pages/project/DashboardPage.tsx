@@ -15,6 +15,8 @@ import {useQueryClient} from "@tanstack/react-query";
 import {DashboardSection} from "../../components/dashboard/DashboardSection";
 import {SAButton} from "../../components/buttons/SAButton";
 import AddDashboardSectionSheet from "../../components/DialogAddDashboardSection";
+import AddRoundedIcon from "@mui/icons-material/AddRounded";
+import EditRoundedIcon from "@mui/icons-material/EditRounded";
 
 export const widgetHeight = 370;
 export const DashboardPage: React.FC = () => {
@@ -84,18 +86,29 @@ export const DashboardPage: React.FC = () => {
         };
     }, []);
 
-    const gridSpacing = 1.7;
     return <>
         {loadingDashboard && <LoadingOverlay showSidebar={true} />}
 
         <Heading title={dashboard?.title ?? ""} subtitle={dashboard?.subtitle}>
             <SAButton
-                variant={"contained"}
+                variant="contained"
+                color="success"
+                startIcon={<AddRoundedIcon/>}
                 onClick={() => {
                     setAddDashboardSectionSheetOpen(true);
                 }}
             >
                 Add Section
+            </SAButton>
+            <SAButton
+                variant="contained"
+                color="warning"
+                startIcon={<EditRoundedIcon />}
+                onClick={() => {
+                    // setAddDashboardSectionSheetOpen(true); todo edit dashboard
+                }}
+            >
+                Edit
             </SAButton>
         </Heading>
 
