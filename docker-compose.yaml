@@ -19,6 +19,8 @@ services:
       dockerfile: Dockerfile
     ports:
       - "3456:3456"
+    environment:
+      - DB_HOST=host.docker.internal
     restart: always
     networks:
       - stoobit-network

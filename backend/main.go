@@ -22,7 +22,7 @@ func main() {
 	var err error
 
 	localhostStr := "postgresql://postgres:xCL-sTo-4Lx@localhost/analytics?sslmode=disable"
-	ipStr := "postgresql://postgres:xCL-sTo-4Lx@192.168.2.178/analytics?sslmode=disable"
+	ipStr := "postgresql://postgres:xCL-sTo-4Lx@192.168.178.178/analytics?sslmode=disable"
 
 	database, err = sql.Open("postgres", localhostStr)
 	if err != nil {
