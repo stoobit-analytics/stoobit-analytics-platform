@@ -8,9 +8,8 @@ import { ReactNode, useEffect, useState } from "react";
 import { authenticatedFetch } from "../utils/authentication";
 import { useNavigate } from "react-router";
 import { backendURL } from "../utils/defaults";
-import BlurText from "../components/BlurText";
 import { LineChart } from '@mui/x-charts/LineChart';
-import { BarChartRounded, MoreHorizRounded, PieChartRounded, PublicRounded, TagRounded, TimelineRounded } from '@mui/icons-material';
+import { PublicRounded, TagRounded, TimelineRounded } from '@mui/icons-material';
 import theme from '../theme';
 
 const LandingPage: React.FC = () => {
@@ -125,7 +124,15 @@ struct ContentView: View {
   return (
     <div>
       <NavigationBar />
-      <Stack direction="column" alignItems="center" paddingTop={7} paddingBottom={6}>
+      <Stack sx={{
+        paddingLeft: { xs: 0, sm: 3, md: 6 },
+        paddingRight: { xs: 0, sm: 3, md: 6 },
+      }}
+        direction="column"
+        alignItems="center"
+        paddingTop={7}
+        paddingBottom={6}
+      >
         <Typography
           style={{
             fontSize: '55px',
@@ -151,7 +158,7 @@ struct ContentView: View {
         <Stack width="100%" padding={3} paddingTop={9} spacing={10}>
           <Stack
             direction="row"
-            spacing={5}
+            spacing={10}
             width={"100%"}
           >
             <Stack
@@ -221,7 +228,7 @@ struct ContentView: View {
               >
                 {
                   `Track usage, behavior, and conversion events the moment they happen — with charts that are fast, flexible, and built to scale.
-                  From line and bar charts to interactive maps, stoobit analytics gives you the full toolkit to visualize what matters — instantly.
+                  From line and bar charts to interactive maps, stoobit analytics gives you the full toolkit to visualize what matters, instantly.
 
                   No setup delay. No analytics lag. Just live data, beautifully visualized.`
                 }
@@ -254,7 +261,7 @@ struct ContentView: View {
 
           <Stack
             direction={"row"}
-            spacing={5}
+            spacing={10}
             height={440}
             width={"100%"}
           >
@@ -330,13 +337,15 @@ struct ContentView: View {
               >
                 {
                   `Integrate in seconds with just a few lines of code.
-                Whether you're building in Swift, Kotlin, or React Native — stoobit analytics gets out of your way and lets you focus on building features, not setting up infrastructure.
-                No boilerplate, no config hell — just clean APIs, real-time tracking, and insights that work out of the box.`
+                Whether you're building in Swift, Kotlin, or React Native, stoobit analytics gets out of your way and lets you focus on building features, not setting up infrastructure.
+                No boilerplate, no config hell, just clean APIs, real-time tracking, and insights that work out of the box.`
                 }
               </Typography>
             </Stack>
           </Stack>
         </Stack>
+
+        <Box height={30}></Box>
 
         <Button
           variant="outlined"
